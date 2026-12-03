@@ -1,6 +1,7 @@
 using module '..\ScubaConfig\ScubaConfig.psm1'
 
 Import-Module -Name (Join-Path -Path $PSScriptRoot -ChildPath "..\Utility")
+Import-Module -Name (Join-Path -Path $PSScriptRoot -ChildPath "LicenseRequirements.psm1") -Force
 
 function Get-RegoResult {
     <#
@@ -306,6 +307,7 @@ function New-Report {
         "AnnotatedFailedPolicies" = @{};
     }
     $FailedControls = @()
+    $LicenseContext = Get-TenantLicenseContext -SettingsExport $SettingsExport
 
     foreach ($BaselineGroup in $ProductSecureBaseline) {
         $Fragment = @()
@@ -481,6 +483,7 @@ function New-Report {
             "Requirement" = $_."Requirement";
             "Result" = $_."Result";
             "Criticality" = $_."Criticality";
+            "License" = Get-LicenseCell -Context $LicenseContext -ControlId $_."Control ID";
             "Details" = $_."Details";
         }}
         $Fragments += $FragmentWithoutOmitted | ConvertTo-Html -PreContent "<h2>$Number $MarkdownLink</h2>" -Fragment
@@ -643,6 +646,7 @@ function New-Report {
 
         # Create a section header for the licensing information
         $LicensingHTML = "<h2>Tenant Licensing Information</h2>" + $LicenseTable
+        $LicensingHTML += Get-LicenseRecommendationHtml -Context $LicenseContext -ControlIds @($ProductSecureBaseline.Controls.Id)
         $ReportHTML = $ReportHTML.Replace("{LICENSING_INFO}", $LicensingHTML)
 
         if ($null -ne $SettingsExport -and $null -ne $SettingsExport.privileged_service_principals) {

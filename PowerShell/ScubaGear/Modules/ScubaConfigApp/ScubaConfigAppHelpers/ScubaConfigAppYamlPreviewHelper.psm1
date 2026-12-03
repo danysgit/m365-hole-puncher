@@ -63,9 +63,9 @@ Function New-YamlPreviewConvert {
         'WithIndentedSequences'
     )
     #use ConvertTo-Yaml to generate the YAML preview
-    #remove productName and M365Environment from GeneralSettingsData for the top porttion
+    #remove productName from GeneralSettingsData for the top porttion
     $OrgnizationConfig = [System.Collections.Specialized.OrderedDictionary]::new()
-    $keysToNotAdd = @("ProductNames", "M365Environment")
+    $keysToNotAdd = @("ProductNames")
     Foreach($key in $syncHash.GeneralSettingsData.Keys) {
         if ($key -notin $keysToNotAdd) {
             $OrgnizationConfig.Add($key, $syncHash.GeneralSettingsData[$key])
@@ -87,16 +87,6 @@ Function New-YamlPreviewConvert {
 
     $yamlPreview += "`n" + $syncHash.UIConfigs.localeYamlComments.ConfigurationDetails
     $yamlPreview += "`r"
-    # Handle M365Environment
-    $EnvironmentConfig = [System.Collections.Specialized.OrderedDictionary]::new()
-    $keysToAdd= @("M365Environment")
-    Foreach($key in $syncHash.GeneralSettingsData.Keys){
-        if ($key -in $keysToAdd) {
-            $EnvironmentConfig.Add($key, $syncHash.GeneralSettingsData[$key])
-        }
-    }
-
-    $yamlPreview += ConvertTo-Yaml -Data $EnvironmentConfig -Options $yamlOptions
 
     if($null -ne $syncHash.AdvancedSettingsData -and $syncHash.AdvancedSettingsData.Count -gt 0){
         $yamlPreview += "`n" + $syncHash.UIConfigs.localeYamlComments.AdvancedSettings
@@ -210,7 +200,7 @@ Function New-YamlPreview {
             }
 
             #exclude specific keys that are handled separately
-            if (-not $alreadyProcessed -and $settingKey -ne "ProductNames" -and $settingKey -ne "M365Environment") {
+            if (-not $alreadyProcessed -and $settingKey -ne "ProductNames") {
                 $settingValue = $syncHash.GeneralSettingsData[$settingKey]
                 if (![string]::IsNullOrWhiteSpace($settingValue)) {
                     if ($settingValue -is [bool]) {
@@ -228,10 +218,6 @@ Function New-YamlPreview {
 
     # Handle ProductNames using the enhanced Function
     $yamlPreview += Get-ProductNamesForYaml
-
-    # Handle M365Environment
-    $selectedEnv = $syncHash.UIConfigs.M365Environment | Where-Object { $_.id -eq $syncHash.M365Environment_ComboBox.SelectedItem.Tag } | Select-Object -ExpandProperty name
-    $yamlPreview += "`nM365Environment: $selectedEnv"
 
     # Process advanced settings from data structure instead of UI controls
     if ($syncHash.AdvancedSettingsData -and $syncHash.AdvancedSettingsData.Count -gt 0) {

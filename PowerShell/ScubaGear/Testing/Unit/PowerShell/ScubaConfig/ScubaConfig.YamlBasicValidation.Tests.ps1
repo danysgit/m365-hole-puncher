@@ -60,7 +60,6 @@ Describe "ScubaConfig Basic Root Configuration Tests" {
         $Defaults | Should -Not -BeNullOrEmpty
         $Defaults.defaults | Should -Not -BeNullOrEmpty
         $Defaults.defaults.ProductNames | Should -Contain "aad"
-        $Defaults.defaults.M365Environment | Should -Be "commercial"
         $Defaults.defaults.OPAVersion | Should -Match "^\d+\.\d+\.\d+$"
 
         # Check validation flags exist
@@ -91,7 +90,6 @@ Describe "ScubaConfig Basic Root Configuration Tests" {
 ProductNames:
   - aad
   - securitysuite
-M365Environment: commercial
 Organization: example.onmicrosoft.com
 OrgName: Test Organization
 OrgUnitName: IT Department
@@ -105,7 +103,6 @@ DisconnectOnExit: false
         function global:ConvertFrom-Yaml {
             @{
                 ProductNames=@('aad', 'securitysuite')
-                M365Environment='commercial'
                 Organization='example.onmicrosoft.com'
                 OrgName='Test Organization'
                 OrgUnitName='IT Department'
@@ -126,7 +123,6 @@ DisconnectOnExit: false
         $InvalidYaml = @"
 ProductNames:
   - aad
-M365Environment: commercial
 OrgName: Test Organization
 LogIn: "true"
 DisconnectOnExit: "false"
@@ -138,7 +134,6 @@ DisconnectOnExit: "false"
         function global:ConvertFrom-Yaml {
             @{
                 ProductNames=@('aad')
-                M365Environment='commercial'
                 OrgName='Test Organization'
                 LogIn='true'
                 DisconnectOnExit='false'
@@ -163,7 +158,6 @@ ProductNames:
   - sharepoint
   - teams
   - powerplatform
-M365Environment: commercial
 OrgName: Test Organization
 "@
 
@@ -173,7 +167,6 @@ OrgName: Test Organization
         function global:ConvertFrom-Yaml {
             @{
                 ProductNames=@('aad', 'securitysuite', 'exo', 'sharepoint', 'teams', 'powerplatform')
-                M365Environment='commercial'
                 OrgName='Test Organization'
             }
         }
@@ -190,7 +183,6 @@ ProductNames:
   - aad
   - securitysuite
   - invalid_product
-M365Environment: commercial
 OrgName: Test Organization
 "@
 
@@ -200,7 +192,6 @@ OrgName: Test Organization
         function global:ConvertFrom-Yaml {
             @{
                 ProductNames=@('aad', 'securitysuite', 'invalid_product')
-                M365Environment='commercial'
                 OrgName='Test Organization'
             }
         }
@@ -211,55 +202,27 @@ OrgName: Test Organization
         Remove-Item -Path $TempFile -Force
     }
 
-    It "Should validate M365Environment values" {
-        $Environments = @("commercial", "gcc", "gcchigh", "dod")
-
-        foreach ($Environment in $Environments) {
-            $ValidYaml = @"
+    It "Should warn that a leftover M365Environment setting is ignored" {
+        $LegacyYaml = @"
 ProductNames:
   - aad
-M365Environment: $Environment
-OrgName: Test Organization
-"@
-            $TempFile = [System.IO.Path]::ChangeExtension([System.IO.Path]::GetTempFileName(), '.yaml')
-            $ValidYaml | Set-Content -Path $TempFile
-
-            function global:ConvertFrom-Yaml {
-                @{
-                    ProductNames=@('aad')
-                    M365Environment=$Environment
-                    OrgName='Test Organization'
-                }
-            }
-
-            $ValidationResult = [ScubaConfig]::ValidateConfigFile($TempFile)
-            $ValidationResult.IsValid | Should -Be $True
-
-            Remove-Item -Path $TempFile -Force
-        }
-    }
-
-    It "Should reject invalid M365Environment values" {
-        $InvalidYaml = @"
-ProductNames:
-  - aad
-M365Environment: invalid_environment
+M365Environment: gcchigh
 OrgName: Test Organization
 "@
 
         $TempFile = [System.IO.Path]::ChangeExtension([System.IO.Path]::GetTempFileName(), '.yaml')
-        $InvalidYaml | Set-Content -Path $TempFile
+        $LegacyYaml | Set-Content -Path $TempFile
 
         function global:ConvertFrom-Yaml {
             @{
                 ProductNames=@('aad')
-                M365Environment='invalid_environment'
+                M365Environment='gcchigh'
                 OrgName='Test Organization'
             }
         }
 
         $ValidationResult = [ScubaConfig]::ValidateConfigFile($TempFile)
-        $ValidationResult.IsValid | Should -Be $False
+        @($ValidationResult.Warnings) -join "`n" | Should -Match "Unknown property 'M365Environment'"
 
         Remove-Item -Path $TempFile -Force
     }
@@ -268,7 +231,6 @@ OrgName: Test Organization
         $ValidYaml = @"
 ProductNames:
   - aad
-M365Environment: commercial
 OrgName: Test Organization
 PreferredDnsResolvers:
   - 8.8.8.8
@@ -281,7 +243,6 @@ PreferredDnsResolvers:
         function global:ConvertFrom-Yaml {
             @{
                 ProductNames=@('aad')
-                M365Environment='commercial'
                 OrgName='Test Organization'
                 PreferredDnsResolvers=@('8.8.8.8', '1.1.1.1')
             }
@@ -297,7 +258,6 @@ PreferredDnsResolvers:
         $InvalidYaml = @"
 ProductNames:
   - aad
-M365Environment: commercial
 OrgName: Test Organization
 PreferredDnsResolvers:
   - 8.8.8.8
@@ -310,7 +270,6 @@ PreferredDnsResolvers:
         function global:ConvertFrom-Yaml {
             @{
                 ProductNames=@('aad')
-                M365Environment='commercial'
                 OrgName='Test Organization'
                 PreferredDnsResolvers=@('8.8.8.8', '1.1.1.256')
             }

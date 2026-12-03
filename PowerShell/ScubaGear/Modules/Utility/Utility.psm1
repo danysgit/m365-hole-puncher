@@ -151,9 +151,6 @@ function Invoke-GraphDirectly {
     .Parameter commandlet
     The name of the commandlet to replace, e.g., "Get-MgBetaServicePrincipal".
 
-    .Parameter M365Environment
-    The Microsoft 365 environment to target, e.g., "Commercial", "Government", etc.
-
     .Parameter queryParams
     A hashtable of query parameters to append to the request URI.
 
@@ -167,12 +164,12 @@ function Invoke-GraphDirectly {
     The body of the request, typically used for POST or PATCH requests.
 
     .Example
-    Invoke-GraphDirectly -commandlet "Get-MgBetaServicePrincipal" -M365Environment "Commercial" -queryParams @{ filter = "displayName eq 'Test'" } -ID "12345"
+    Invoke-GraphDirectly -commandlet "Get-MgBetaServicePrincipal" -queryParams @{ filter = "displayName eq 'Test'" } -ID "12345"
 
     This example invokes the Microsoft Graph API to get a service principal with the specified filter, using the commercial environment and including API headers.
 
     .Example
-    Invoke-GraphDirectly -commandlet "New-MgBetaServicePrincipal" -M365Environment "Commercial" -Body @{ displayName = "New SP"; appId = "12345678-1234-1234-1234-123456789012" }
+    Invoke-GraphDirectly -commandlet "New-MgBetaServicePrincipal" -Body @{ displayName = "New SP"; appId = "12345678-1234-1234-1234-123456789012" }
 
     This example invokes the Microsoft Graph API to create a new service principal with the specified body, using the commercial environment.
 
@@ -204,11 +201,6 @@ function Invoke-GraphDirectly {
         [ValidateNotNullOrEmpty()]
         [string]
         $commandlet,
-
-        [Parameter(ParameterSetName = 'Commandlet')]
-        [ValidateNotNullOrEmpty()]
-        [string]
-        $M365Environment,
 
         [Parameter(ParameterSetName = 'Commandlet')]
         [System.Collections.Hashtable]
@@ -268,9 +260,9 @@ function Invoke-GraphDirectly {
 
     # Determine endpoint
     if ($ID) {
-        $endpoint = Get-ScubaGearGraphEndpoint -CmdletName $commandlet -Environment $M365Environment -Id $ID
+        $endpoint = Get-ScubaGearGraphEndpoint -CmdletName $commandlet -Id $ID
     } else {
-        $endpoint = Get-ScubaGearGraphEndpoint -CmdletName $commandlet -Environment $M365Environment
+        $endpoint = Get-ScubaGearGraphEndpoint -CmdletName $commandlet
     }
 
     if ($queryParams) {
@@ -291,7 +283,7 @@ function Invoke-GraphDirectly {
         throw "The commandlet $commandlet can't be used with the Invoke-GraphDirectly function yet."
     }
 
-    $apiHeader = Get-ScubaGearApiHeader -CmdletName $commandlet -Environment $M365Environment
+    $apiHeader = Get-ScubaGearApiHeader -CmdletName $commandlet
 
     $graphParams = @{
         Uri         = $endpoint
@@ -336,19 +328,12 @@ function Resolve-ScubaOrganization {
 
     The record is returned in the same shape as (Invoke-GraphDirectly -Commandlet Get-MgBetaOrganization).Value.
 
-    .Parameter M365Environment
-    The M365 environment used to resolve the Graph endpoint for the first, uncached call.
-
     .Functionality
     Internal
     #>
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidGlobalVars', '', Justification = 'Organization is cached on the cross-module MSAL session singleton')]
     [CmdletBinding()]
     param (
-        [Parameter(Mandatory = $true)]
-        [ValidateNotNullOrEmpty()]
-        [string]
-        $M365Environment
     )
 
     $Session = $Global:ScubaGearState.Session
@@ -360,7 +345,7 @@ function Resolve-ScubaOrganization {
         return ,$Session.Organization
     }
 
-    $Organization = (Invoke-GraphDirectly -Commandlet "Get-MgBetaOrganization" -M365Environment $M365Environment).Value
+    $Organization = (Invoke-GraphDirectly -Commandlet "Get-MgBetaOrganization").Value
     if ($null -eq $Organization -or @($Organization).Count -eq 0) {
         throw 'Microsoft Graph returned no organization record for the connected tenant.'
     }
@@ -488,9 +473,6 @@ function Invoke-GraphBatchRequest {
         Scriptblock that produces the request URL from each InputObject element.
         The current element is available as $_ inside the scriptblock.
 
-    .PARAMETER M365Environment
-        The M365 environment to use for the batch request.
-
     .PARAMETER ApiVersion
         The Microsoft Graph API version to use (default: v1.0).
         Valid values are "v1.0" and "beta".
@@ -527,7 +509,7 @@ function Invoke-GraphBatchRequest {
             @{ id = "1"; method = "GET"; url = "/servicePrincipals/12345" }
             @{ id = "2"; method = "GET"; url = "/servicePrincipals/67890" }
         )
-        $results = Invoke-GraphBatchRequest -Requests $requests -M365Environment "commercial"
+        $results = Invoke-GraphBatchRequest -Requests $requests
 
         This example executes two GET requests in a single batch call to retrieve service principals.
 
@@ -536,7 +518,7 @@ function Invoke-GraphBatchRequest {
             @{ id = "1"; method = "GET"; url = "/users" }
             @{ id = "2"; method = "GET"; url = "/groups" }
         )
-        $results = Invoke-GraphBatchRequest -Requests $requests -M365Environment "commercial" -ApiVersion "beta"
+        $results = Invoke-GraphBatchRequest -Requests $requests -ApiVersion "beta"
 
         This example executes two GET requests in a single batch call to retrieve users and groups using the beta API version.
 
@@ -547,7 +529,7 @@ function Invoke-GraphBatchRequest {
         )
         $results = Invoke-GraphBatchRequest -InputObject $groups `
             -UrlScript { "/groups/$($_.Id)?`$select=displayName" } `
-            -M365Environment "commercial" -ApiVersion "beta"
+ -ApiVersion "beta"
 
         This example uses -InputObject and -UrlScript to batch fetch display names without manually
         building request objects. The default -IdScript ({ $_.Id }) is used as the request id.
@@ -557,7 +539,7 @@ function Invoke-GraphBatchRequest {
         $results = Invoke-GraphBatchRequest -InputObject $policyInputs `
             -IdScript { $_.PolicyId } `
             -UrlScript { "/policies/roleManagementPolicies/$($_.PolicyId)/rules" } `
-            -M365Environment "commercial" -ApiVersion "beta"
+ -ApiVersion "beta"
 
         This example uses a custom -IdScript when the batch request id should come from a derived
         property (PolicyId) rather than the default Id property.
@@ -601,10 +583,6 @@ function Invoke-GraphBatchRequest {
 
         [Parameter(ParameterSetName = 'InputObject', Mandatory = $true)]
         [scriptblock]$UrlScript,
-
-        [Parameter(Mandatory = $true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod", IgnoreCase = $True)]
-        [string]$M365Environment,
 
         [Parameter(Mandatory = $false)]
         [ValidateSet("v1.0", "beta", IgnoreCase = $True)]
@@ -667,7 +645,7 @@ function Invoke-GraphBatchRequest {
             try {
                 # Execute batch request using the internal Graph transport
                 Write-Verbose "Executing batch request with $($pendingRequests.Count) requests (attempt $($attempt + 1))"
-                $endpoint = Get-ScubaGearServiceEndpoint -Product aad -Environment $M365Environment
+                $endpoint = Get-ScubaGearServiceEndpoint -Product aad
                 $batchResponse = Invoke-ScubaGraphRequest -Method POST -Uri "$endpoint/$ApiVersion/`$batch" -Body ($batchBody | ConvertTo-Json -Depth 10)
             }
             catch {
@@ -1380,7 +1358,7 @@ function Get-ScubaGearCatalog {
 function Get-ScubaGearServiceEndpoint {
     <#
     .Description
-    Returns the base service URL(s) for a product/environment (Graph connect or REST API host),
+    Returns the base service URL(s) for a product (Graph connect or REST API host),
     substituting the {domain} placeholder (SharePoint) when supplied.
     .Functionality
     Internal
@@ -1389,10 +1367,6 @@ function Get-ScubaGearServiceEndpoint {
     param(
         [Parameter(Mandatory = $true, ValueFromPipeline = $true)]
         [string[]]$Product,
-
-        [Parameter(Mandatory = $false)]
-        [ValidateSet('commercial', 'gcc', 'gcchigh', 'dod')]
-        [string]$Environment = 'commercial',
 
         [Parameter(Mandatory = $false)]
         [string]$Domain
@@ -1404,8 +1378,7 @@ function Get-ScubaGearServiceEndpoint {
         Get-ScubaGearCatalog | Where-Object {
             $item = $_
             ($item.entryType -in @('graphConnect', 'restBase')) -and
-            ($Product | Where-Object { $item.scubaGearProduct -contains $_ }) -and
-            ($item.supportedEnv -contains $Environment)
+            ($Product | Where-Object { $item.scubaGearProduct -contains $_ })
         } | ForEach-Object { $_.endpointPath -replace '\{domain\}', $Domain } | Select-Object -Unique
     }
 }
@@ -1413,7 +1386,7 @@ function Get-ScubaGearServiceEndpoint {
 function Get-ScubaGearOAuthScope {
     <#
     .Description
-    Returns the OAuth2 scope(s) used to mint a token for a product/environment.
+    Returns the OAuth2 scope(s) used to mint a token for a product.
     .Functionality
     Internal
     #>
@@ -1423,18 +1396,13 @@ function Get-ScubaGearOAuthScope {
         [string[]]$Product,
 
         [Parameter(Mandatory = $false)]
-        [ValidateSet('commercial', 'gcc', 'gcchigh', 'dod')]
-        [string]$Environment = 'commercial',
-
-        [Parameter(Mandatory = $false)]
         [string]$Domain
     )
     process {
         Get-ScubaGearCatalog | Where-Object {
             $item = $_
             ($item.entryType -ne 'restHelper') -and
-            ($Product | Where-Object { $item.scubaGearProduct -contains $_ }) -and
-            ($item.supportedEnv -contains $Environment)
+            ($Product | Where-Object { $item.scubaGearProduct -contains $_ })
         } | ForEach-Object { $_.oauthScope -replace '\{domain\}', $Domain } |
             Where-Object { $_ -ne '' } | Select-Object -Unique
     }
@@ -1444,7 +1412,7 @@ function Get-ScubaGearGraphEndpoint {
     <#
     .Description
     Returns the full Microsoft Graph request URI for a given cmdlet name: the graphConnect base URL
-    for the environment combined with the cmdlet's resource path and filter, substituting {id}.
+    combined with the cmdlet's resource path and filter, substituting {id}.
     .Functionality
     Internal
     #>
@@ -1454,18 +1422,14 @@ function Get-ScubaGearGraphEndpoint {
         [string]$CmdletName,
 
         [Parameter(Mandatory = $false)]
-        [ValidateSet('commercial', 'gcc', 'gcchigh', 'dod')]
-        [string]$Environment = 'commercial',
-
-        [Parameter(Mandatory = $false)]
         [string]$Id
     )
     $catalog = Get-ScubaGearCatalog
-    $base = $catalog | Where-Object { $_.entryType -eq 'graphConnect' -and $_.supportedEnv -contains $Environment } |
+    $base = $catalog | Where-Object { $_.entryType -eq 'graphConnect' } |
         ForEach-Object { $_.endpointPath } | Select-Object -Unique
 
     $catalog | Where-Object {
-        $_.functionName -eq $CmdletName -and $_.entryType -ne 'graphConnect' -and $_.supportedEnv -contains $Environment
+        $_.functionName -eq $CmdletName -and $_.entryType -ne 'graphConnect'
     } | ForEach-Object {
         $resource = $_.endpointPath -replace '\{id\}', $Id
         if ($_.apiFilter) {
@@ -1486,14 +1450,10 @@ function Get-ScubaGearApiHeader {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)]
-        [string]$CmdletName,
-
-        [Parameter(Mandatory = $false)]
-        [ValidateSet('commercial', 'gcc', 'gcchigh', 'dod')]
-        [string]$Environment = 'commercial'
+        [string]$CmdletName
     )
     Get-ScubaGearCatalog | Where-Object {
-        $_.functionName -eq $CmdletName -and $_.supportedEnv -contains $Environment
+        $_.functionName -eq $CmdletName
     } | Where-Object { @($_.apiHeader).Count -gt 0 } | ForEach-Object { $_.apiHeader } | Select-Object -Unique
 }
 

@@ -107,7 +107,7 @@ function Get-ScAImportedConfig {
     param(
         [AllowNull()]$Raw,
         [string]$ConfigSchemaPath,
-        [string[]]$KeepDefaultKeys = @('M365Environment', 'ProductNames')
+        [string[]]$KeepDefaultKeys = @('ProductNames')
     )
 
     if (-not $Raw -or -not ($Raw.PSObject.Properties.Name -contains 'scuba_config') -or -not $Raw.scuba_config) { return $null }

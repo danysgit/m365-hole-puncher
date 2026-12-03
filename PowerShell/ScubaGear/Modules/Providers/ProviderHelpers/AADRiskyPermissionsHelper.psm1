@@ -6,10 +6,6 @@ $script:CachedPermissionLookup = $null
 
 function Get-ResourcePermissions {
     param(
-        [ValidateNotNullOrEmpty()]
-        [string]
-        $M365Environment,
-
         [hashtable]
         $ResourcePermissionCache,
 
@@ -26,7 +22,6 @@ function Get-ResourcePermissions {
             $result = (
                 Invoke-GraphDirectly `
                     -Commandlet "Get-MgServicePrincipal" `
-                    -M365Environment $M365Environment `
                     -QueryParams @{
                         '$filter' = "appId eq '$ResourceAppId'"
                         '$select' = "appRoles,oauth2PermissionScopes"
@@ -406,10 +401,6 @@ function Get-ApplicationsWithRiskyPermissions {
     #Internal
     ##>
     param (
-        [ValidateNotNullOrEmpty()]
-        [string]
-        $M365Environment,
-
         [hashtable]
         $ResourcePermissionCache,
 
@@ -428,7 +419,6 @@ function Get-ApplicationsWithRiskyPermissions {
             $Applications = (
                 Invoke-GraphDirectly `
                     -commandlet "Get-MgBetaApplication" `
-                    -M365Environment $M365Environment `
                     -QueryParams @{
                         '$select' = "id,appId,displayName,signInAudience,requiredResourceAccess,keyCredentials,passwordCredentials"
                     }
@@ -453,7 +443,6 @@ function Get-ApplicationsWithRiskyPermissions {
                     $ResourceDisplayName = $ResourceLookup.AppIdToName[$ResourceAppId]
 
                     $ResourceAppPermissions = Get-ResourcePermissions `
-                        -M365Environment $M365Environment `
                         -ResourcePermissionCache $ResourcePermissionCache `
                         -ResourceAppId $ResourceAppId
 
@@ -494,7 +483,7 @@ function Get-ApplicationsWithRiskyPermissions {
                 # Exclude applications without risky permissions
                 if ($RiskyPermissions.Count -gt 0) {
                     # Fetch federated credentials only for applications that are confirmed risky.
-                    $FederatedCredentials = (Invoke-GraphDirectly -commandlet "Get-MgBetaApplicationFederatedIdentityCredential" -M365Environment $M365Environment -Id $App.Id).Value
+                    $FederatedCredentials = (Invoke-GraphDirectly -commandlet "Get-MgBetaApplicationFederatedIdentityCredential" -Id $App.Id).Value
                     $FederatedCredentialsResults = @()
 
                     if ($FederatedCredentials -is [System.Collections.IEnumerable] -and $FederatedCredentials.Count -gt 0) {
@@ -545,10 +534,6 @@ function Get-ServicePrincipalsWithRiskyPermissions {
     #Internal
     ##>
     param (
-        [ValidateNotNullOrEmpty()]
-        [string]
-        $M365Environment,
-
         [hashtable]
         $ResourcePermissionCache,
 
@@ -568,7 +553,6 @@ function Get-ServicePrincipalsWithRiskyPermissions {
             $ServicePrincipals = (
                 Invoke-GraphDirectly `
                     -commandlet "Get-MgBetaServicePrincipal" `
-                    -M365Environment $M365Environment `
                     -QueryParams @{
                         '$select' = "id,appId,displayName,signInAudience,keyCredentials,passwordCredentials,federatedIdentityCredentials,appOwnerOrganizationId"
                     }
@@ -588,7 +572,7 @@ function Get-ServicePrincipalsWithRiskyPermissions {
                     }
                 }
             )
-            $BatchResponses = Invoke-GraphBatchRequest -Requests $BatchRequests -M365Environment $M365Environment -ApiVersion "beta" `
+            $BatchResponses = Invoke-GraphBatchRequest -Requests $BatchRequests -ApiVersion "beta" `
                 -RetriableStatusCodes @(429, 500, 502, 503, 504) -UseExponentialBackoffFallback -MaxRetries 6 -FallbackBaseDelaySeconds 1
 
             foreach ($ServicePrincipalId in @($ServicePrincipals.Id)) {
@@ -615,7 +599,6 @@ function Get-ServicePrincipalsWithRiskyPermissions {
                         $ResourceAppId = $ResourceLookup.NameToAppId[$ResourceDisplayName]
 
                         $ResourceAppPermissions = Get-ResourcePermissions `
-                            -M365Environment $M365Environment `
                             -ResourcePermissionCache $ResourcePermissionCache `
                             -ResourceAppId $ResourceAppId
 
@@ -683,10 +666,6 @@ function Get-ServicePrincipalsWithRiskyDelegatedPermissionClassifications {
     #Internal
     ##>
     param (
-        [ValidateNotNullOrEmpty()]
-        [string]
-        $M365Environment,
-
         [PSCustomObject]
         $RiskyAppPermissionsJson
     )
@@ -707,7 +686,6 @@ function Get-ServicePrincipalsWithRiskyDelegatedPermissionClassifications {
                 $ResolvedServicePrincipals = (
                     Invoke-GraphDirectly `
                         -Commandlet "Get-MgServicePrincipal" `
-                        -M365Environment $M365Environment `
                         -QueryParams @{
                             '$filter' = $FilterClause
                             '$select' = "id,appId,displayName"
@@ -745,7 +723,7 @@ function Get-ServicePrincipalsWithRiskyDelegatedPermissionClassifications {
                     }
                 }
             )
-            $BatchResponses = Invoke-GraphBatchRequest -Requests $BatchRequests -M365Environment $M365Environment -ApiVersion "beta" `
+            $BatchResponses = Invoke-GraphBatchRequest -Requests $BatchRequests -ApiVersion "beta" `
                 -RetriableStatusCodes @(429, 500, 502, 503, 504) -UseExponentialBackoffFallback -MaxRetries 6 -FallbackBaseDelaySeconds 1
 
 
@@ -896,10 +874,6 @@ function Format-RiskyThirdPartyServicePrincipals {
         [Object[]]
         $RiskySPs,
 
-        [ValidateNotNullOrEmpty()]
-        [string]
-        $M365Environment,
-
         # Raw hashtable containing privileged service principals which is keyed by ServicePrincipalId (object id)
         [hashtable]
         $PrivilegedServicePrincipals = @{}
@@ -907,7 +881,7 @@ function Format-RiskyThirdPartyServicePrincipals {
     process {
         try {
             $ServicePrincipals = @()
-            $OrgInfo = Resolve-ScubaOrganization -M365Environment $M365Environment
+            $OrgInfo = Resolve-ScubaOrganization
 
             foreach ($ServicePrincipal in $RiskySPs) {
                 if ($null -eq $ServicePrincipal) {

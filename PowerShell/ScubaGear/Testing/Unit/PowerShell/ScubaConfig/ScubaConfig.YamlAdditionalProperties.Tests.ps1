@@ -108,7 +108,6 @@ OrgName: TestOrg
 ProductNames:
   - aad
   - teams
-M365Environment: commercial
 OutPath: .
 OutFolderName: M365BaselineConformance
 OutProviderFileName: ProviderSettingsExport
@@ -132,7 +131,6 @@ SkipDoH: false
 OrgName: TestOrg
 ProductNames:
   - aad
-M365Environment: commercial
 AppId: 12345678-1234-1234-1234-123456789012
 CertificateThumbprint: 1234567890ABCDEF1234567890ABCDEF12345678
 Organization: example.com
@@ -155,7 +153,6 @@ Organization: example.com
 OrgName: TestOrg
 ProductNames:
   - aad
-M365Environment: commercial
 CustomProperty: this-is-now-allowed
 "@
 
@@ -175,7 +172,6 @@ ProductNames:
   - aad
 ProductName:
   - defender
-M365Environment: commercial
 "@
 
             $TempFile = [System.IO.Path]::ChangeExtension([System.IO.Path]::GetTempFileName(), '.yaml')
@@ -190,7 +186,6 @@ M365Environment: commercial
                     OrgName='TestOrg'
                     ProductNames=@('aad')
                     ProductName=@('defender')
-                    M365Environment='commercial'
                 }
             }
 
@@ -233,7 +228,6 @@ Environment: commercial
 OrgName: TestOrg
 ProductNames:
   - aad
-M365Environment: commercial
 MyCustomField: value
 AnotherCustomField: value2
 "@
@@ -270,7 +264,6 @@ custom_field: value
 OrgName: TestOrg
 ProductNames:
   - aad
-M365Environment: commercial
 MyCustomProperty: test-value
 "@
 
@@ -281,7 +274,6 @@ MyCustomProperty: test-value
                 @{
                     OrgName='TestOrg'
                     ProductNames=@('aad')
-                    M365Environment='commercial'
                     MyCustomProperty='test-value'
                 }
             }
@@ -299,7 +291,6 @@ MyCustomProperty: test-value
 OrgName: TestOrg
 ProductNames:
   - aad
-M365Environment: commercial
 CustomProp1: value1
 CustomProp2: value2
 CustomProp3: value3
@@ -312,7 +303,6 @@ CustomProp3: value3
                 @{
                     OrgName='TestOrg'
                     ProductNames=@('aad')
-                    M365Environment='commercial'
                     CustomProp1='value1'
                     CustomProp2='value2'
                     CustomProp3='value3'
@@ -336,7 +326,6 @@ CustomProp3: value3
 ProductNames:
   - aad
   - teams
-M365Environment: commercial
 OPAPath: .
 OutPath: .
 OutFolderName: M365BaselineConformance
@@ -380,7 +369,6 @@ AnnotatePolicy:
             $ValidYaml = @"
 ProductNames:
   - aad
-M365Environment: commercial
 Aad:
   MS.AAD.1.1v1:
     CapExclusions:
@@ -392,7 +380,6 @@ Aad:
             function global:ConvertFrom-Yaml {
                 @{
                     ProductNames=@('aad')
-                    M365Environment='commercial'
                     Aad=@{
                         'MS.AAD.1.1v1'=@{
                             CapExclusions=@{
@@ -416,7 +403,6 @@ Aad:
             $ValidYaml = @"
 ProductNames:
   - aad
-M365Environment: commercial
 unknownproduct:
   SomeConfig: value
 "@

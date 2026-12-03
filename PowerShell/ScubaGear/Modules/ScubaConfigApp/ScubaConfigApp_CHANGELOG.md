@@ -10,7 +10,6 @@
 
 ### Enhancements
 - Config Analyzer: when a results file is loaded, the configuration that ScubaGear run used (`Raw.scuba_config`) is read by the new `ScubaConfigAnalyzerImportedConfigHelper.psm1` and merged into the generated YAML: settings, `ProductNames`, `OmitPolicy`, `AnnotatePolicy`, and product exclusions (including products not selected for analysis) are kept, and the analyzer's detected exclusions are appended to the matching controls. Only ScubaGear config schema keys are kept, values equal to the ScubaGear defaults are dropped, and machine-specific paths (`OPAPath`, `OutPath`, set by `importedConfig.machineSpecificKeys` in the control file) are written as commented-out lines.
-- Config Analyzer: the Environment selector is set to the loaded results' `M365Environment`.
 - Config Analyzer: **Use this policy** appends the chosen Conditional Access policy's exclusions to the ones already configured in the imported results instead of replacing them.
 
 ### Bug Fixes

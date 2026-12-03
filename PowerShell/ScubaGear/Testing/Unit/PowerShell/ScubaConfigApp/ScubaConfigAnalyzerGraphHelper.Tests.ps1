@@ -19,8 +19,8 @@ Describe -Tag 'Analyzer' -Name 'ScubaConfigAnalyzerGraphHelper (MSAL, no Microso
         $script:FakeConnectHelpersPath = Join-Path $TestDrive 'FakeConnectHelpers.psm1'
         @'
 function Connect-GraphHelper {
-    param([string]$M365Environment, [string[]]$Scopes, [hashtable]$ServicePrincipalParams)
-    $Global:FakeConnectHelpersLog.Add([pscustomobject]@{ Function = "Connect-GraphHelper"; M365Environment = $M365Environment; Scopes = $Scopes; ServicePrincipalParams = $ServicePrincipalParams }) | Out-Null
+    param([string[]]$Scopes, [hashtable]$ServicePrincipalParams)
+    $Global:FakeConnectHelpersLog.Add([pscustomobject]@{ Function = "Connect-GraphHelper"; Scopes = $Scopes; ServicePrincipalParams = $ServicePrincipalParams }) | Out-Null
     if ($Global:FakeConnectHelpersConfig.ConnectThrows) { throw $Global:FakeConnectHelpersConfig.ConnectThrows }
 }
 function Get-ScubaGearContext {
@@ -65,23 +65,21 @@ function Invoke-ScubaGraphRequest {
 
     Context 'Connect-ScubaAnalyzerGraph' {
         It 'connects interactively with the requested scopes and returns Get-ScubaGearContext' {
-            $result = Connect-ScubaAnalyzerGraph -Scopes @('Directory.Read.All') -M365Environment 'commercial'
+            $result = Connect-ScubaAnalyzerGraph -Scopes @('Directory.Read.All')
 
             $result.Account | Should -Be 'admin@contoso.onmicrosoft.com'
             $calls = @($Global:FakeConnectHelpersLog | Where-Object Function -eq 'Connect-GraphHelper')
             $calls.Count | Should -Be 1
-            $calls[0].M365Environment | Should -Be 'commercial'
             $calls[0].Scopes | Should -Be @('Directory.Read.All')
             $calls[0].ServicePrincipalParams | Should -BeNullOrEmpty
             @($Global:FakeConnectHelpersLog | Where-Object Function -eq 'Get-ScubaGearContext').Count | Should -Be 1
         }
 
         It 'connects app-only with certificate params when AppId + CertificateThumbprint are supplied' {
-            $result = Connect-ScubaAnalyzerGraph -M365Environment 'gcchigh' -AppId 'app-id' -CertificateThumbprint 'ABCD' -Organization 'contoso.onmicrosoft.com'
+            $result = Connect-ScubaAnalyzerGraph -AppId 'app-id' -CertificateThumbprint 'ABCD' -Organization 'contoso.onmicrosoft.com'
 
             $result.Account | Should -Be 'admin@contoso.onmicrosoft.com'
             $calls = @($Global:FakeConnectHelpersLog | Where-Object Function -eq 'Connect-GraphHelper')
-            $calls[0].M365Environment | Should -Be 'gcchigh'
             $calls[0].ServicePrincipalParams.CertThumbprintParams.CertificateThumbprint | Should -Be 'ABCD'
             $calls[0].ServicePrincipalParams.CertThumbprintParams.AppID | Should -Be 'app-id'
             $calls[0].ServicePrincipalParams.CertThumbprintParams.Organization | Should -Be 'contoso.onmicrosoft.com'
@@ -89,7 +87,7 @@ function Invoke-ScubaGraphRequest {
 
         It 'propagates a Connect-GraphHelper failure instead of silently continuing' {
             $Global:FakeConnectHelpersConfig.ConnectThrows = 'Sign-in failed'
-            { Connect-ScubaAnalyzerGraph -Scopes @('Directory.Read.All') -M365Environment 'commercial' } | Should -Throw 'Sign-in failed'
+            { Connect-ScubaAnalyzerGraph -Scopes @('Directory.Read.All') } | Should -Throw 'Sign-in failed'
         }
     }
 

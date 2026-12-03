@@ -52,20 +52,6 @@
         }
     }
 
-    # Collect M365Environment
-    if ($syncHash.M365Environment_ComboBox.SelectedItem) {
-        try {
-            $selectedEnv = $syncHash.UIConfigs.M365Environment | Where-Object { $_.id -eq $syncHash.M365Environment_ComboBox.SelectedItem.Tag } | Select-Object -ExpandProperty name
-            if ($selectedEnv) {
-                $syncHash.GeneralSettingsData["M365Environment"] = $selectedEnv
-            }
-            Write-DebugOutput -Message "Collected M365Environment: $selectedEnv" -Source $MyInvocation.MyCommand -Level "Verbose"
-        }
-        catch {
-            Write-DebugOutput -Message "Error processing M365Environment: $($_.Exception.Message)" -Source $MyInvocation.MyCommand -Level "Error"
-        }
-    }
-
 } #end Function : Set-SettingsDataForGeneralSection
 
 Function Set-SettingsDataForAdvancedSection {

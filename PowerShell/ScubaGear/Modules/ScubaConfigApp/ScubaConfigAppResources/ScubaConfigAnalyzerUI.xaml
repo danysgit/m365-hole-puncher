@@ -176,11 +176,9 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <!-- Row 0: products (left, horizontal) + environment + actions (right) -->
+                <!-- Row 0: products (left, horizontal) + actions (right) -->
                 <DockPanel Grid.Row="0" LastChildFill="True">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock x:Name="Environment_TextBlock" Text="Environment:" VerticalAlignment="Center" Margin="12,0,6,0" Foreground="#444444"/>
-                        <ComboBox x:Name="Environment_ComboBox" Width="130" Margin="0,0,12,0" VerticalContentAlignment="Center"/>
                         <Button x:Name="Run_Button" Content="Connect &amp; Scan Tenant" Style="{StaticResource RunButton}"/>
                         <Button x:Name="Load_Button" Content="Load Results JSON..." Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" ToolTip="Optional: analyze an existing ScubaGear results JSON instead of scanning live"/>
                     </StackPanel>

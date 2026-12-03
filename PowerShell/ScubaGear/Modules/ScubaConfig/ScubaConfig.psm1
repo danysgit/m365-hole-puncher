@@ -24,7 +24,6 @@ class ScubaConfig {
     # Access default values and configuration schema
     $DefaultOPAPath = [ScubaConfig]::ScubaDefault('DefaultOPAPath')
     $AllProducts = [ScubaConfig]::ScubaDefault('AllProductNames')
-    $SupportedEnvironments = [ScubaConfig]::GetSupportedEnvironments()
     #>
 
     # Static properties for singleton instance and cached resources
@@ -38,7 +37,6 @@ class ScubaConfig {
     hidden static [object]$_ConfigDefaults = $null
     # Cached JSON schema used for validation
     hidden static [object]$_ConfigSchema = $null
-    [Boolean]$M365EnvironmentProvided = $false
 
     # Initializes validator subsystem once per session - loads schemas/defaults from JSON files,
     # caches resources in static properties for performance.
@@ -247,8 +245,6 @@ class ScubaConfig {
         if ($this.Configuration -is [PSCustomObject]) {
             $this.Configuration = [ScubaConfig]::ConvertPSObjectToHashtable($this.Configuration)
         }
-
-        $this.M365EnvironmentProvided = $this.Configuration.ContainsKey('M365Environment')
 
         # Apply default values and process special configuration properties
         # This ensures all required properties have values for subsequent processing
@@ -772,12 +768,6 @@ class ScubaConfig {
     static [array] GetSupportedProducts() {
         [ScubaConfig]::InitializeValidator()
         return [ScubaConfig]::_ConfigDefaults.defaults.AllProductNames
-    }
-
-    # Returns array of supported M365 environment names (commercial, gcc, gcchigh, dod).
-    static [array] GetSupportedEnvironments() {
-        [ScubaConfig]::InitializeValidator()
-        return [ScubaConfig]::_ConfigSchema.properties.M365Environment.enum
     }
 
     # Returns the default Scuba GitHub URL from the configuration schema.

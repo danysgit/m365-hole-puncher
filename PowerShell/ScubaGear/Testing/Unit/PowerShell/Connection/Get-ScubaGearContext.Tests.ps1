@@ -42,7 +42,7 @@ InModuleScope ConnectHelpers {
             It 'Shows the user and tenant the last run used, labeled as disconnected' {
                 $Global:ScubaGearState.LastRun = [pscustomobject]@{
                     AuthType = 'Delegated'; Account = 'jane.doe@contoso.com'; AppId = '14d82eec-204b-4c2f-b7e8-296a70dab67e'
-                    Tenant = 'tenant-guid'; Environment = 'commercial'; DisconnectedAtZulu = '2026-10-29T12:00:00.000Z'
+                    Tenant = 'tenant-guid'; DisconnectedAtZulu = '2026-10-29T12:00:00.000Z'
                 }
                 $Result = Get-ScubaGearContext -InformationAction SilentlyContinue
                 $Result.Status | Should -Be 'Disconnected (last run)'
@@ -50,14 +50,13 @@ InModuleScope ConnectHelpers {
                 $Result.AuthType | Should -Be 'Delegated'
                 $Result.ClientId | Should -Be '14d82eec-204b-4c2f-b7e8-296a70dab67e'
                 $Result.Tenant | Should -Be 'tenant-guid'
-                $Result.Environment | Should -Be 'commercial'
                 $Result.DisconnectedAtZulu | Should -Be '2026-10-29T12:00:00.000Z'
             }
 
             It 'Shows the app the last run used for a service principal' {
                 $Global:ScubaGearState.LastRun = [pscustomobject]@{
                     AuthType = 'AppOnly'; Account = $null; AppId = '11111111-2222-3333-4444-555555555555'
-                    Tenant = 'contoso.onmicrosoft.com'; Environment = 'gcchigh'; DisconnectedAtZulu = '2026-10-29T12:00:00.000Z'
+                    Tenant = 'contoso.onmicrosoft.com'; DisconnectedAtZulu = '2026-10-29T12:00:00.000Z'
                 }
                 $Result = Get-ScubaGearContext -InformationAction SilentlyContinue
                 $Result.Status | Should -Be 'Disconnected (last run)'
@@ -68,7 +67,7 @@ InModuleScope ConnectHelpers {
             It 'Makes no Microsoft Graph calls and does not warn' {
                 $Global:ScubaGearState.LastRun = [pscustomobject]@{
                     AuthType = 'Delegated'; Account = 'jane.doe@contoso.com'; AppId = 'app'
-                    Tenant = 'tenant-guid'; Environment = 'commercial'; DisconnectedAtZulu = '2026-10-29T12:00:00.000Z'
+                    Tenant = 'tenant-guid'; DisconnectedAtZulu = '2026-10-29T12:00:00.000Z'
                 }
                 $Result = Get-ScubaGearContext -WarningVariable ContextWarnings -InformationAction SilentlyContinue
                 $Result | Should -Not -BeNullOrEmpty
@@ -79,7 +78,7 @@ InModuleScope ConnectHelpers {
             It 'Says it is showing the last run, not a live connection' {
                 $Global:ScubaGearState.LastRun = [pscustomobject]@{
                     AuthType = 'Delegated'; Account = 'jane.doe@contoso.com'; AppId = 'app'
-                    Tenant = 'tenant-guid'; Environment = 'commercial'; DisconnectedAtZulu = '2026-10-29T12:00:00.000Z'
+                    Tenant = 'tenant-guid'; DisconnectedAtZulu = '2026-10-29T12:00:00.000Z'
                 }
                 $Output = Get-ScubaGearContext 6>&1
                 @($Output | Where-Object { $_ -is [System.Management.Automation.InformationRecord] -and $_.MessageData -like '*disconnected*most recent run*' }).Count | Should -Be 1
@@ -96,9 +95,8 @@ InModuleScope ConnectHelpers {
                 Get-ScubaGearRunIdentity | Should -BeNullOrEmpty
             }
 
-            It 'Returns the user, app, tenant and environment of a delegated session' {
+            It 'Returns the user, app and tenant of a delegated session' {
                 $Global:ScubaGearState.Session = @{
-                    M365Environment = 'commercial'
                     Account = [pscustomobject]@{ Username = 'jane.doe@contoso.com' }
                     TokenParameters = @{ Scope = @('Organization.Read.All'); ClientId = '14d82eec-204b-4c2f-b7e8-296a70dab67e'; Tenant = 'tenant-guid' }
                 }
@@ -107,12 +105,10 @@ InModuleScope ConnectHelpers {
                 $Result.Account | Should -Be 'jane.doe@contoso.com'
                 $Result.AppId | Should -Be '14d82eec-204b-4c2f-b7e8-296a70dab67e'
                 $Result.Tenant | Should -Be 'tenant-guid'
-                $Result.Environment | Should -Be 'commercial'
             }
 
             It 'Returns the app and no account for a service principal session' {
                 $Global:ScubaGearState.Session = @{
-                    M365Environment = 'gcchigh'
                     Account = $null
                     TokenParameters = @{ CertificateThumbprint = 'A thumbprint'; AppID = '11111111-2222-3333-4444-555555555555'; Tenant = 'contoso.onmicrosoft.com' }
                 }
@@ -125,12 +121,11 @@ InModuleScope ConnectHelpers {
 
             It 'Contains no tokens or certificate thumbprint' {
                 $Global:ScubaGearState.Session = @{
-                    M365Environment = 'commercial'
                     Account = [pscustomobject]@{ Username = 'jane.doe@contoso.com' }
                     TokenParameters = @{ Scope = @('Organization.Read.All'); ClientId = 'client'; Tenant = 'tenant-guid'; CertificateThumbprint = $null }
                 }
                 (Get-ScubaGearRunIdentity).PSObject.Properties.Name | Sort-Object |
-                    Should -Be @('Account', 'AppId', 'AuthType', 'Environment', 'Tenant')
+                    Should -Be @('Account', 'AppId', 'AuthType', 'Tenant')
             }
         }
 
@@ -139,7 +134,6 @@ InModuleScope ConnectHelpers {
                 $Global:ScubaGearState.LastRun = $null
                 $Global:ScubaGearState.MsalAppCache = @{ 'PUB:client' = [pscustomobject]@{ Name = 'cached app' } }
                 $Global:ScubaGearState.Session = @{
-                    M365Environment = 'commercial'
                     Account = [pscustomobject]@{ Username = 'jane.doe@contoso.com' }
                     TokenParameters = @{ Scope = @('Organization.Read.All'); ClientId = 'client'; Tenant = 'tenant-guid' }
                 }
@@ -166,7 +160,7 @@ InModuleScope ConnectHelpers {
             It 'Keeps no token or other credential material in the saved record' {
                 Disconnect-ScubaGraph
                 $Global:ScubaGearState.LastRun.PSObject.Properties.Name | Sort-Object |
-                    Should -Be @('Account', 'AppId', 'AuthType', 'DisconnectedAtZulu', 'Environment', 'Tenant')
+                    Should -Be @('Account', 'AppId', 'AuthType', 'DisconnectedAtZulu', 'Tenant')
             }
 
             It 'Does not erase the saved record when disconnecting again with no session' {
@@ -178,7 +172,6 @@ InModuleScope ConnectHelpers {
             It 'Replaces the saved record with the newest run' {
                 Disconnect-ScubaGraph
                 $Global:ScubaGearState.Session = @{
-                    M365Environment = 'gcchigh'
                     Account = $null
                     TokenParameters = @{ CertificateThumbprint = 'A thumbprint'; AppID = 'app-2'; Tenant = 'other.onmicrosoft.us' }
                 }
@@ -192,7 +185,6 @@ InModuleScope ConnectHelpers {
         Context 'When connected with a delegated (interactive) session' {
             BeforeAll {
                 $Global:ScubaGearState.Session = @{
-                    M365Environment = 'commercial'
                     GraphEndpoint = 'https://graph.microsoft.com'
                     TokenParameters = @{
                         Scope = @('Organization.Read.All')
@@ -232,7 +224,6 @@ InModuleScope ConnectHelpers {
                 $Result.TenantDomain | Should -Be 'contoso.onmicrosoft.com'
                 $Result.AppDisplayName | Should -Be 'Contoso Graph Client'
                 $Result.ClientId | Should -Be '14d82eec-204b-4c2f-b7e8-296a70dab67e'
-                $Result.Environment | Should -Be 'commercial'
                 Should -Invoke -ModuleName ConnectHelpers -CommandName Invoke-ScubaGraphRequest -Times 1 -ParameterFilter { $Uri -eq '/v1.0/me' }
                 Should -Invoke Invoke-ScubaGraphRequest -Times 1 -Exactly -ParameterFilter {
                     $Uri -eq "/v1.0/servicePrincipals(appId='14d82eec-204b-4c2f-b7e8-296a70dab67e')"
@@ -292,7 +283,6 @@ InModuleScope ConnectHelpers {
         Context 'When connected with a service principal (app-only) session' {
             BeforeAll {
                 $Global:ScubaGearState.Session = @{
-                    M365Environment = 'gcchigh'
                     GraphEndpoint = 'https://graph.microsoft.us'
                     TokenParameters = @{
                         Scope = @('https://graph.microsoft.us/.default')
@@ -331,7 +321,6 @@ InModuleScope ConnectHelpers {
         Context 'When Microsoft Graph calls fail' {
             BeforeAll {
                 $Global:ScubaGearState.Session = @{
-                    M365Environment = 'commercial'
                     GraphEndpoint = 'https://graph.microsoft.com'
                     TokenParameters = @{
                         Scope = @('Organization.Read.All')

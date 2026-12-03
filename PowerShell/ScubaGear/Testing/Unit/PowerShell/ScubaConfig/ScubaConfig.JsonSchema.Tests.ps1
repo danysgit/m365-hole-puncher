@@ -15,7 +15,6 @@ Describe "ScubaConfig JSON Schema Validation Tests" {
         It "Should define required root-level properties" {
             $script:SchemaContent.properties | Should -Not -BeNullOrEmpty
             $script:SchemaContent.properties.ProductNames | Should -Not -BeNullOrEmpty
-            $script:SchemaContent.properties.M365Environment | Should -Not -BeNullOrEmpty
         }
 
         It "Should have proper ProductNames definition" {
@@ -32,16 +31,6 @@ Describe "ScubaConfig JSON Schema Validation Tests" {
             $ProductNames.items.enum | Should -Contain "*"
             $ProductNames.minItems | Should -Be 1
             $ProductNames.uniqueItems | Should -Be $true
-        }
-
-        It "Should have proper M365Environment definition" {
-            $M365Environment = $script:SchemaContent.properties.M365Environment
-
-            $M365Environment.type | Should -Be "string"
-            $M365Environment.enum | Should -Contain "commercial"
-            $M365Environment.enum | Should -Contain "gcc"
-            $M365Environment.enum | Should -Contain "gcchigh"
-            $M365Environment.enum | Should -Contain "dod"
         }
 
         It "Should have boolean properties correctly defined" {

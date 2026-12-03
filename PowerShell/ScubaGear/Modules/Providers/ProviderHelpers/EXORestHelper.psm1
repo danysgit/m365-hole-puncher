@@ -4,38 +4,28 @@ function Get-ExchangeOnlineScope {
     <#
     .SYNOPSIS
         Returns the OAuth2 scope for Exchange Online based on M365 environment.
-    .PARAMETER M365Environment
-        The M365 environment (commercial, gcc, gcchigh, dod).
     .FUNCTIONALITY
         Internal
     #>
     [CmdletBinding()]
     param(
-        [Parameter(Mandatory = $true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod")]
-        [string]$M365Environment
     )
 
-    return Get-ScubaGearOAuthScope -Product exo -Environment $M365Environment
+    return Get-ScubaGearOAuthScope -Product exo
 }
 
 function Get-ComplianceScope {
     <#
     .SYNOPSIS
         Returns the OAuth2 scope for Security & Compliance based on M365 environment.
-    .PARAMETER M365Environment
-        The M365 environment (commercial, gcc, gcchigh, dod).
     .FUNCTIONALITY
         Internal
     #>
     [CmdletBinding()]
     param(
-        [Parameter(Mandatory = $true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod")]
-        [string]$M365Environment
     )
 
-    return Get-ScubaGearOAuthScope -Product securitysuite -Environment $M365Environment
+    return Get-ScubaGearOAuthScope -Product securitysuite
 }
 
 function Resolve-ScubaFrontDoorEndpoint {
@@ -169,8 +159,6 @@ function Get-ComplianceApiEndpoint {
         The Azure AD tenant ID.
     .PARAMETER TenantDomain
         The tenant domain (e.g., contoso.onmicrosoft.com).
-    .PARAMETER M365Environment
-        The M365 environment (commercial, gcc, gcchigh, dod).
     .PARAMETER AccessToken
         An OAuth2 access token (EXO or compliance-scoped) used for the discovery call.
     .FUNCTIONALITY
@@ -185,14 +173,10 @@ function Get-ComplianceApiEndpoint {
         [string]$TenantDomain,
 
         [Parameter(Mandatory = $true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod")]
-        [string]$M365Environment,
-
-        [Parameter(Mandatory = $true)]
         [string]$AccessToken
     )
 
-    $FrontDoorBaseUri = Get-ScubaGearServiceEndpoint -Product securitysuite -Environment $M365Environment
+    $FrontDoorBaseUri = Get-ScubaGearServiceEndpoint -Product securitysuite
 
     # $BackendSuffix will end up looking like this: ".ps.compliance.protection.outlook.com"
     $BackendSuffix = "." + ($FrontDoorBaseUri -replace '^https://', '')
@@ -214,8 +198,6 @@ function Get-ExchangeOnlineApiEndpoint {
         The Azure AD tenant ID.
     .PARAMETER TenantDomain
         The tenant domain (e.g., contoso.onmicrosoft.com).
-    .PARAMETER M365Environment
-        The M365 environment (commercial, gcc, gcchigh, dod).
     .PARAMETER AccessToken
         The OAuth2 access token for Exchange Online.
     .FUNCTIONALITY
@@ -230,14 +212,10 @@ function Get-ExchangeOnlineApiEndpoint {
         [string]$TenantDomain,
 
         [Parameter(Mandatory = $true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod")]
-        [string]$M365Environment,
-
-        [Parameter(Mandatory = $true)]
         [string]$AccessToken
     )
 
-    $AdminApiFrontDoorBaseUri = Get-ScubaGearServiceEndpoint -Product exo -Environment $M365Environment
+    $AdminApiFrontDoorBaseUri = Get-ScubaGearServiceEndpoint -Product exo
 
     # $BackendSuffix will end up looking like this: ".outlook.office365.com"
     $BackendSuffix = "." + ($AdminApiFrontDoorBaseUri -replace '^https://', '')

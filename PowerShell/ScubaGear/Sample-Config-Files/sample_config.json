@@ -7,7 +7,6 @@
       "aad",
       "sharepoint"
     ],
-    "M365Environment":"commercial",
     "LogIn":true,
     "DisconnectOnExit":false,
     "OutPath":".",

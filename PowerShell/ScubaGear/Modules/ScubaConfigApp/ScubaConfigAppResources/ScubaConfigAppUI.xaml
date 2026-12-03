@@ -1090,12 +1090,6 @@
                                         <TextBox x:Name="Description_TextBox" Height="66" TextWrapping="Wrap" AcceptsReturn="True" VerticalContentAlignment="Top" Padding="8"/>
                                     </StackPanel>
 
-                                    <!-- M365 Environment -->
-                                    <StackPanel Margin="0,0,0,16">
-                                        <TextBlock x:Name="M365Environment_TextBlock" FontWeight="Medium" Margin="0,0,0,4"/>
-                                        <ComboBox x:Name="M365Environment_ComboBox" Width="380" HorizontalAlignment="Left" Style="{StaticResource ModernComboBox}"/>
-                                    </StackPanel>
-
                                     <!-- Products -->
                                     <StackPanel Margin="0,0,0,16">
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,4">

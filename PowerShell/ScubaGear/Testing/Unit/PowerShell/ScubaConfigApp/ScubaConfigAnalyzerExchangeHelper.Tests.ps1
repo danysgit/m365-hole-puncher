@@ -14,10 +14,10 @@ Describe -Tag 'Analyzer' -Name 'ScubaConfigAnalyzerExchangeHelper (MSAL, no Get-
         $script:FakeConnectHelpersPath = Join-Path $TestDrive 'FakeConnectHelpers.psm1'
         @'
 function Get-MsalAccessToken {
-    param($Scope, $CertificateThumbprint, $AppID, $ClientId, $Tenant, $M365Environment)
+    param($Scope, $CertificateThumbprint, $AppID, $ClientId, $Tenant)
     $Global:FakeExchangeLog.Add([pscustomobject]@{
         Function = "Get-MsalAccessToken"; Scope = $Scope; CertificateThumbprint = $CertificateThumbprint
-        AppID = $AppID; ClientId = $ClientId; Tenant = $Tenant; M365Environment = $M365Environment
+        AppID = $AppID; ClientId = $ClientId; Tenant = $Tenant
     }) | Out-Null
     return "fake-exo-token"
 }
@@ -34,11 +34,11 @@ function Get-ScubaGearClientIdTable {
         $script:FakeEXORestHelperPath = Join-Path $TestDrive 'FakeEXORestHelper.psm1'
         @'
 function Get-ExchangeOnlineScope {
-    param([string]$M365Environment)
+    param()
     return "https://outlook.office365.com/.default"
 }
 function Get-ExchangeOnlineApiEndpoint {
-    param([string]$TenantId, [string]$TenantDomain, [string]$M365Environment, [string]$AccessToken)
+    param([string]$TenantId, [string]$TenantDomain, [string]$AccessToken)
     $Global:FakeExchangeLog.Add([pscustomobject]@{
         Function = "Get-ExchangeOnlineApiEndpoint"; TenantId = $TenantId; TenantDomain = $TenantDomain
     }) | Out-Null
@@ -86,7 +86,7 @@ function Get-ExchangeOnlineApiEndpoint {
 
     Context 'Connect-ScubaAnalyzerExchange' {
         It 'resolves the tenant id/domain via Graph REST and acquires a delegated EXO token' {
-            $result = Connect-ScubaAnalyzerExchange -M365Environment 'commercial' -Organization 'contoso.onmicrosoft.com'
+            $result = Connect-ScubaAnalyzerExchange -Organization 'contoso.onmicrosoft.com'
 
             $result | Should -BeTrue
             $Global:syncHash.EXOAccessToken | Should -Be 'fake-exo-token'
@@ -99,7 +99,7 @@ function Get-ExchangeOnlineApiEndpoint {
         }
 
         It 'acquires an app-only EXO token via certificate auth when AppId + CertificateThumbprint are supplied' {
-            $result = Connect-ScubaAnalyzerExchange -M365Environment 'commercial' -Organization 'contoso.onmicrosoft.com' -AppId 'app-id' -CertificateThumbprint 'ABCD'
+            $result = Connect-ScubaAnalyzerExchange -Organization 'contoso.onmicrosoft.com' -AppId 'app-id' -CertificateThumbprint 'ABCD'
 
             $result | Should -BeTrue
             $tokenCall = @($Global:FakeExchangeLog | Where-Object Function -eq 'Get-MsalAccessToken')[0]
@@ -110,7 +110,7 @@ function Get-ExchangeOnlineApiEndpoint {
         It 'throws a clear error when no tenant id can be resolved' {
             $Global:FakeExchangeConfig.GraphRequestHandler = { throw 'Insufficient privileges' }
 
-            { Connect-ScubaAnalyzerExchange -M365Environment 'commercial' } | Should -Throw '*no Graph tenant context*'
+            { Connect-ScubaAnalyzerExchange } | Should -Throw '*no Graph tenant context*'
         }
     }
 }

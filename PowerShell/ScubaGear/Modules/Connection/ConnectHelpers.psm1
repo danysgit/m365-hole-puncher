@@ -14,25 +14,8 @@ if (-not $Global:ScubaGearState) {
 
 # PowerShell class methods are served by the runspace that defined the class, and that runspace must be running script
 # to answer. The config app and analyzer make Graph calls from worker runspaces while the runspace that launched them
-# sits idle at the console prompt, so a worker that calls [ScubaConfig] waits forever. The sign-in path needs only two
-# values from the class, so they are resolved here, on the runspace that imports this module, and kept in the shared state.
-function Get-ScubaGearSupportedEnvironment {
-    <#
-    .Description
-    Returns the supported M365 environment names. Read from the shared session state so a worker runspace never has to
-    call the ScubaConfig class.
-    .Functionality
-    Internal
-    #>
-    [CmdletBinding()]
-    param()
-
-    if (-not $Global:ScubaGearState.SupportedEnvironments) {
-        $Global:ScubaGearState.SupportedEnvironments = @([ScubaConfig]::GetSupportedEnvironments())
-    }
-    $Global:ScubaGearState.SupportedEnvironments
-}
-
+# sits idle at the console prompt, so a worker that calls [ScubaConfig] waits forever. The sign-in path needs one
+# value from the class, so it is resolved here, on the runspace that imports this module, and kept in the shared state.
 function Get-ScubaGearClientIdTable {
     <#
     .Description
@@ -50,47 +33,33 @@ function Get-ScubaGearClientIdTable {
     $Global:ScubaGearState.ClientIds
 }
 
-$null = Get-ScubaGearSupportedEnvironment
 $null = Get-ScubaGearClientIdTable
 
 function Connect-GraphHelper {
     <#
     .Description
-    This function is used for assisting in connecting to different M365 Environments via the Graph API.
+    This function is used for assisting in connecting to Microsoft 365 via the Graph API.
     .PARAMETER Discovery
-    Discovers the user's tenant and cloud, then establishes the tenant-specific Graph
-    session using the same MSAL application and its token cache.
+    Signs in interactively against the multi-tenant authority to discover the user's tenant, then
+    establishes the tenant-specific Graph session using the same MSAL application and its token cache.
     .Functionality
     Internal
-    .Notes
-    The M365Environment default values are pulled from the ScubaConfig schema.
     #>
-    [CmdletBinding(DefaultParameterSetName = 'ExplicitEnvironment')]
+    [CmdletBinding()]
     param(
-        [Parameter(Mandatory = $true, ParameterSetName = 'ExplicitEnvironment')]
-        [ValidateScript({
-            # Read the shared state directly: validation scripts resolve commands in the caller's scope, not this module's.
-            $Environments = $Global:ScubaGearState.SupportedEnvironments
-            if (-not $Environments) { $Environments = [ScubaConfig]::GetSupportedEnvironments() }
-            $_ -cin $Environments
-        })]
-        [ValidateNotNullOrEmpty()]
-        [string]
-        $M365Environment,
-
         [Parameter(Mandatory = $false)]
         [string[]]
         $Scopes = $null,
 
-        [Parameter(ParameterSetName = 'ExplicitEnvironment')]
+        [Parameter(Mandatory = $false)]
         [ValidateNotNullOrEmpty()]
         [hashtable]
         $ServicePrincipalParams,
 
-        [Parameter(ParameterSetName = 'ExplicitEnvironment')]
+        [Parameter(Mandatory = $false)]
         [string]$TenantId,
 
-        [Parameter(Mandatory = $true, ParameterSetName = 'Discovery')]
+        [Parameter(Mandatory = $false)]
         [switch]$Discovery
     )
     $AuthVerbose = @{}
@@ -100,11 +69,7 @@ function Connect-GraphHelper {
             CertificateThumbprint = $ServicePrincipalParams.CertThumbprintParams.CertificateThumbprint
             AppID = $ServicePrincipalParams.CertThumbprintParams.AppID
             Tenant = $ServicePrincipalParams.CertThumbprintParams.Organization
-            Scope = switch ($M365Environment) {
-                { $_ -in @('commercial', 'gcc') } { 'https://graph.microsoft.com/.default' }
-                'dod' { 'https://dod-graph.microsoft.us/.default' }
-                default { 'https://graph.microsoft.us/.default' }
-            }
+            Scope = 'https://graph.microsoft.com/.default'
         }
     }
     else {
@@ -115,43 +80,27 @@ function Connect-GraphHelper {
             Tenant = if ($TenantId) { $TenantId } else { 'organizations' }
         }
         if ($Discovery) {
-            # Call Get-MsalAccessToken for initial interactive discovery sign-in, which returns the tenant ID and authority host for the user's account.
-            $Result = Get-MsalAccessToken @TokenParameters -M365Environment commercial -ForCloudDiscovery -PassThru @AuthVerbose
+            # Call Get-MsalAccessToken for the initial interactive sign-in, which returns the user's tenant ID.
+            $Result = Get-MsalAccessToken @TokenParameters -PassThru @AuthVerbose
 
             $DiscoveredTenantId = [guid]::Empty
             if (-not [guid]::TryParse([string]$Result.TenantId, [ref]$DiscoveredTenantId) -or $DiscoveredTenantId -eq [guid]::Empty) {
-                throw 'Interactive cloud discovery did not return a valid tenant ID.'
-            }
-            $AuthorityHost = switch ($Result.Account.Environment) {
-                { $_ -in @('login.microsoftonline.com', 'login.windows.net', 'sts.windows.net') } { 'login.microsoftonline.com' }
-                'login.microsoftonline.us' { 'login.microsoftonline.us' }
-                default { throw "Interactive cloud discovery returned an unsupported authority: '$($Result.Account.Environment)'." }
-            }
-            $M365Environment = Get-M365EnvironmentByDomain -TenantDomain $DiscoveredTenantId.ToString() -AuthorityHost $AuthorityHost
-            if (($AuthorityHost -eq 'login.microsoftonline.us') -ne ($M365Environment -in @('gcchigh', 'dod'))) {
-                throw "Detected environment '$M365Environment' does not match the sign-in authority '$AuthorityHost'."
+                throw 'Interactive sign-in did not return a valid tenant ID.'
             }
             $TokenParameters.Tenant = $DiscoveredTenantId.ToString()
         }
         # Keep using the current tenant when a Graph caller requests additional permission scopes.
         # For example, Compare-ScubaGearPermission in ServicePrincipal.psm1 requests Application.Read.All
-        # without TenantId. Use the existing session's tenant when the environment matches;
-        # an explicit TenantId is already included in TokenParameters above.
-        elseif (-not $TenantId -and $Global:ScubaGearState.Session -and
-            $Global:ScubaGearState.Session.M365Environment -eq $M365Environment) {
+        # without TenantId. Use the existing session's tenant; an explicit TenantId is already
+        # included in TokenParameters above.
+        elseif (-not $TenantId -and $Global:ScubaGearState.Session) {
             $TokenParameters.Tenant = $Global:ScubaGearState.Session.TokenParameters.Tenant
         }
     }
 
-    $TokenParameters.M365Environment = $M365Environment
     # Keep the established session until replacement authentication succeeds.
     $Session = @{
-        M365Environment = $M365Environment
-        GraphEndpoint = switch ($M365Environment) {
-            'gcchigh' { 'https://graph.microsoft.us' }
-            'dod' { 'https://dod-graph.microsoft.us' }
-            default { 'https://graph.microsoft.com' }
-        }
+        GraphEndpoint = 'https://graph.microsoft.com'
         TokenParameters = $TokenParameters
     }
     $TokenResult = Get-MsalAccessToken @TokenParameters -PassThru @AuthVerbose
@@ -159,60 +108,10 @@ function Connect-GraphHelper {
     $Global:ScubaGearState.Session = $Session
 }
 
-function Get-M365EnvironmentByDomain {
-    <#
-    .SYNOPSIS
-        Determines the M365 environment based on the tenant domain.
-
-    .DESCRIPTION
-        Determines the M365 environment based on the tenant domain.
-
-    .PARAMETER TenantDomain
-        The domain of the tenant for which to determine the environment.
-
-    .EXAMPLE
-        $M365Environment = Get-M365EnvironmentByDomain -TenantDomain "contoso.onmicrosoft.com"
-
-    .FUNCTIONALITY
-        Internal
-    #>
-    [CmdletBinding(DefaultParameterSetName = 'Interactive')]
-    param(
-        [Parameter(Mandatory = $true)]
-        [string]$TenantDomain,
-
-        [ValidateSet('login.microsoftonline.com', 'login.microsoftonline.us')]
-        [string]$AuthorityHost = 'login.microsoftonline.com'
-    )
-
-    $MetadataUri = "https://$AuthorityHost/$TenantDomain/.well-known/openid-configuration"
-
-    $Metadata = Invoke-RestMethod -Uri $MetadataUri -Method Get -ErrorAction Stop
-
-    $TenantRegionSubScope = $Metadata.tenant_region_sub_scope
-
-    $M365Environment = switch ($TenantRegionSubScope) {
-        "DODCON" { "gcchigh" }
-        "GCC"    { "gcc" }
-        "DOD"    { "dod" }
-        $null    {
-            if ([string]::IsNullOrWhiteSpace($Metadata.tenant_region_scope) -or $Metadata.tenant_region_scope -eq 'USGov') {
-                throw 'Tenant metadata does not identify a supported M365 environment.'
-            }
-            "commercial"
-        }
-        default  {
-            throw "Unknown tenant_region_sub_scope value: '$TenantRegionSubScope'"
-        }
-    }
-
-    return $M365Environment
-}
-
 function Get-ScubaGraphContext {
     <#
     .SYNOPSIS
-        Returns the active Graph session environment and endpoint.
+        Returns the active Graph session endpoint.
     .FUNCTIONALITY
         Internal
     #>
@@ -221,7 +120,6 @@ function Get-ScubaGraphContext {
 
     if ($Global:ScubaGearState.Session) {
         [pscustomobject]@{
-            Environment = $Global:ScubaGearState.Session.M365Environment
             GraphEndpoint = $Global:ScubaGearState.Session.GraphEndpoint
         }
     }
@@ -259,7 +157,6 @@ function Get-ScubaGearRunIdentity {
         Account     = $Account
         AppId       = if ($IsAppOnly) { $TokenParameters.AppID } else { $TokenParameters.ClientId }
         Tenant      = $TokenParameters.Tenant
-        Environment = $Session.M365Environment
     }
 }
 
@@ -305,7 +202,6 @@ function Get-ScubaGearContext {
                 ClientId           = $LastRun.AppId
                 AuthType           = $LastRun.AuthType
                 Tenant             = $LastRun.Tenant
-                Environment        = $LastRun.Environment
                 DisconnectedAtZulu = $LastRun.DisconnectedAtZulu
             }
         }
@@ -382,7 +278,6 @@ function Get-ScubaGearContext {
         TenantName     = $TenantName
         TenantDomain   = $TenantDomain
         Scopes         = @($TokenParameters.Scope)
-        Environment    = $Session.M365Environment
         GraphEndpoint  = $Session.GraphEndpoint
     }
 }
@@ -892,15 +787,12 @@ function New-ScubaMsalPublicClient {
         [string]$ClientId,
 
         [Parameter(Mandatory = $true)]
-        [string]$Authority,
-
-        [switch]$ForCloudDiscovery
+        [string]$Authority
     )
 
     [Microsoft.Identity.Client.PublicClientApplicationBuilder]::Create($ClientId).
         WithAuthority($Authority).
         WithRedirectUri('http://localhost').
-        WithMultiCloudSupport($ForCloudDiscovery.IsPresent).
         Build()
 }
 
@@ -1120,18 +1012,13 @@ function Get-MsalAccessToken {
         Acquires an OAuth2 access token via MSAL using certificate or interactive auth.
         Reuses cached MSAL app instances and attempts silent token acquisition before
         prompting interactively, minimizing the number of browser popups per session.
-    .PARAMETER ForCloudDiscovery
-        Enables instance-aware sign-in to discover the tenant's cloud from the public common/organizations authority.
-        Only supported for first-party Microsoft clients registered with the same ID across clouds.
     .PARAMETER PassThru
-        Returns the MSAL authentication result object, including the selected tenant and account cloud,
+        Returns the MSAL authentication result object, including the selected tenant and account,
         instead of only the access token.
     .PARAMETER ForceRefresh
         Bypasses cached access tokens while retaining refresh credentials for silent acquisition.
     .FUNCTIONALITY
         Internal
-    .Notes
-        The M365Environment default values are pulled from the ScubaConfig schema.
     #>
     [CmdletBinding(DefaultParameterSetName = 'Interactive')]
     param(
@@ -1150,18 +1037,6 @@ function Get-MsalAccessToken {
         [Parameter(Mandatory = $true)]
         [string]$Tenant,
 
-        [Parameter(Mandatory = $true)]
-        [ValidateScript({
-            # Read the shared state directly: validation scripts resolve commands in the caller's scope, not this module's.
-            $Environments = $Global:ScubaGearState.SupportedEnvironments
-            if (-not $Environments) { $Environments = [ScubaConfig]::GetSupportedEnvironments() }
-            $_ -in $Environments
-        })]
-        [string]$M365Environment,
-
-        [Parameter(ParameterSetName = 'Interactive')]
-        [switch]$ForCloudDiscovery,
-
         [switch]$PassThru,
 
         [switch]$ForceRefresh
@@ -1170,14 +1045,7 @@ function Get-MsalAccessToken {
     # We call Initialize-Msal here because this function is called directly from the functional test orchestrator.
     Initialize-Msal
 
-    if ($ForCloudDiscovery -and ($Tenant -notin @('common', 'organizations') -or $M365Environment -ne 'commercial')) {
-        throw 'Cloud discovery requires the public common or organizations authority.'
-    }
-
-    $Authority = switch ($M365Environment) {
-        { $_ -in @("commercial", "gcc") } { "https://login.microsoftonline.com/$Tenant" }
-        { $_ -in @("gcchigh", "dod") } { "https://login.microsoftonline.us/$Tenant" }
-    }
+    $Authority = "https://login.microsoftonline.com/$Tenant"
 
     if ($PSCmdlet.ParameterSetName -eq 'ServicePrincipal') {
         $Certificate = Get-ChildItem -Path "Cert:\CurrentUser\My\$CertificateThumbprint" -ErrorAction SilentlyContinue
@@ -1222,7 +1090,7 @@ function Get-MsalAccessToken {
                 $CacheKey = "PUB:$ClientId"
                 if (-not $Global:ScubaGearState.MsalAppCache.ContainsKey($CacheKey)) {
                     $Global:ScubaGearState.MsalAppCache[$CacheKey] = New-ScubaMsalPublicClient `
-                        -ClientId $ClientId -Authority $Authority -ForCloudDiscovery:$ForCloudDiscovery
+                        -ClientId $ClientId -Authority $Authority
                 }
                 $MsalApp = $Global:ScubaGearState.MsalAppCache[$CacheKey]
                 # An IAccount identifies the user, not a client application. Use the
@@ -1251,8 +1119,7 @@ function Get-MsalAccessToken {
                             $SilentRequest = $SilentRequest.WithForceRefresh($true)
                         }
                         if ($Tenant -notin @('common', 'organizations')) {
-                            # The instance-aware discovery client resolves the cloud from
-                            # SignInAccount.Environment while this override selects the tenant.
+                            # This override selects the tenant for the cached account.
                             $SilentRequest = $SilentRequest.WithTenantId($Tenant)
                         }
                         $TokenResult = Invoke-ScubaMsalRequest -Request $SilentRequest
@@ -1330,7 +1197,6 @@ Export-ModuleMember -Function @(
     'Get-ScubaGearContext',
     'Get-ScubaGearRunIdentity',
     'Get-ScubaGearClientIdTable',
-    'Get-M365EnvironmentByDomain',
     'Initialize-Msal',
     'Get-MsalAccessToken',
     'Invoke-ScubaGraphRequest',

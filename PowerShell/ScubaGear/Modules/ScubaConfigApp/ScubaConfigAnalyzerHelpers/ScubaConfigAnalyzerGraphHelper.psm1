@@ -86,14 +86,13 @@ function Get-ScubaAnalyzerScopes {
 function Connect-ScubaAnalyzerGraph {
     <#
     .SYNOPSIS
-    Connects to Microsoft Graph for the given environment. Interactive (delegated scopes)
+    Connects to Microsoft Graph. Interactive (delegated scopes)
     by default; if -AppId + -CertificateThumbprint are supplied it uses non-interactive
     app-only certificate auth (application permissions, so -Scopes is ignored). Should be
     called on the UI thread for the interactive path. Returns Get-ScubaGearContext.
     #>
     param(
         [string[]]$Scopes = @(),
-        [string]$M365Environment = 'commercial',
         [string]$AppId,
         [string]$CertificateThumbprint,
         [string]$Organization
@@ -106,7 +105,6 @@ function Connect-ScubaAnalyzerGraph {
         # App-only (non-interactive) certificate auth uses application permissions, not
         # delegated scopes, so -Scopes is intentionally not passed.
         $connectParams = @{
-            M365Environment = $M365Environment
             ServicePrincipalParams = @{
                 CertThumbprintParams = @{
                     CertificateThumbprint = $CertificateThumbprint
@@ -116,7 +114,7 @@ function Connect-ScubaAnalyzerGraph {
             }
         }
     } else {
-        $connectParams = @{ M365Environment = $M365Environment; Scopes = $Scopes }
+        $connectParams = @{ Scopes = $Scopes }
     }
 
     # Connect to Microsoft Graph using ScubaGear's MSAL helper.

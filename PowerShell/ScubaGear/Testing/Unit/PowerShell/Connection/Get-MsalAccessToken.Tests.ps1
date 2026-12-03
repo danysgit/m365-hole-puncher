@@ -3,7 +3,7 @@ param()
 Import-Module (Join-Path $PSScriptRoot '..\..\..\..\Modules\Connection\ConnectHelpers.psm1') -Force
 
 InModuleScope ConnectHelpers {
-    Describe 'Get-MsalAccessToken browser discovery' {
+    Describe 'Get-MsalAccessToken browser sign-in' {
         BeforeEach {
             Mock Initialize-Msal {}
             Mock Start-Sleep {}
@@ -18,7 +18,7 @@ InModuleScope ConnectHelpers {
             $script:TokenResult = [pscustomobject]@{
                 AccessToken = 'test-token'
                 TenantId = '305102d0-7ccc-4007-83bb-ac1f44f8d620'
-                Account = [pscustomobject]@{ Environment = 'login.microsoftonline.us' }
+                Account = [pscustomobject]@{ Environment = 'login.microsoftonline.com' }
             }
             $script:TokenTask = [System.Threading.Tasks.TaskCompletionSource[object]]::new()
             $script:TokenTask.SetResult($script:TokenResult)
@@ -61,21 +61,16 @@ InModuleScope ConnectHelpers {
         }
 
         It 'returns discovery metadata and uses the system browser' {
-            $Result = Get-MsalAccessToken -ClientId test-client -Tenant organizations -M365Environment commercial `
-                -Scope @('Organization.Read.All') -ForCloudDiscovery -PassThru
+            $Result = Get-MsalAccessToken -ClientId test-client -Tenant organizations `
+                -Scope @('Organization.Read.All') -PassThru
             $Result.TenantId | Should -Be $script:TokenResult.TenantId
-            $Result.Account.Environment | Should -Be 'login.microsoftonline.us'
+            $Result.Account.Environment | Should -Be 'login.microsoftonline.com'
             $script:Request.Embedded | Should -BeFalse
             $script:App.InteractiveCalls | Should -Be 1
         }
 
-        It 'reuses the discovery application for a tenant request and forced refresh in <Environment>' -TestCases @(
-            @{ Environment = 'commercial'; HostName = 'login.microsoftonline.com' },
-            @{ Environment = 'gcc'; HostName = 'login.microsoftonline.com' },
-            @{ Environment = 'gcchigh'; HostName = 'login.microsoftonline.us' },
-            @{ Environment = 'dod'; HostName = 'login.microsoftonline.us' }
-        ) {
-            param($Environment, $HostName)
+        It 'reuses the discovery application for a tenant request and forced refresh' {
+            $HostName = 'login.microsoftonline.com'
             $Global:ScubaGearState.MsalAppCache = @{}
             $script:TokenResult.Account.Environment = $HostName
             Mock New-ScubaMsalPublicClient { $script:App }
@@ -83,12 +78,12 @@ InModuleScope ConnectHelpers {
                 ClientId = 'test-client'; Scope = @('Organization.Read.All')
             }
 
-            $null = Get-MsalAccessToken @Params -Tenant organizations -M365Environment commercial -ForCloudDiscovery
+            $null = Get-MsalAccessToken @Params -Tenant organizations
             $script:AccountsTask = [System.Threading.Tasks.TaskCompletionSource[object]]::new()
             $script:AccountsTask.SetResult(@($script:TokenResult.Account))
-            Get-MsalAccessToken @Params -Tenant $script:TokenResult.TenantId -M365Environment $Environment |
+            Get-MsalAccessToken @Params -Tenant $script:TokenResult.TenantId |
                 Should -Be 'test-token'
-            Get-MsalAccessToken @Params -Tenant $script:TokenResult.TenantId -M365Environment $Environment -ForceRefresh |
+            Get-MsalAccessToken @Params -Tenant $script:TokenResult.TenantId -ForceRefresh |
                 Should -Be 'test-token'
 
             $Global:ScubaGearState.MsalAppCache.Count | Should -Be 1
@@ -98,40 +93,35 @@ InModuleScope ConnectHelpers {
             $script:Request.Tenant | Should -Be $script:TokenResult.TenantId
             $script:Request.ForceRefresh | Should -BeTrue
             Should -Invoke New-ScubaMsalPublicClient -Times 1 -Exactly -ParameterFilter {
-                $ForCloudDiscovery -and $Authority -eq 'https://login.microsoftonline.com/organizations'
+                $Authority -eq 'https://login.microsoftonline.com/organizations'
             }
         }
 
         It 'tells the user a browser sign-in is starting only when it is needed' {
             Mock Write-Information {}
-            $null = Get-MsalAccessToken -ClientId test-client -Tenant organizations -M365Environment commercial `
-                -Scope @('Organization.Read.All') -ForCloudDiscovery -PassThru
+            $null = Get-MsalAccessToken -ClientId test-client -Tenant organizations `
+                -Scope @('Organization.Read.All') -PassThru
             Should -Invoke Write-Information -Times 1 -Exactly -ParameterFilter { $MessageData -like '*browser*sign in*' }
 
             $script:AccountsTask = [System.Threading.Tasks.TaskCompletionSource[object]]::new()
             $script:AccountsTask.SetResult(@($script:TokenResult.Account))
             $null = Get-MsalAccessToken -ClientId test-client -Tenant $script:TokenResult.TenantId `
-                -M365Environment gcchigh -Scope @('Organization.Read.All')
+ -Scope @('Organization.Read.All')
             Should -Invoke Write-Information -Times 1 -Exactly -ParameterFilter { $MessageData -like '*browser*sign in*' }
         }
 
-        It 'retains the explicit application configuration when discovery is requested later in <Environment>' -TestCases @(
-            @{ Environment = 'commercial'; HostName = 'login.microsoftonline.com' },
-            @{ Environment = 'gcc'; HostName = 'login.microsoftonline.com' },
-            @{ Environment = 'gcchigh'; HostName = 'login.microsoftonline.us' },
-            @{ Environment = 'dod'; HostName = 'login.microsoftonline.us' }
-        ) {
-            param($Environment, $HostName)
+        It 'retains the explicit application configuration when discovery is requested later' {
+            $HostName = 'login.microsoftonline.com'
             $Global:ScubaGearState.MsalAppCache = @{}
             $script:TokenResult.Account.Environment = $HostName
             Mock New-ScubaMsalPublicClient { $script:App }
             $Params = @{ ClientId = 'test-client'; Scope = @('Organization.Read.All') }
 
-            $null = Get-MsalAccessToken @Params -Tenant $script:TokenResult.TenantId -M365Environment $Environment
+            $null = Get-MsalAccessToken @Params -Tenant $script:TokenResult.TenantId
             $script:AccountsTask = [System.Threading.Tasks.TaskCompletionSource[object]]::new()
             $script:AccountsTask.SetResult(@($script:TokenResult.Account))
-            $null = Get-MsalAccessToken @Params -Tenant organizations -M365Environment commercial -ForCloudDiscovery
-            $null = Get-MsalAccessToken @Params -Tenant $script:TokenResult.TenantId -M365Environment $Environment -ForceRefresh
+            $null = Get-MsalAccessToken @Params -Tenant organizations
+            $null = Get-MsalAccessToken @Params -Tenant $script:TokenResult.TenantId -ForceRefresh
 
             $Global:ScubaGearState.MsalAppCache.Count | Should -Be 1
             [object]::ReferenceEquals($Global:ScubaGearState.MsalAppCache['PUB:test-client'], $script:App) | Should -BeTrue
@@ -143,11 +133,7 @@ InModuleScope ConnectHelpers {
             }
         }
 
-        It 'keeps certificate tokens separate from delegated tokens in <Environment>' -TestCases @(
-            @{ Environment = 'commercial' },
-            @{ Environment = 'gcchigh' }
-        ) {
-            param($Environment)
+        It 'keeps certificate tokens separate from delegated tokens' {
             Mock Get-ChildItem { [pscustomobject]@{ Thumbprint = 'test-thumbprint' } }
             $CertificateApp = [pscustomobject]@{ Calls = 0 }
             $CertificateApp | Add-Member ScriptMethod AcquireTokenForClient {
@@ -158,10 +144,10 @@ InModuleScope ConnectHelpers {
             $Global:ScubaGearState.MsalAppCache[$CertificateKey] = $CertificateApp
 
             Get-MsalAccessToken -AppID test-client -CertificateThumbprint test-thumbprint `
-                -Tenant $script:TokenResult.TenantId -M365Environment $Environment -Scope 'https://graph.microsoft.com/.default' |
+                -Tenant $script:TokenResult.TenantId -Scope 'https://graph.microsoft.com/.default' |
                 Should -Be 'test-token'
             Get-MsalAccessToken -AppID test-client -CertificateThumbprint test-thumbprint `
-                -Tenant $script:TokenResult.TenantId -M365Environment $Environment -Scope 'https://graph.microsoft.com/.default' -ForceRefresh |
+                -Tenant $script:TokenResult.TenantId -Scope 'https://graph.microsoft.com/.default' -ForceRefresh |
                 Should -Be 'test-token'
 
             $CertificateApp.Calls | Should -Be 2
@@ -175,7 +161,7 @@ InModuleScope ConnectHelpers {
 
         It 'pins later browser requests to the discovered tenant and preserves token-only output' {
             $Result = Get-MsalAccessToken -ClientId test-client -Tenant $script:TokenResult.TenantId `
-                -M365Environment gcchigh -Scope @('Organization.Read.All')
+ -Scope @('Organization.Read.All')
             $Result | Should -Be 'test-token'
             $script:Request.Tenant | Should -Be $script:TokenResult.TenantId
             $script:Request.Embedded | Should -BeFalse
@@ -185,7 +171,7 @@ InModuleScope ConnectHelpers {
             $script:AccountsTask = [System.Threading.Tasks.TaskCompletionSource[object]]::new()
             $script:AccountsTask.SetResult(@($script:TokenResult.Account))
             $Result = Get-MsalAccessToken -ClientId test-client -Tenant $script:TokenResult.TenantId `
-                -M365Environment gcchigh -Scope @('Organization.Read.All')
+ -Scope @('Organization.Read.All')
             $Result | Should -Be 'test-token'
             $script:App.SilentCalls | Should -Be 1
             $script:App.InteractiveCalls | Should -Be 0
@@ -196,7 +182,7 @@ InModuleScope ConnectHelpers {
             $script:AccountsTask = [System.Threading.Tasks.TaskCompletionSource[object]]::new()
             $script:AccountsTask.SetResult(@($script:TokenResult.Account))
             Get-MsalAccessToken -ClientId test-client -Tenant $script:TokenResult.TenantId `
-                -M365Environment gcchigh -Scope @('Organization.Read.All') -ForceRefresh | Should -Be 'test-token'
+ -Scope @('Organization.Read.All') -ForceRefresh | Should -Be 'test-token'
             $script:Request.ForceRefresh | Should -BeTrue
             $script:App.InteractiveCalls | Should -Be 0
         }
@@ -204,7 +190,7 @@ InModuleScope ConnectHelpers {
         It 'uses the selected Graph account silently when this client lists no accounts' {
             $Global:ScubaGearState.Session = @{ Account = $script:TokenResult.Account }
             Get-MsalAccessToken -ClientId test-client -Tenant $script:TokenResult.TenantId `
-                -M365Environment gcchigh -Scope @('Organization.Read.All') | Should -Be 'test-token'
+ -Scope @('Organization.Read.All') | Should -Be 'test-token'
             $script:App.SilentCalls | Should -Be 1
             $script:App.InteractiveCalls | Should -Be 0
             Should -Invoke New-ScubaMsalBrowserRequest -Times 0 -Exactly
@@ -220,7 +206,7 @@ InModuleScope ConnectHelpers {
                 throw $Failure
             } -Force
             $Output = @(Get-MsalAccessToken -ClientId test-client -Tenant $script:TokenResult.TenantId `
-                -M365Environment gcchigh -Scope @('Organization.Read.All') -Verbose 4>&1)
+ -Scope @('Organization.Read.All') -Verbose 4>&1)
             $Output | Should -Contain 'test-token'
             @($Output | Where-Object {
                 $_ -is [System.Management.Automation.VerboseRecord] -and $_.Message -like '*[[]no_tokens_found[]]*'
@@ -239,7 +225,7 @@ InModuleScope ConnectHelpers {
                 throw $Failure
             } -Force
             $null = Get-MsalAccessToken -ClientId test-client -Tenant $script:TokenResult.TenantId `
-                -M365Environment gcchigh -Scope @('Organization.Read.All')
+ -Scope @('Organization.Read.All')
             Should -Invoke New-ScubaMsalBrowserRequest -Times 1 -Exactly -ParameterFilter {
                 [object]::ReferenceEquals($Account, $script:TokenResult.Account)
             }
@@ -257,14 +243,14 @@ InModuleScope ConnectHelpers {
                 throw $Failure
             } -Force
             $null = Get-MsalAccessToken -ClientId test-client -Tenant $script:TokenResult.TenantId `
-                -M365Environment gcchigh -Scope @('Organization.Read.All')
+ -Scope @('Organization.Read.All')
             $script:SilentAttempts | Should -Be 1 -Because 'the cached account is still tried silently first'
             Should -Invoke New-ScubaMsalBrowserRequest -Times 1 -Exactly -ParameterFilter { $null -eq $Account }
         }
 
         It 'tells the user what the browser sign-in is waiting for and how to stop it' {
             Mock Write-Information {}
-            $null = Get-MsalAccessToken -ClientId test-client -Tenant organizations -M365Environment commercial `
+            $null = Get-MsalAccessToken -ClientId test-client -Tenant organizations `
                 -Scope @('Organization.Read.All')
             Should -Invoke Write-Information -Times 1 -Exactly -ParameterFilter {
                 $MessageData -like '*Need admin approval*Global Administrator*Ctrl+C*5 minutes*'
@@ -280,7 +266,7 @@ InModuleScope ConnectHelpers {
 
             {
                 Get-MsalAccessToken -ClientId test-client -Tenant $script:TokenResult.TenantId `
-                    -M365Environment gcchigh -Scope @('Organization.Read.All') -WarningAction SilentlyContinue
+ -Scope @('Organization.Read.All') -WarningAction SilentlyContinue
             } | Should -Throw '*Silent acquisition failed*'
 
             $script:App.SilentCalls | Should -Be 3
@@ -305,7 +291,7 @@ InModuleScope ConnectHelpers {
 
             {
                 Get-MsalAccessToken -ClientId test-client -Tenant $script:TokenResult.TenantId `
-                    -M365Environment gcchigh -Scope @('Organization.Read.All') -WarningAction SilentlyContinue
+ -Scope @('Organization.Read.All') -WarningAction SilentlyContinue
             } | Should -Throw '*Silent acquisition failed*'
 
             $script:App.SilentCalls | Should -Be 1
@@ -327,7 +313,7 @@ InModuleScope ConnectHelpers {
 
             Mock Write-Warning {}
             {
-                Get-MsalAccessToken -ClientId test-client -Tenant organizations -M365Environment commercial `
+                Get-MsalAccessToken -ClientId test-client -Tenant organizations `
                     -Scope @('Organization.Read.All')
             } | Should -Throw "*$Message*"
 
@@ -344,7 +330,7 @@ InModuleScope ConnectHelpers {
             $script:TokenTask.SetException($Failure)
 
             {
-                Get-MsalAccessToken -ClientId test-client -Tenant organizations -M365Environment commercial `
+                Get-MsalAccessToken -ClientId test-client -Tenant organizations `
                     -Scope @('Organization.Read.All') -WarningAction SilentlyContinue
             } | Should -Throw '*Service unavailable*'
 
@@ -354,7 +340,7 @@ InModuleScope ConnectHelpers {
 
         It 'passes the interactive sign-in timeout to the request' {
             Mock Invoke-ScubaMsalRequest { $script:TokenResult }
-            $null = Get-MsalAccessToken -ClientId test-client -Tenant organizations -M365Environment commercial `
+            $null = Get-MsalAccessToken -ClientId test-client -Tenant organizations `
                 -Scope @('Organization.Read.All')
             Should -Invoke Invoke-ScubaMsalRequest -Times 1 -Exactly -ParameterFilter { $TimeoutSeconds -eq 300 }
         }
@@ -366,23 +352,12 @@ InModuleScope ConnectHelpers {
 
             {
                 Get-MsalAccessToken -ClientId test-client -Tenant $script:TokenResult.TenantId `
-                    -M365Environment gcchigh -Scope @('Organization.Read.All') -WarningAction SilentlyContinue
+ -Scope @('Organization.Read.All') -WarningAction SilentlyContinue
             } | Should -Throw '*Account enumeration failed*'
 
             $script:App.SilentCalls | Should -Be 0
             $script:App.InteractiveCalls | Should -Be 0
             Should -Invoke New-ScubaMsalBrowserRequest -Times 0 -Exactly
-        }
-
-        It 'rejects discovery against a tenanted or non-public authority' -TestCases @(
-            @{ Tenant = 'tenant-id'; Environment = 'commercial' },
-            @{ Tenant = 'organizations'; Environment = 'gcchigh' }
-        ) {
-            param($Tenant, $Environment)
-            $null = $Tenant, $Environment
-            { Get-MsalAccessToken -ClientId test-client -Tenant $Tenant -M365Environment $Environment `
-                -Scope @('Organization.Read.All') -ForCloudDiscovery } | Should -Throw '*public common or organizations authority*'
-            $script:App.InteractiveCalls | Should -Be 0
         }
     }
 

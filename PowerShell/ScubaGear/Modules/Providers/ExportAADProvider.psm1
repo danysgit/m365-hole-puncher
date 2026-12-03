@@ -11,18 +11,12 @@ function Export-AADProvider {
         overall Microsoft Graph PowerShell Module. Returns a string of comma
         separated JSON name/value pairs that are merged into the ScubaGear
         provider settings output.
-    .PARAMETER M365Environment
-        The M365 environment to run against (for example commercial, gcc, gcchigh, or dod).
-        It selects the Graph endpoints used when retrieving the tenant configuration.
     .FUNCTIONALITY
         Internal
     #>
 
     [CmdletBinding()]
     param (
-        [ValidateNotNullOrEmpty()]
-        [string]
-        $M365Environment
     )
 
     Import-Module $PSScriptRoot/ProviderHelpers/CommandTracker.psm1
@@ -30,7 +24,7 @@ function Export-AADProvider {
     $Tracker = Get-CommandTracker
 
     # The below cmdlet covers numerous policy checks that inspect conditional access policies, GraphDirect specifies that this will retrieve information from the Graph API directly (Invoke-GraphDirectly) and not use the cmdlet. The cmdlet is used as a reference, it looks up API details within the Permissions JSON file.
-    $AllPolicies = $Tracker.TryCommand("Get-MgBetaIdentityConditionalAccessPolicy", @{"M365Environment"=$M365Environment; "GraphDirect"=$true})
+    $AllPolicies = $Tracker.TryCommand("Get-MgBetaIdentityConditionalAccessPolicy", @{"GraphDirect"=$true})
 
     Import-Module $PSScriptRoot/ProviderHelpers/AADConditionalAccessHelper.psm1
     # Convert all policies to the agent cap exclusion array format for further processing
@@ -57,7 +51,7 @@ function Export-AADProvider {
 
     $AllPolicies = ConvertTo-Json -Depth 10 @($AllPolicies)
 
-    $SubscribedSku = $Tracker.TryCommand("Get-MgBetaSubscribedSku", @{"M365Environment"=$M365Environment; "GraphDirect"=$true})
+    $SubscribedSku = $Tracker.TryCommand("Get-MgBetaSubscribedSku", @{"GraphDirect"=$true})
 
     # Determine tenant license state based on subscribed SKUs/service plans
     $LicenseStateObj = Get-AADLicenseState -SubscribedSku $SubscribedSku
@@ -71,7 +65,7 @@ function Export-AADProvider {
     $LicenseInfo = $SubscribedSku | Select-Object -Property Sku*, ConsumedUnits, PrepaidUnits | ConvertTo-Json -Depth 3
 
     # Retrieve tenant user count for both enabled/disabled accounts.
-    $UserCount = $Tracker.TryCommand("Get-MgBetaUserCount", @{"M365Environment"=$M365Environment; "GraphDirect"=$true})
+    $UserCount = $Tracker.TryCommand("Get-MgBetaUserCount", @{"GraphDirect"=$true})
     # Return value is an array of objects and the first item in the array is a string containing the user count.
     if ($UserCount -is [array] -and $UserCount.Count -gt 0 -and [int]::TryParse($UserCount[0], [ref]$null)) {
         $UserCount = $UserCount[0]
@@ -82,13 +76,13 @@ function Export-AADProvider {
     }
 
     # Provides data for policies such as user consent and guest user access.
-    $AuthZPolicies = ConvertTo-Json @($Tracker.TryCommand("Get-MgBetaPolicyAuthorizationPolicy", @{"M365Environment"=$M365Environment; "GraphDirect"=$true}))
+    $AuthZPolicies = ConvertTo-Json @($Tracker.TryCommand("Get-MgBetaPolicyAuthorizationPolicy", @{"GraphDirect"=$true}))
 
     # Provides data for admin consent workflow
-    $DirectorySettings = ConvertTo-Json -Depth 10 @($Tracker.TryCommand("Get-MgBetaDirectorySetting", @{"M365Environment"=$M365Environment; "GraphDirect"=$true}))
+    $DirectorySettings = ConvertTo-Json -Depth 10 @($Tracker.TryCommand("Get-MgBetaDirectorySetting", @{"GraphDirect"=$true}))
 
     #####  This block gets data on the tenant's authentication methods
-    $AuthenticationMethodPolicyRootObject = $Tracker.TryCommand("Get-MgBetaPolicyAuthenticationMethodPolicy", @{"M365Environment"=$M365Environment; "GraphDirect"=$true})
+    $AuthenticationMethodPolicyRootObject = $Tracker.TryCommand("Get-MgBetaPolicyAuthenticationMethodPolicy", @{"GraphDirect"=$true})
     $AuthenticationMethodFeatureSettings = @($AuthenticationMethodPolicyRootObject.AuthenticationMethodConfigurations | Where-Object { $_.Id})
 
     # Exclude the AuthenticationMethodConfigurations so we do not duplicate it in the JSON
@@ -105,18 +99,18 @@ function Export-AADProvider {
     ##### End authentication methods block
 
     # Provides data on the password expiration policy
-    $DomainSettings = ConvertTo-Json @($Tracker.TryCommand("Get-MgBetaDomain", @{"M365Environment"=$M365Environment; "GraphDirect"=$true}))
+    $DomainSettings = ConvertTo-Json @($Tracker.TryCommand("Get-MgBetaDomain", @{"GraphDirect"=$true}))
 
     # Load the risky permissions module and JSON once for reuse by multiple functions below
     Import-Module $PSScriptRoot/ProviderHelpers/AADRiskyPermissionsHelper.psm1
     $RiskyAppPermissionsJson = Get-RiskyAppPermissionsJson
 
     # The RiskyDelegatedPermissionClassifications is for user consent policy 5.2 to determine if any delegated permission classifications considered risky by Scuba are classified as low risk in the tenant
-    $RiskyDelegatedPermissionClassifications = ConvertTo-Json @($Tracker.TryCommand("Get-ServicePrincipalsWithRiskyDelegatedPermissionClassifications", @{"M365Environment"=$M365Environment; "RiskyAppPermissionsJson"=$RiskyAppPermissionsJson}))
+    $RiskyDelegatedPermissionClassifications = ConvertTo-Json @($Tracker.TryCommand("Get-ServicePrincipalsWithRiskyDelegatedPermissionClassifications", @{"RiskyAppPermissionsJson"=$RiskyAppPermissionsJson}))
 
     ##### Retrieve application management policies - MS.AAD.5.5v1, MS.AAD.5.6v1, MS.AAD.5.7v1
     # GraphDirect specifies that this will retrieve information from the Graph API directly (Invoke-GraphDirectly). The cmdlet is used as a reference; it looks up API details within the Permissions JSON file.
-    $DefaultAppManagementPolicy = ConvertTo-Json -Depth 5 @($Tracker.TryCommand("Get-MgBetaPolicyDefaultAppManagementPolicy", @{"M365Environment"=$M365Environment; "GraphDirect"=$true}))
+    $DefaultAppManagementPolicy = ConvertTo-Json -Depth 5 @($Tracker.TryCommand("Get-MgBetaPolicyDefaultAppManagementPolicy", @{"GraphDirect"=$true}))
     #build a simplified log object for the default app management policy
     $defaultAppPolicyObj = $DefaultAppManagementPolicy | ConvertFrom-Json
     $defaultPolicyLog = [pscustomobject]@{
@@ -140,7 +134,7 @@ function Export-AADProvider {
     }
 
     # Retrieve all app management policies from the tenant
-    $AppPolicies = $Tracker.TryCommand("Get-MgBetaPolicyAppManagementPolicy", @{"M365Environment"=$M365Environment; "GraphDirect"=$true})
+    $AppPolicies = $Tracker.TryCommand("Get-MgBetaPolicyAppManagementPolicy", @{"GraphDirect"=$true})
     # If the tenant has no custom app management policies, Graph returns an empty "value" array, but
     # CommandTracker's unwrap check (`if ($Result.value)`) treats an empty array as falsy, so $AppPolicies
     # ends up holding the raw response wrapper object instead of being empty. That wrapper has no Id, so
@@ -157,7 +151,7 @@ function Export-AADProvider {
     # Enrich each policy with its appliesTo list (apps/SPs the policy targets) for report output.
     if ($FilteredAppPolicyCount -gt 0) {
         Import-Module $PSScriptRoot/ProviderHelpers/AADAppManagementPolicyHelper.psm1
-        $AppManagementPolicies = $Tracker.TryCommand("Get-AppManagementPoliciesApplyTo", @{"M365Environment" = $M365Environment;"AppPolicies" = @($AppPolicies)})
+        $AppManagementPolicies = $Tracker.TryCommand("Get-AppManagementPoliciesApplyTo", @{"AppPolicies" = @($AppPolicies)})
 
         # Log the successful retrieval of app management apply-to policies if any were found
         if (@($AppManagementPolicies).Count -gt 0) {
@@ -193,7 +187,7 @@ function Export-AADProvider {
         $TenantHasPremiumLicense = if ($RequiredServicePlan) { $true } else { $false }
 
         # Retrieve an array of privileged users and service principals
-        $PrivilegedObjects = $Tracker.TryCommand("Get-PrivilegedUser", @{"TenantHasPremiumLicense"=$TenantHasPremiumLicense; "M365Environment"=$M365Environment})
+        $PrivilegedObjects = $Tracker.TryCommand("Get-PrivilegedUser", @{"TenantHasPremiumLicense"=$TenantHasPremiumLicense})
 
         # # Split the objects into users and service principals
         $PrivilegedUsers = @{}
@@ -218,7 +212,7 @@ function Export-AADProvider {
         $PrivilegedUsers = if ($null -eq $PrivilegedUsers) {"{}"} else {$PrivilegedUsers}
 
         # Get-PrivilegedRole provides a list of security configurations for each privileged role and information about Active user assignments
-        $PrivilegedRoles = $Tracker.TryCommand("Get-PrivilegedRole", @{"TenantHasPremiumLicense"=$TenantHasPremiumLicense; "M365Environment"=$M365Environment})
+        $PrivilegedRoles = $Tracker.TryCommand("Get-PrivilegedRole", @{"TenantHasPremiumLicense"=$TenantHasPremiumLicense})
         $PrivilegedRoles = ConvertTo-Json -Depth 10 @($PrivilegedRoles) # Depth required to get policy rule object details
     }
     else {
@@ -241,12 +235,10 @@ function Export-AADProvider {
     $ResourcePermissionCache = @{}
 
     $RiskyApps = $Tracker.TryCommand("Get-ApplicationsWithRiskyPermissions", @{
-        "M365Environment"=$M365Environment;
         "ResourcePermissionCache"=$ResourcePermissionCache;
         "RiskyAppPermissionsJson"=$RiskyAppPermissionsJson
     })
     $RiskySPs = $Tracker.TryCommand("Get-ServicePrincipalsWithRiskyPermissions", @{
-        "M365Environment"=$M365Environment;
         "ResourcePermissionCache"=$ResourcePermissionCache;
         "RiskyAppPermissionsJson"=$RiskyAppPermissionsJson
     })
@@ -280,7 +272,6 @@ function Export-AADProvider {
         if (@($RiskySPs).Count -gt 0) {
             $Tracker.TryCommand("Format-RiskyThirdPartyServicePrincipals", @{
                 "RiskySPs"=$RiskySPs;
-                "M365Environment"=$M365Environment;
                 "PrivilegedServicePrincipals"=$PrivilegedServicePrincipals
             })
         }
@@ -296,7 +287,6 @@ function Export-AADProvider {
     # dedicated hybrid application, or they are still in the legacy hybrid configuration.
     $LegacyExchangeSP =  ConvertTo-Json -Depth 4 @(
         $Tracker.TryCommand("Get-LegacyExchangeServicePrincipal", @{
-            "M365Environment"=$M365Environment
         })
     )
 
@@ -358,19 +348,13 @@ function Get-AADTenantDetail {
         string with the tenant display name, initial domain name, and tenant id. If the
         lookup fails the function returns placeholder error values instead of throwing so
         that the rest of the export can continue.
-    .PARAMETER M365Environment
-        The M365 environment to run against (for example commercial, gcc, gcchigh, or dod).
-        It selects the Graph endpoint used to read the organization details.
     .FUNCTIONALITY
         Internal
     #>
     param (
-        [ValidateNotNullOrEmpty()]
-        [string]
-        $M365Environment
     )
     try {
-        $OrgInfo = Resolve-ScubaOrganization -M365Environment $M365Environment
+        $OrgInfo = Resolve-ScubaOrganization
         $InitialDomain = $OrgInfo.VerifiedDomains | Where-Object {$_.isInitial}
         if (-not $InitialDomain) {
             $InitialDomain = "AAD: Domain Unretrievable"
@@ -410,20 +394,13 @@ function Get-PrivilegedUser {
     .PARAMETER TenantHasPremiumLicense
         Indicates whether the tenant has the Entra ID premium (P2) license. When true the
         function also processes Eligible PIM role assignments in addition to Active ones.
-    .PARAMETER M365Environment
-        The M365 environment to run against (for example commercial, gcc, gcchigh, or dod).
-        It selects the Graph endpoints used to enumerate roles and their members.
     .FUNCTIONALITY
         Internal
     #>
     param (
         [ValidateNotNullOrEmpty()]
         [bool]
-        $TenantHasPremiumLicense,
-
-        [ValidateNotNullOrEmpty()]
-        [string]
-        $M365Environment
+        $TenantHasPremiumLicense
     )
 
     # A hashtable of privileged users
@@ -431,7 +408,7 @@ function Get-PrivilegedUser {
     $PrivilegedRoles = [ScubaConfig]::ScubaDefault('DefaultPrivilegedRoles')
     # Get a list of the Id values for the privileged roles in the list above.
     # The Id value is passed to other cmdlets to construct a list of users assigned to privileged roles.
-    $AADRoles = (Invoke-GraphDirectly -Commandlet "Get-MgBetaDirectoryRole" -M365Environment $M365Environment).Value | Where-Object { $_.DisplayName -in $PrivilegedRoles }
+    $AADRoles = (Invoke-GraphDirectly -Commandlet "Get-MgBetaDirectoryRole").Value | Where-Object { $_.DisplayName -in $PrivilegedRoles }
 
     # Construct a list of privileged users based on the Active role assignments
     # We set LogErrors to false because we handle errors locally
@@ -439,23 +416,23 @@ function Get-PrivilegedUser {
         foreach ($Role in $AADRoles) {
 
             # Get a list of all the users and groups Actively assigned to this role
-            $UsersAssignedRole = (Invoke-GraphDirectly -Commandlet "Get-MgBetaDirectoryRoleMember" -M365Environment $M365Environment -Id $Role.Id).Value
+            $UsersAssignedRole = (Invoke-GraphDirectly -Commandlet "Get-MgBetaDirectoryRoleMember" -Id $Role.Id).Value
 
             foreach ($User in $UsersAssignedRole) {
                 $Objecttype = $User."@odata.type" -replace "#microsoft.graph."
 
                     if ($Objecttype -eq "user") {
-                        LoadObjectDataIntoPrivilegedUserHashtable -RoleName $Role.DisplayName -PrivilegedUsers $PrivilegedUsers -ObjectId $User.Id -TenantHasPremiumLicense $TenantHasPremiumLicense -M365Environment $M365Environment -Objecttype "user"
+                        LoadObjectDataIntoPrivilegedUserHashtable -RoleName $Role.DisplayName -PrivilegedUsers $PrivilegedUsers -ObjectId $User.Id -TenantHasPremiumLicense $TenantHasPremiumLicense -Objecttype "user"
                     }
                     elseif ($Objecttype -eq "servicePrincipal") {
-                        LoadObjectDataIntoPrivilegedUserHashtable -RoleName $Role.DisplayName -PrivilegedUsers $PrivilegedUsers -ObjectId $User.Id -TenantHasPremiumLicense $TenantHasPremiumLicense -M365Environment $M365Environment -Objecttype "serviceprincipal"
+                        LoadObjectDataIntoPrivilegedUserHashtable -RoleName $Role.DisplayName -PrivilegedUsers $PrivilegedUsers -ObjectId $User.Id -TenantHasPremiumLicense $TenantHasPremiumLicense -Objecttype "serviceprincipal"
                     }
                     elseif ($Objecttype -eq "group") {
                         # In this context $User.Id is a group identifier
                         $GroupId = $User.Id
 
                     # Process all of the group members that are transitively assigned to the current role as Active via group membership
-                    LoadObjectDataIntoPrivilegedUserHashtable -RoleName $Role.DisplayName -PrivilegedUsers $PrivilegedUsers -ObjectId $GroupId -TenantHasPremiumLicense $TenantHasPremiumLicense -M365Environment $M365Environment -Objecttype "group"
+                    LoadObjectDataIntoPrivilegedUserHashtable -RoleName $Role.DisplayName -PrivilegedUsers $PrivilegedUsers -ObjectId $GroupId -TenantHasPremiumLicense $TenantHasPremiumLicense -Objecttype "group"
                 }
             }
         }
@@ -466,7 +443,7 @@ function Get-PrivilegedUser {
         # We set LogErrors to false because we handle errors locally
         Trace-ScubaFunction -FunctionName "Get-PrivilegedUser Eligible assignments" -LogErrors $false -ScriptBlock {
             # Get a list of all the users and groups that have Eligible assignments, this will retrieve information from the Graph API directly and not use the cmdlet.
-            $AllPIMRoleAssignments = (Invoke-GraphDirectly -Commandlet "Get-MgBetaRoleManagementDirectoryRoleEligibilityScheduleInstance" -M365Environment $M365Environment).Value
+            $AllPIMRoleAssignments = (Invoke-GraphDirectly -Commandlet "Get-MgBetaRoleManagementDirectoryRoleEligibilityScheduleInstance").Value
 
             # Add to the list of privileged users based on Eligible assignments
             foreach ($Role in $AADRoles) {
@@ -476,7 +453,7 @@ function Get-PrivilegedUser {
 
                 foreach ($PIMRoleAssignment in $PIMRoleAssignments) {
                     $UserObjectId = $PIMRoleAssignment.PrincipalId
-                    LoadObjectDataIntoPrivilegedUserHashtable -RoleName $Role.DisplayName -PrivilegedUsers $PrivilegedUsers -ObjectId $UserObjectId -TenantHasPremiumLicense $TenantHasPremiumLicense -M365Environment $M365Environment
+                    LoadObjectDataIntoPrivilegedUserHashtable -RoleName $Role.DisplayName -PrivilegedUsers $PrivilegedUsers -ObjectId $UserObjectId -TenantHasPremiumLicense $TenantHasPremiumLicense
                 }
             }
         }
@@ -503,9 +480,6 @@ function LoadObjectDataIntoPrivilegedUserHashtable {
     .PARAMETER TenantHasPremiumLicense
         Indicates whether the tenant has the Entra ID premium (P2) license. When true, Eligible members of a PIM for Groups
         group are also processed.
-    .PARAMETER M365Environment
-        The M365 environment to run against (for example commercial, gcc, gcchigh, or dod).
-        It selects the Graph endpoints used to read the object and any group members.
     .PARAMETER Objecttype
         The type of Entra Id object that the ObjectId parameter references. Valid values are "user", "serviceprincipal", and
         "group". If this is not passed, the function calls Graph to dynamically determine the object type.
@@ -533,10 +507,6 @@ function LoadObjectDataIntoPrivilegedUserHashtable {
         [ValidateNotNullOrEmpty()]
         [bool]$TenantHasPremiumLicense,
 
-        [Parameter(Mandatory=$true)]
-        [ValidateNotNullOrEmpty()]
-        [string]$M365Environment,
-
         # This describes the type of Entra Id object that the parameter ObjectId is referencing.
         # Valid values are "user", "group". If this is not passed, the function will call Graph to dynamically determine the object type.
         [Parameter()]
@@ -556,7 +526,7 @@ function LoadObjectDataIntoPrivilegedUserHashtable {
     # If the object type was not supplied we need to determine whether it is a user or a group.
     if ($Objecttype -eq "") {
         try {
-            $DirectoryObject = Invoke-GraphDirectly -Commandlet "Get-MgBetaDirectoryObject" -M365Environment $M365Environment -id $ObjectId
+            $DirectoryObject = Invoke-GraphDirectly -Commandlet "Get-MgBetaDirectoryObject" -id $ObjectId
         } catch {
             # If the object was probably recently deleted from the directory we ignore it. Otherwise an unhandled 404 causes the tool to crash.
             if ($_.Exception.Message -match "Request_ResourceNotFound|\b404\b|Not Found") {
@@ -577,7 +547,7 @@ function LoadObjectDataIntoPrivilegedUserHashtable {
         # If the user's data has not been fetched from graph, go get it and add it to the hashtable
         if (-Not $PrivilegedUsers.ContainsKey($ObjectId)) {
             # This will retrieve information from the Graph API directly and not use the cmdlet. API information is contained within the Permissions JSON file.
-            $AADUser = Invoke-GraphDirectly -Commandlet "Get-MgBetaUser" -M365Environment $M365Environment -id $ObjectId
+            $AADUser = Invoke-GraphDirectly -Commandlet "Get-MgBetaUser" -id $ObjectId
             $PrivilegedUsers[$ObjectId] = @{"id"=$ObjectId; "DisplayName"=$AADUser.DisplayName; "OnPremisesImmutableId"=$AADUser.OnPremisesImmutableId; "roles"=@()}
         }
         # If the current role has not already been added to the user's roles array then add the role
@@ -590,7 +560,7 @@ function LoadObjectDataIntoPrivilegedUserHashtable {
 
         # In this section we need to add the service principal information to the "service principal" hashtable
         if (-Not $PrivilegedUsers.ContainsKey($ObjectId)) {
-            $AADServicePrincipal = Invoke-GraphDirectly -Commandlet "Get-MgBetaServicePrincipal" -M365Environment $M365Environment -id $ObjectId
+            $AADServicePrincipal = Invoke-GraphDirectly -Commandlet "Get-MgBetaServicePrincipal" -id $ObjectId
             $PrivilegedUsers[$ObjectId] = @{
                 "DisplayName" = $AADServicePrincipal.DisplayName
                 "ServicePrincipalId" = $AADServicePrincipal.Id
@@ -607,7 +577,7 @@ function LoadObjectDataIntoPrivilegedUserHashtable {
         # In this context $ObjectId is a group identifier so we need to iterate the group members
         $GroupId = $ObjectId
         # Get all of the group members that are transitively assigned to the current role via group membership, this will retrieve information from the Graph API directly and not use the cmdlet. API information is contained within the Permissions JSON file.
-        $GroupMembers = (Invoke-GraphDirectly -Commandlet "Get-MgBetaGroupMember" -M365Environment $M365Environment -id $GroupId).Value
+        $GroupMembers = (Invoke-GraphDirectly -Commandlet "Get-MgBetaGroupMember" -id $GroupId).Value
 
         foreach ($GroupMember in $GroupMembers) {
             $Membertype = $GroupMember."@odata.type" -replace "#microsoft.graph."
@@ -615,7 +585,7 @@ function LoadObjectDataIntoPrivilegedUserHashtable {
                 # If the user's data has not been fetched from graph, go get it and add it to the hashtable
                 if (-Not $PrivilegedUsers.ContainsKey($GroupMember.Id)) {
                     # This will retrieve information from the Graph API directly and not use the cmdlet. API information is contained within the Permissions JSON file.
-                    $AADUser = Invoke-GraphDirectly -Commandlet "Get-MgBetaUser" -M365Environment $M365Environment -id $GroupMember.Id
+                    $AADUser = Invoke-GraphDirectly -Commandlet "Get-MgBetaUser" -id $GroupMember.Id
                     $PrivilegedUsers[$GroupMember.Id] = @{"id"=$GroupMember.Id; "DisplayName"=$AADUser.DisplayName; "OnPremisesImmutableId"=$AADUser.OnPremisesImmutableId; "roles"=@()}
                 }
                 # If the current role has not already been added to the user's roles array then add the role
@@ -627,7 +597,7 @@ function LoadObjectDataIntoPrivilegedUserHashtable {
 
                 # In this section we need to add the service principal information to the "service principal" hashtable
                 if (-Not $PrivilegedUsers.ContainsKey($GroupMember.Id)) {
-                    $AADServicePrincipal = Invoke-GraphDirectly -Commandlet "Get-MgBetaServicePrincipal" -M365Environment $M365Environment -id $GroupMember.Id
+                    $AADServicePrincipal = Invoke-GraphDirectly -Commandlet "Get-MgBetaServicePrincipal" -id $GroupMember.Id
                     $PrivilegedUsers[$GroupMember.Id] = @{
                         "DisplayName" = $AADServicePrincipal.DisplayName
                         "ServicePrincipalId" = $AADServicePrincipal.Id
@@ -647,7 +617,7 @@ function LoadObjectDataIntoPrivilegedUserHashtable {
             # Get the users that are assigned to the PIM group as Eligible members
             # This will retrieve information from the Graph API directly and not use the cmdlet. API information is contained within the Permissions JSON file.
             try {
-                $PIMGroupMembers = (Invoke-GraphDirectly -Commandlet "Get-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleInstance" -M365Environment $M365Environment -Id $GroupId).Value
+                $PIMGroupMembers = (Invoke-GraphDirectly -Commandlet "Get-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleInstance" -Id $GroupId).Value
             }
             catch {
                 if ($_.Exception.Message -match "Request_ResourceNotFound|\b404\b|Not Found") {
@@ -666,7 +636,7 @@ function LoadObjectDataIntoPrivilegedUserHashtable {
 
                 # Recursively call this function to process the group member that was found
                 $LoopIterationRecursioncount = $Recursioncount + 1
-                LoadObjectDataIntoPrivilegedUserHashtable -RoleName $RoleName -PrivilegedUsers $PrivilegedUsers -ObjectId $PIMEligibleUserId -TenantHasPremiumLicense $TenantHasPremiumLicense -M365Environment $M365Environment -Recursioncount $LoopIterationRecursioncount
+                LoadObjectDataIntoPrivilegedUserHashtable -RoleName $RoleName -PrivilegedUsers $PrivilegedUsers -ObjectId $PIMEligibleUserId -TenantHasPremiumLicense $TenantHasPremiumLicense -Recursioncount $LoopIterationRecursioncount
             }
         }
     }
@@ -727,9 +697,6 @@ function GetConfigurationsForPimGroups{
     .PARAMETER AllRoleAssignments
         The combined set of role assignment objects (Active and Eligible) used to map each PIM group to the roles it is
         assigned to.
-    .PARAMETER M365Environment
-        The M365 environment to run against (for example commercial, gcc, gcchigh, or dod).
-        It selects the Graph endpoints used for the PIM group, policy assignment, and policy rule lookups.
     .FUNCTIONALITY
         Internal
     #>
@@ -738,15 +705,12 @@ function GetConfigurationsForPimGroups{
         [array]$PrivilegedRoleArray,
 
         [ValidateNotNullOrEmpty()]
-        [array]$AllRoleAssignments,
-
-        [ValidateNotNullOrEmpty()]
-        [string]$M365Environment
+        [array]$AllRoleAssignments
     )
 
     # Get all groups enrolled in PIM for Groups management in the tenant. This only returns the ObjectID of the PIM Group as ID.
     # This will retrieve information from the Graph API directly and not use the cmdlet. API information is contained within the Permissions JSON file.
-    $AllPIMGroups = (Invoke-GraphDirectly -Commandlet "Get-MgBetaIdentityGovernancePrivilegedAccessGroup" -M365Environment $M365Environment).Value
+    $AllPIMGroups = (Invoke-GraphDirectly -Commandlet "Get-MgBetaIdentityGovernancePrivilegedAccessGroup").Value
     if ($null -eq $AllPIMGroups -or $AllPIMGroups.Count -eq 0) {
         return
     }
@@ -760,7 +724,7 @@ function GetConfigurationsForPimGroups{
     # Batch fetch PIM group names ($PIMGroups only returns Id, not DisplayName)
     $GroupDisplayNameResults = Invoke-GraphBatchRequest -InputObject $PIMGroups `
         -UrlScript { "/groups/$($_.Id)?`$select=displayName" } `
-        -M365Environment $M365Environment -ApiVersion "beta"
+ -ApiVersion "beta"
 
     # Write a note to the log about PIM groups that no longer exist in the Entra directory
     $PhantomPIMGroups = $PIMGroups | Where-Object { $resp = $GroupDisplayNameResults[$_.Id]; $resp.status -eq 404; }
@@ -786,7 +750,7 @@ function GetConfigurationsForPimGroups{
     # Batch fetch policy assignments for all PIM groups to retrieve the policyId for each group
     $PolicyResults = Invoke-GraphBatchRequest -InputObject $PIMGroups `
         -UrlScript { "/policies/roleManagementPolicyAssignments?`$filter=scopeId eq '$($_.Id)' and scopeType eq 'Group' and roleDefinitionId eq 'member'" } `
-        -M365Environment $M365Environment -ApiVersion "beta"
+ -ApiVersion "beta"
 
     # If there were any errors batch fetching the PIM group policy assignments, abort execution with the details of the error.
     foreach ($PolicyResultsResponse in $PolicyResults.Values) {
@@ -801,7 +765,7 @@ function GetConfigurationsForPimGroups{
     $PolicyRulesResults = Invoke-GraphBatchRequest -InputObject $PolicyRulesInput `
         -IdScript { $_.PolicyId } `
         -UrlScript { "/policies/roleManagementPolicies/$($_.PolicyId)/rules" } `
-        -M365Environment $M365Environment -ApiVersion "beta"
+ -ApiVersion "beta"
 
     # If there were any errors batch fetching the PIM group policy configurations, abort execution with the details of the error.
     foreach ($PolicyRulesResponse in $PolicyRulesResults.Values) {
@@ -867,7 +831,7 @@ function GetConfigurationsForRoles{
     )
 
     # Get all the configuration settings (aka rules) for all the roles in the tenant. API information is contained within the Permissions JSON file, however the filter is being defined here since ScubaGear uses this API in other areas that require a different filter.
-    $RolePolicyAssignments = (Invoke-GraphDirectly -Commandlet "Get-MgBetaPolicyRoleManagementPolicyAssignment" -M365Environment $M365Environment -queryParams @{'$filter' = "scopeId eq '/' and scopeType eq 'DirectoryRole'"}).Value
+    $RolePolicyAssignments = (Invoke-GraphDirectly -Commandlet "Get-MgBetaPolicyRoleManagementPolicyAssignment" -queryParams @{'$filter' = "scopeId eq '/' and scopeType eq 'DirectoryRole'"}).Value
 
     foreach ($Role in $PrivilegedRoleArray) {
         $RolePolicies = @()
@@ -877,7 +841,7 @@ function GetConfigurationsForRoles{
         $PolicyAssignment = $RolePolicyAssignments | Where-Object -Property RoleDefinitionId -eq -Value $RoleTemplateId
 
         # Get the detailed configuration settings, API information is contained within the Permissions JSON file.
-        $RolePolicies = (Invoke-GraphDirectly -Commandlet "Get-MgBetaPolicyRoleManagementPolicyRule" -M365Environment $M365Environment -Id $PolicyAssignment.PolicyId).Value
+        $RolePolicies = (Invoke-GraphDirectly -Commandlet "Get-MgBetaPolicyRoleManagementPolicyRule" -Id $PolicyAssignment.PolicyId).Value
 
         # Get a list of the users / groups assigned to this role
         $RoleAssignments = @($AllRoleAssignments | Where-Object { $_.RoleDefinitionId -eq $RoleTemplateId })
@@ -907,27 +871,20 @@ function Get-PrivilegedRole {
     .PARAMETER TenantHasPremiumLicense
         Indicates whether the tenant has the Entra ID premium (P2) license. When true the function reads PIM role and group
         configurations and the active role assignments; when false only the base role list is returned.
-    .PARAMETER M365Environment
-        The M365 environment to run against (for example commercial, gcc, gcchigh, or dod).
-        It selects the Graph endpoints used to enumerate the roles, assignments, and policy rules.
     .FUNCTIONALITY
         Internal
     #>
     param (
         [ValidateNotNullOrEmpty()]
         [bool]
-        $TenantHasPremiumLicense,
-
-        [ValidateNotNullOrEmpty()]
-        [string]
-        $M365Environment
+        $TenantHasPremiumLicense
     )
 
     # This object contains an array of what Scuba considers the privileged roles
     $PrivilegedRoles = [ScubaConfig]::ScubaDefault('DefaultPrivilegedRoles')
     # Get a list of the RoleTemplateId values for the privileged roles in the list above.
     # The RoleTemplateId value is passed to other cmdlets to retrieve role/group security configuration rules and user/group assignments.
-    $PrivilegedRoleArray = (Invoke-GraphDirectly -Commandlet "Get-MgBetaDirectoryRoleTemplate" -M365Environment $M365Environment).Value | Where-Object { $_.DisplayName -in $PrivilegedRoles } | Select-Object "DisplayName", @{Name='RoleTemplateId'; Expression={$_.Id}}
+    $PrivilegedRoleArray = (Invoke-GraphDirectly -Commandlet "Get-MgBetaDirectoryRoleTemplate").Value | Where-Object { $_.DisplayName -in $PrivilegedRoles } | Select-Object "DisplayName", @{Name='RoleTemplateId'; Expression={$_.Id}}
 
     # If the tenant has the premium license then you can access the PIM service to get the role configuration policies and the active role assigments
     if ($TenantHasPremiumLicense) {
@@ -935,10 +892,10 @@ function Get-PrivilegedRole {
 
         # Get ALL the roles and users actively assigned to them, API information is contained within the Permissions JSON file.
         $AllRoleAssignments = Trace-ScubaFunction -FunctionName "Get-MgBetaRoleManagementDirectoryRoleAssignmentScheduleInstance" -LogErrors $false -ScriptBlock {
-            (Invoke-GraphDirectly -Commandlet "Get-MgBetaRoleManagementDirectoryRoleAssignmentScheduleInstance" -M365Environment $M365Environment).Value
+            (Invoke-GraphDirectly -Commandlet "Get-MgBetaRoleManagementDirectoryRoleAssignmentScheduleInstance").Value
         }
         $AllEligibleRoleAssignments = Trace-ScubaFunction -FunctionName "Get-MgBetaRoleManagementDirectoryRoleEligibilityScheduleInstance" -LogErrors $false -ScriptBlock {
-            (Invoke-GraphDirectly -Commandlet "Get-MgBetaRoleManagementDirectoryRoleEligibilityScheduleInstance" -M365Environment $M365Environment).Value
+            (Invoke-GraphDirectly -Commandlet "Get-MgBetaRoleManagementDirectoryRoleEligibilityScheduleInstance").Value
         }
 
         # Each of the helper functions below add configuration settings (aka rules) to the role array.
@@ -949,7 +906,7 @@ function Get-PrivilegedRole {
         # Get the PIM configurations for the groups
         $AllRoleAssignments += $AllEligibleRoleAssignments # Add eligible only for PIM groups
         Trace-ScubaFunction -FunctionName "GetConfigurationsForPimGroups" -LogErrors $false -ScriptBlock {
-            GetConfigurationsForPimGroups -PrivilegedRoleArray $PrivilegedRoleArray -AllRoleAssignments $AllRoleAssignments -M365Environment $M365Environment
+            GetConfigurationsForPimGroups -PrivilegedRoleArray $PrivilegedRoleArray -AllRoleAssignments $AllRoleAssignments
         }
     }
 

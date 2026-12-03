@@ -235,37 +235,37 @@ InModuleScope ServicePrincipal {
             }
 
             It "Should not have FixPermissionIssues property when permissions are optimal" {
-                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -M365Environment 'commercial' -ProductNames $script:MockScenario.productNames
+                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -ProductNames $script:MockScenario.productNames
 
                 $result.PSObject.Properties.Name | Should -Not -Contain 'FixPermissionIssues'
             }
 
             It "Should report 'No action needed' status" {
-                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -M365Environment 'commercial' -ProductNames $script:MockScenario.productNames
+                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -ProductNames $script:MockScenario.productNames
 
                 $result.Status | Should -Match $script:MockScenario.expectedResult.statusPattern
             }
 
             It "Should have MissingPermissions as false" {
-                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -M365Environment 'commercial' -ProductNames $script:MockScenario.productNames
+                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -ProductNames $script:MockScenario.productNames
 
                 $result.MissingPermissions | Should -Be $false
             }
 
             It "Should have ExtraPermissions as false" {
-                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -M365Environment 'commercial' -ProductNames $script:MockScenario.productNames
+                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -ProductNames $script:MockScenario.productNames
 
                 $result.ExtraPermissions | Should -Be $false
             }
 
             It "Should have MissingRoles as false" {
-                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -M365Environment 'commercial' -ProductNames $script:MockScenario.productNames
+                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -ProductNames $script:MockScenario.productNames
 
                 $result.MissingRoles | Should -Be $false
             }
 
             It "Should have Power Platform as registered equal true" {
-                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -M365Environment 'commercial' -ProductNames $script:MockScenario.productNames
+                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -ProductNames $script:MockScenario.productNames
 
                 $result.PowerPlatformRegistered | Should -Be $true
             }
@@ -277,20 +277,20 @@ InModuleScope ServicePrincipal {
             }
 
             It "Should have FixPermissionIssues property when permissions are missing" {
-                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -M365Environment 'commercial' -ProductNames $script:MockScenario.productNames
+                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -ProductNames $script:MockScenario.productNames
 
                 $result.PSObject.Properties.Name | Should -Contain 'FixPermissionIssues'
                 $result.FixPermissionIssues | Should -Not -BeNullOrEmpty
             }
 
             It "Should report 'Action needed' with missing permissions in status" {
-                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -M365Environment 'commercial' -ProductNames $script:MockScenario.productNames
+                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -ProductNames $script:MockScenario.productNames
 
                 $result.Status | Should -Match $script:MockScenario.expectedResult.statusPattern
             }
 
             It "Should detect missing permissions" {
-                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -M365Environment 'commercial' -ProductNames $script:MockScenario.productNames
+                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -ProductNames $script:MockScenario.productNames
 
                 $result.MissingPermissions | Should -Not -Be $false
                 @($result.MissingPermissions).Count | Should -BeGreaterThan 0
@@ -303,20 +303,20 @@ InModuleScope ServicePrincipal {
             }
 
             It "Should have FixPermissionIssues property when extra permissions exist" {
-                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -M365Environment 'commercial' -ProductNames $script:MockScenario.productNames
+                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -ProductNames $script:MockScenario.productNames
 
                 $result.PSObject.Properties.Name | Should -Contain 'FixPermissionIssues'
                 $result.FixPermissionIssues | Should -Not -BeNullOrEmpty
             }
 
             It "Should report 'Action needed' with extra permissions in status" {
-                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -M365Environment 'commercial' -ProductNames $script:MockScenario.productNames
+                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -ProductNames $script:MockScenario.productNames
 
                 $result.Status | Should -Match $script:MockScenario.expectedResult.statusPattern
             }
 
             It "Should detect extra permissions" {
-                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -M365Environment 'commercial' -ProductNames $script:MockScenario.productNames
+                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -ProductNames $script:MockScenario.productNames
 
                 $result.ExtraPermissions | Should -Not -Be $false
                 @($result.ExtraPermissions).Count | Should -BeGreaterThan 0
@@ -329,20 +329,20 @@ InModuleScope ServicePrincipal {
             }
 
             It "Should have FixPermissionIssues property when role is missing" {
-                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -M365Environment 'commercial' -ProductNames $script:MockScenario.productNames
+                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -ProductNames $script:MockScenario.productNames
 
                 $result.PSObject.Properties.Name | Should -Contain 'FixPermissionIssues'
                 $result.FixPermissionIssues | Should -Not -BeNullOrEmpty
             }
 
             It "Should report 'Action needed' with missing role in status" {
-                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -M365Environment 'commercial' -ProductNames $script:MockScenario.productNames
+                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -ProductNames $script:MockScenario.productNames
 
                 $result.Status | Should -Match $script:MockScenario.expectedResult.statusPattern
             }
 
             It "Should detect missing role" {
-                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -M365Environment 'commercial' -ProductNames $script:MockScenario.productNames
+                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -ProductNames $script:MockScenario.productNames
 
                 $result.MissingRoles | Should -Not -Be $false
             }
@@ -354,20 +354,20 @@ InModuleScope ServicePrincipal {
             }
 
             It "Should have FixPermissionIssues property when Power Platform is registered but not needed" {
-                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -M365Environment 'commercial' -ProductNames $script:MockScenario.productNames
+                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -ProductNames $script:MockScenario.productNames
 
                 $result.PSObject.Properties.Name | Should -Contain 'FixPermissionIssues'
                 $result.FixPermissionIssues | Should -Not -BeNullOrEmpty
             }
 
             It "Should report 'Action needed' with Power Platform status in message" {
-                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -M365Environment 'commercial' -ProductNames $script:MockScenario.productNames
+                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -ProductNames $script:MockScenario.productNames
 
                 $result.Status | Should -Match $script:MockScenario.expectedResult.statusPattern
             }
 
             It "Should report Power Platform as registered" {
-                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -M365Environment 'commercial' -ProductNames $script:MockScenario.productNames
+                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -ProductNames $script:MockScenario.productNames
 
                 $result.PowerPlatformRegistered | Should -Be $true
             }
@@ -379,20 +379,20 @@ InModuleScope ServicePrincipal {
             }
 
             It "Should have FixPermissionIssues property when Power Platform is needed but not registered" {
-                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -M365Environment 'commercial' -ProductNames $script:MockScenario.productNames
+                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -ProductNames $script:MockScenario.productNames
 
                 $result.PSObject.Properties.Name | Should -Contain 'FixPermissionIssues'
                 $result.FixPermissionIssues | Should -Not -BeNullOrEmpty
             }
 
             It "Should report 'Action needed' with Power Platform not registered status" {
-                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -M365Environment 'commercial' -ProductNames $script:MockScenario.productNames
+                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -ProductNames $script:MockScenario.productNames
 
                 $result.Status | Should -Match $script:MockScenario.expectedResult.statusPattern
             }
 
             It "Should report Power Platform as not registered" {
-                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -M365Environment 'commercial' -ProductNames $script:MockScenario.productNames
+                $result = Get-ScubaGearAppPermission -AppID $script:MockScenario.servicePrincipal.appId -ProductNames $script:MockScenario.productNames
 
                 $result.PowerPlatformRegistered | Should -Be $false
             }

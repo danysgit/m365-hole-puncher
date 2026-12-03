@@ -31,7 +31,7 @@ BeforeDiscovery {
     $script:RestHelperRefCases = @($RestHelperRefs | Sort-Object -Unique | ForEach-Object { @{ FunctionName = $_ } })
 }
 
-# The catalog is a single uniform array. Every entry has the same 16 keys and an entryType of
+# The catalog is a single uniform array. Every entry has the same 15 keys and an entryType of
 # graphConnect | graphResource | restBase | restHelper. Get-ScubaGearPermissions (and the dedicated
 # Get-ScubaGear* lookup functions) read every entry except restHelper; Get-ScubaGearRestEndpoint reads
 # only restHelper entries.
@@ -40,7 +40,7 @@ Describe -Tag 'PermissionsHelper' -Name 'ScubaGearApiCatalog.json structure' {
         $CatalogFile = Join-Path -Path $PSScriptRoot -ChildPath '../../../../schemas/ScubaGearApiCatalog.json' -Resolve
         $script:Catalog = @((Get-Content -Path $CatalogFile -Raw | ConvertFrom-Json) | ForEach-Object { $_ })
         $script:ExpectedKeys = @(
-            'functionName', 'entryType', 'scubaGearProduct', 'supportedEnv', 'endpointPath', 'parameters',
+            'functionName', 'entryType', 'scubaGearProduct', 'endpointPath', 'parameters',
             'apiFilter', 'apiHeader', 'leastPermissions', 'higherPermissions', 'spRolePermissions',
             'resourceAPIAppId', 'oauthScope', 'poshModule', 'supportLinks', 'notes'
         )
@@ -51,7 +51,7 @@ Describe -Tag 'PermissionsHelper' -Name 'ScubaGearApiCatalog.json structure' {
         $script:Catalog.Count | Should -BeGreaterThan 0
     }
 
-    It 'gives every entry the same 16 keys' {
+    It 'gives every entry the same 15 keys' {
         $Bad = $script:Catalog | Where-Object {
             $Keys = $_.PSObject.Properties.Name
             $null -ne (Compare-Object -ReferenceObject $script:ExpectedKeys -DifferenceObject $Keys)
@@ -75,11 +75,11 @@ Describe -Tag 'PermissionsHelper' -Name 'ScubaGearApiCatalog.json structure' {
     It 'contains the pinned number of entries per entryType (update deliberately when adding/removing an API)' {
         $ByType = @{}
         $script:Catalog | Group-Object entryType | ForEach-Object { $ByType[$_.Name] = $_.Count }
-        $ByType['graphConnect']  | Should -Be 3  -Because 'Connect-MgGraph base URL, one per environment grouping'
+        $ByType['graphConnect']  | Should -Be 1  -Because 'the Connect-MgGraph base URL'
         $ByType['graphResource'] | Should -Be 45 -Because 'one Graph cmdlet resource record each'
-        $ByType['restBase']      | Should -Be 19 -Because 'per-product REST API host records across environments'
+        $ByType['restBase']      | Should -Be 7  -Because 'per-product REST API host records'
         $ByType['restHelper']    | Should -Be 12 -Because 'provider REST helper functions with a fixed path'
-        $script:Catalog.Count    | Should -Be 79 -Because 'total catalog size; change this only when intentionally adding or removing an API'
+        $script:Catalog.Count    | Should -Be 65 -Because 'total catalog size; change this only when intentionally adding or removing an API'
     }
 
     It 'has a unique functionName for every graphResource (exactly one entry per Graph cmdlet)' {
@@ -134,15 +134,9 @@ Describe -Tag 'PermissionsHelper' -Name 'ScubaGearApiCatalog.json schema integri
     BeforeAll {
         $CatalogFile = Join-Path -Path $PSScriptRoot -ChildPath '../../../../schemas/ScubaGearApiCatalog.json' -Resolve
         $script:Catalog = @((Get-Content -Path $CatalogFile -Raw | ConvertFrom-Json) | ForEach-Object { $_ })
-        $script:ValidEnvs = @('commercial', 'gcc', 'gcchigh', 'dod')
         $script:KnownProducts = @('aad', 'exo', 'securitysuite', 'teams', 'teamsunified', 'sharepoint', 'powerplatform', 'powerbi', 'scubatank', 'ServicePrincipal')
-        $script:ArrayFields = @('scubaGearProduct', 'supportedEnv', 'parameters', 'apiHeader', 'leastPermissions', 'higherPermissions', 'spRolePermissions', 'poshModule', 'supportLinks')
+        $script:ArrayFields = @('scubaGearProduct', 'parameters', 'apiHeader', 'leastPermissions', 'higherPermissions', 'spRolePermissions', 'poshModule', 'supportLinks')
         $script:StringFields = @('functionName', 'entryType', 'endpointPath', 'apiFilter', 'oauthScope')
-    }
-
-    It 'uses only known supportedEnv values' {
-        $Bad = $script:Catalog | Where-Object { @($_.supportedEnv | Where-Object { $_ -notin $script:ValidEnvs }).Count -gt 0 }
-        $Bad | ForEach-Object { $_.functionName } | Should -BeNullOrEmpty
     }
 
     It 'uses only known scubaGearProduct values' {

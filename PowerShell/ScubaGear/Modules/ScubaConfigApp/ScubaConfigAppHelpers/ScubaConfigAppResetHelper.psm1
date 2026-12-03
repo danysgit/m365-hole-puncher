@@ -72,9 +72,6 @@
         $checkbox.IsChecked = $false
     }
 
-    # Reset M365 Environment to default
-    $syncHash.M365Environment_ComboBox.SelectedIndex = 0
-
     # Reset Advanced Tab toggles (these control visibility, not data)
     $toggleControls = $syncHash.GetEnumerator() | Where-Object { $_.Name -like '*_Toggle' }
     foreach ($toggleName in $toggleControls) {

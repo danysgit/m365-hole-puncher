@@ -84,11 +84,11 @@
         Issues = @( 'WARNING: <msg>|DETAILS:<k>: <v>|SUGGESTION:<text>', ... )
         IssueCount, DetectedExclusions = @{ Users; Groups; Applications; GuestUserTypes }
 
-    Key $syncHash UI handles used below: Window, Environment_ComboBox, Product_ListBox,
+    Key $syncHash UI handles used below: Window, Product_ListBox,
     Findings_List, Detail_* (detail pane controls), FullYaml_TextBox, Run_Button,
     Run_Progress, RunOutput_TextBox, TenantText / ConnectionText / ScanDateText (header).
     Launch params also on $syncHash: AppId, CertificateThumbprint, Organization,
-    M365Environment, and the schema paths (AnalyzerEnginePath, BaselineSchemaPath, ...).
+    and the schema paths (AnalyzerEnginePath, BaselineSchemaPath, ...).
 
 .NOTES
     Part of the ScubaGear project - https://github.com/cisagov/ScubaGear
@@ -333,10 +333,8 @@ function Update-ScubaAnalyzerFullYaml {
     #>
     try {
         if (-not $syncHash.Analysis) { return }   # nothing analyzed yet -> nothing to build
-        # Environment drives the 'M365Environment:' line; default to commercial if unset.
-        $env = if ($syncHash.Environment_ComboBox.SelectedItem) { [string]$syncHash.Environment_ComboBox.SelectedItem } else { 'commercial' }
         $lookup = if ($syncHash.Analysis.DisplayNameLookup) { $syncHash.Analysis.DisplayNameLookup } else { @{} }
-        $syncHash.FullYaml_TextBox.Text = Get-ScubaAnalyzerConfigYaml -Analysis $syncHash.Analysis -M365Environment $env -DisplayNameLookup $lookup -AppId $syncHash.AppId -CertificateThumbprint $syncHash.CertificateThumbprint -Organization $syncHash.Organization
+        $syncHash.FullYaml_TextBox.Text = Get-ScubaAnalyzerConfigYaml -Analysis $syncHash.Analysis -DisplayNameLookup $lookup -AppId $syncHash.AppId -CertificateThumbprint $syncHash.CertificateThumbprint -Organization $syncHash.Organization
     } catch {
         Write-ScubaAnalyzerLog "Failed to build configuration YAML: $($_.Exception.Message)" -Level Error
     }
@@ -658,10 +656,6 @@ function Start-ScubaAnalyzerAnalysis {
         # is merged into the generated YAML by Get-ScubaAnalyzerConfigYaml.
         $importedConfig = $syncHash.Analysis.ImportedConfig
         if ($importedConfig -and $importedConfig.Count -gt 0) {
-            if ($importedConfig.Contains('M365Environment')) {
-                $envItem = @($syncHash.Environment_ComboBox.Items | Where-Object { [string]$_ -eq [string]$importedConfig['M365Environment'] }) | Select-Object -First 1
-                if ($envItem) { $syncHash.Environment_ComboBox.SelectedItem = $envItem }
-            }
             Write-ScubaAnalyzerLog "Imported configuration from results: $(@($importedConfig.Keys) -join ', ')"
         }
         Update-ScubaAnalyzerFindings
@@ -694,10 +688,9 @@ function Start-ScubaAnalyzerTenantScan {
                 completion, repaints the findings + YAML and re-enables the button.
     #>
     try {
-        # Products + environment come straight from the toolbar selections.
+        # Products come straight from the toolbar selection.
         $products = @($syncHash.Product_ListBox.SelectedItems | ForEach-Object { [string]$_.Key })
         if (@($products).Count -eq 0) { $products = @('aad') }
-        $env     = if ($syncHash.Environment_ComboBox.SelectedItem) { [string]$syncHash.Environment_ComboBox.SelectedItem } else { 'commercial' }
         # App-only = both an AppId and a cert thumbprint were supplied at launch.
         $appOnly = [bool]($syncHash.AppId -and $syncHash.CertificateThumbprint)
 
@@ -714,7 +707,7 @@ function Start-ScubaAnalyzerTenantScan {
             IsComplete = $false; Error = $null; Result = $null; Status = $null
             Log = [System.Collections.ArrayList]::Synchronized([System.Collections.ArrayList]::new())
             Connected = $false; HeaderApplied = $false
-            ConnMode = $null; ConnWho = $null; Environment = $null; TenantLabel = $null
+            ConnMode = $null; ConnWho = $null; TenantLabel = $null
         })
         $syncHash.ConnectSync = $connectSync
 
@@ -741,19 +734,18 @@ function Start-ScubaAnalyzerTenantScan {
                 $syncHash.ScAActivitySink = $connectSync.Log
 
                 # --- Phase A: Microsoft Graph ---
-                [void]$connectSync.Log.Add(@{ Message = "Connecting to Microsoft Graph ($env) for products '$($products -join ', ')'$(if ($appOnly) { " - noninteractive appid ($($syncHash.AppId))" })..."; Level = 'Info' })
+                [void]$connectSync.Log.Add(@{ Message = "Connecting to Microsoft Graph for products '$($products -join ', ')'$(if ($appOnly) { " - noninteractive appid ($($syncHash.AppId))" })..."; Level = 'Info' })
                 if ($appOnly) {
-                    $ctx = Connect-ScubaAnalyzerGraph -M365Environment $env -AppId $syncHash.AppId -CertificateThumbprint $syncHash.CertificateThumbprint -Organization $syncHash.Organization
+                    $ctx = Connect-ScubaAnalyzerGraph -AppId $syncHash.AppId -CertificateThumbprint $syncHash.CertificateThumbprint -Organization $syncHash.Organization
                 } else {
                     $scopes = @()
                     foreach ($p in $products) { $scopes += Get-ScubaAnalyzerScopes -Product $p -BaselineSchema $baseline -ApiCatalogPath $syncHash.ApiCatalogPath -AnalyzerControlPath $syncHash.AnalyzerControlPath }
                     $scopes = @($scopes | Select-Object -Unique)
                     [void]$connectSync.Log.Add(@{ Message = "Requesting Graph scopes: $($scopes -join ', ')"; Level = 'Info' })
-                    $ctx = Connect-ScubaAnalyzerGraph -Scopes $scopes -M365Environment $env
+                    $ctx = Connect-ScubaAnalyzerGraph -Scopes $scopes
                 }
                 $connectSync.ConnMode    = if ($appOnly) { 'Connected (app-only)' } else { 'Connected' }
                 $connectSync.ConnWho     = if ($appOnly) { [string]$syncHash.AppId } elseif ($ctx.Account) { [string]$ctx.Account } else { [string]$ctx.ClientId }
-                $connectSync.Environment = $env
                 $connectSync.Connected   = $true
                 [void]$connectSync.Log.Add(@{ Message = "Connected as $($ctx.Account) (tenant $($ctx.TenantId))."; Level = 'Info' })
 
@@ -765,9 +757,9 @@ function Start-ScubaAnalyzerTenantScan {
                         $connectSync.Status = if ($appOnly) { "Connecting to Exchange Online (appid & certificate)..." } else { "Connecting to Exchange Online..." }
                         [void]$connectSync.Log.Add(@{ Message = $connectSync.Status; Level = 'Info' })
                         if ($appOnly) {
-                            Connect-ScubaAnalyzerExchange -M365Environment $env -AppId $syncHash.AppId -CertificateThumbprint $syncHash.CertificateThumbprint -Organization $syncHash.Organization | Out-Null
+                            Connect-ScubaAnalyzerExchange -AppId $syncHash.AppId -CertificateThumbprint $syncHash.CertificateThumbprint -Organization $syncHash.Organization | Out-Null
                         } else {
-                            Connect-ScubaAnalyzerExchange -M365Environment $env -Organization $syncHash.Organization | Out-Null
+                            Connect-ScubaAnalyzerExchange -Organization $syncHash.Organization | Out-Null
                         }
                         [void]$connectSync.Log.Add(@{ Message = "Connected to Exchange Online."; Level = 'Info' })
                     }
@@ -807,7 +799,7 @@ function Start-ScubaAnalyzerTenantScan {
 
                 # --- Phase C: validate against the baselines ---
                 $connectSync.Status = "Analyzing $(@($tenantData.conditional_access_policies).Count) policies against the baselines..."
-                $connectSync.Result = Invoke-ScubaTenantScan -Product $products -M365Environment $env -TenantData $tenantData -BaselineSchemaPath $syncHash.BaselineSchemaPath -AnalyzerControlPath $syncHash.AnalyzerControlPath -ConfigSchemaPath $syncHash.ConfigSchemaPath
+                $connectSync.Result = Invoke-ScubaTenantScan -Product $products -TenantData $tenantData -BaselineSchemaPath $syncHash.BaselineSchemaPath -AnalyzerControlPath $syncHash.AnalyzerControlPath -ConfigSchemaPath $syncHash.ConfigSchemaPath
             } catch {
                 $connectSync.Error = $_.Exception.Message
                 Write-ScubaAnalyzerLog "Error occurred during tenant scan: $($_.Exception.Message)" -Level Error
@@ -842,9 +834,8 @@ function Start-ScubaAnalyzerTenantScan {
             if ($cs.Connected -and -not $cs.HeaderApplied) {
                 $cs.HeaderApplied = $true
                 $syncHash.ConnectedTenant = $true
-                $syncHash.ConnectedEnvironment = $cs.Environment
                 if ($syncHash.ConnectionText -and $cs.ConnMode) {
-                    $syncHash.ConnectionText.Text = "$($cs.ConnMode): $($cs.ConnWho) ($($cs.Environment))"
+                    $syncHash.ConnectionText.Text = "$($cs.ConnMode): $($cs.ConnWho)"
                     $syncHash.ConnectionText.Foreground = [System.Windows.Media.Brushes]::LightGreen
                 }
             }
@@ -923,13 +914,10 @@ function Open-ScubaConfigAppFromAnalyzer {
         }
 
         # If the analyzer used app-only cert auth, or is connected to a live tenant, open the
-        # config app Online against the same environment so the user isn't prompted to sign in
+        # config app Online so the user isn't prompted to sign in
         # again. App-only creds (when provided) are forwarded so the config app connects silently.
         $appOnly = [bool]($syncHash.AppId -and $syncHash.CertificateThumbprint)
         $online  = [bool]$syncHash.ConnectedTenant -or $appOnly
-        $envName = if ($syncHash.ConnectedEnvironment) { [string]$syncHash.ConnectedEnvironment }
-                   elseif ($syncHash.Environment_ComboBox.SelectedItem) { [string]$syncHash.Environment_ComboBox.SelectedItem }
-                   else { 'commercial' }
 
         $rs = [runspacefactory]::CreateRunspace()
         $rs.ApartmentState = 'STA'; $rs.ThreadOptions = 'ReuseThread'; $rs.Open()   # STA: it hosts a WPF window
@@ -937,7 +925,6 @@ function Open-ScubaConfigAppFromAnalyzer {
         $rs.SessionStateProxy.SetVariable('modulePath', $syncHash.ScubaConfigAppModulePath)
         $rs.SessionStateProxy.SetVariable('configFile', $configFile)
         $rs.SessionStateProxy.SetVariable('online', $online)
-        $rs.SessionStateProxy.SetVariable('envName', $envName)
         $rs.SessionStateProxy.SetVariable('appId', ([string]$syncHash.AppId))
         $rs.SessionStateProxy.SetVariable('certThumbprint', ([string]$syncHash.CertificateThumbprint))
         $rs.SessionStateProxy.SetVariable('tenantName', ([string]$syncHash.Organization))
@@ -948,7 +935,6 @@ function Open-ScubaConfigAppFromAnalyzer {
             if ($configFile -and (Test-Path $configFile)) { $p.ConfigFilePath = $configFile }
             if ($online) {
                 $p.Online = $true
-                $p.M365Environment = $envName
                 if ($appId -and $certThumbprint) {
                     # Forward app-only creds so the config app connects without a new sign-in.
                     $p.AppId = $appId
@@ -964,7 +950,7 @@ function Open-ScubaConfigAppFromAnalyzer {
         if (-not $syncHash.ConfigAppInstances) { $syncHash.ConfigAppInstances = [System.Collections.ArrayList]::new() }
         [void]$syncHash.ConfigAppInstances.Add(@{ Runspace = $rs; PowerShell = $ps })
 
-        $mode = if ($appOnly) { " (Online, app-only: $envName)" } elseif ($online) { " (Online: $envName)" } else { "" }
+        $mode = if ($appOnly) { " (Online, app-only)" } elseif ($online) { " (Online)" } else { "" }
         if ($configFile) { Set-ScubaAnalyzerStatus (Get-ScubaAnalyzerText 'ConfigAppOpenedWithConfig' $mode) }
         else { Set-ScubaAnalyzerStatus (Get-ScubaAnalyzerText 'ConfigAppOpened' $mode) }
     } catch {
@@ -1014,14 +1000,13 @@ function Initialize-ScubaConfigAnalyzerUI {
     for any control. It executes top-to-bottom in these sections:
       1. Logo + version text.
       2. Header pre-fill from launch params (tenant, and app-only app id in amber).
-      3. Environment dropdown   - filled from ScubaConfigSchema.json enum.
-      4. Products list          - configurable products intersected with baselines.
-      5. Toolbar buttons        - Run (Connect & Scan) and Load (results file).
-      6. Filters                - Issues-only / Configurable-only / search -> refilter.
-      7. YAML copy/export buttons.
-      8. "View baseline" button  - jumps into the shared policy viewer.
-      9. "Open ConfigApp" button - hands the generated YAML to Open-ScubaConfigAppFromAnalyzer.
-     10. "Use this policy"       - one routed handler on the policy list catches every
+      3. Products list          - configurable products intersected with baselines.
+      4. Toolbar buttons        - Run (Connect & Scan) and Load (results file).
+      5. Filters                - Issues-only / Configurable-only / search -> refilter.
+      6. YAML copy/export buttons.
+      7. "View baseline" button  - jumps into the shared policy viewer.
+      8. "Open ConfigApp" button - hands the generated YAML to Open-ScubaConfigAppFromAnalyzer.
+      9. "Use this policy"       - one routed handler on the policy list catches every
                                   card's button (see the AddHandler note below).
     Every handler is a closure over $syncHash, so it can still reach the controls long
     after this function has returned.
@@ -1040,13 +1025,6 @@ function Initialize-ScubaConfigAnalyzerUI {
         $syncHash.ConnectionText.Text = "(not connected) App-only: $($syncHash.AppId)"
         $syncHash.ConnectionText.Foreground = [System.Windows.Media.Brushes]::Goldenrod
     }
-    # Environments: pull from ScubaConfigSchema.json (properties.M365Environment.enum).
-    try {
-        $cs = Get-Content $syncHash.ConfigSchemaPath -Raw | ConvertFrom-Json
-        foreach ($e in @($cs.properties.M365Environment.enum)) { [void]$syncHash.Environment_ComboBox.Items.Add($e) }
-    } catch { Write-ScubaAnalyzerLog "Could not load M365Environment enum from schema: $($_.Exception.Message)" -Level Error }
-    if ($syncHash.Environment_ComboBox.Items.Count -gt 0) { $syncHash.Environment_ComboBox.SelectedIndex = 0 }
-
     # Products list: only configurable products (supportsExclusions=true in
     # ScubaConfigSchema.json), intersected with products that have baseline validations.
     # Items carry the product key + a friendly displayName (from the analyzer schema
@@ -1101,7 +1079,6 @@ function Initialize-ScubaConfigAnalyzerUI {
     }
     $syncHash.Search_TextBox.Add_TextChanged({ if ($syncHash.Analysis) { Update-ScubaAnalyzerFindings } })
     $syncHash.Findings_List.Add_SelectionChanged({ Show-ScubaAnalyzerDetail })
-    $syncHash.Environment_ComboBox.Add_SelectionChanged({ if ($syncHash.Analysis) { Update-ScubaAnalyzerFullYaml } })
 
     # YAML copy/export
     $syncHash.CopyControlYaml_Button.Add_Click({

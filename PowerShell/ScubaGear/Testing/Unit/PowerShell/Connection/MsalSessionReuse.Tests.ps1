@@ -19,7 +19,7 @@ Describe 'MSAL session reuse across scans' {
                     ClientId = $ClientId; UserTokenCache = $Cache
                     InteractiveCalls = 0; SilentCalls = 0; LastAccountId = $null; BrowserAccountId = $null
                     ExposeAccounts = $true; AccountEnvironment = 'login.microsoftonline.com'
-                    OriginalAuthority = $null; ForCloudDiscovery = $false; CreationCount = 0
+                    OriginalAuthority = $null; CreationCount = 0
                 }
                 $Request = [pscustomobject]@{ App = $App; Interactive = $false; Tenant = $null; ForceRefresh = $false }
                 $Request | Add-Member ScriptMethod WithUseEmbeddedWebView { return $this }
@@ -84,7 +84,6 @@ Describe 'MSAL session reuse across scans' {
             Mock Start-Sleep {} -ModuleName ConnectHelpers
             Mock Write-Progress {}
             Mock Write-ScubaLog {}
-            Mock Get-M365EnvironmentByDomain { 'commercial' } -ModuleName ConnectHelpers
             Mock Get-ExchangeOnlineApiEndpoint { 'https://outlook.office365.com/adminapi' }
             Mock Get-ComplianceApiEndpoint { 'https://ps.compliance.protection.outlook.com/adminapi' }
             Mock Invoke-GraphDirectly {
@@ -121,7 +120,6 @@ Describe 'MSAL session reuse across scans' {
                     $App.CreationCount++
                     if ($App.CreationCount -gt 1) { throw "Application rebuilt for client: $ClientId" }
                     $App.OriginalAuthority = $Authority
-                    $App.ForCloudDiscovery = $ForCloudDiscovery.IsPresent
                     return $App
                 }
                 Mock New-ScubaMsalBrowserRequest {
@@ -136,16 +134,10 @@ Describe 'MSAL session reuse across scans' {
         InModuleScope Connection { Disconnect-SCuBATenant }
     }
 
-    It 'retains each client cache on a second scan with <Mode> environment selection' -TestCases @(
-        @{ Mode = 'explicit'; Parameters = @{ M365Environment = 'commercial' } },
-        @{ Mode = 'automatic'; Parameters = @{} }
-    ) {
-        param($Mode, $Parameters)
-        $null = $Mode
-        InModuleScope Connection -Parameters @{ Parameters = $Parameters } {
-            param($Parameters)
+    It 'retains each client cache on a second scan' {
+        InModuleScope Connection {
             $Products = @('aad', 'exo', 'powerbi', 'powerplatform', 'securitysuite', 'sharepoint', 'teams')
-            $First = Connect-Tenant -ProductNames $Products @Parameters
+            $First = Connect-Tenant -ProductNames $Products
             $First.ProdAuthFailed | Should -BeNullOrEmpty
             $First.PBILicenseFound | Should -BeTrue
             $Global:ScubaGearState.MsalAppCache.Count | Should -Be 5
@@ -154,7 +146,7 @@ Describe 'MSAL session reuse across scans' {
             foreach ($App in $UsedApps) { $App.SilentCalls = 0 }
             $Session = $Global:ScubaGearState.Session
 
-            $Second = Connect-Tenant -ProductNames $Products @Parameters
+            $Second = Connect-Tenant -ProductNames $Products
             $Second.ProdAuthFailed | Should -BeNullOrEmpty
             [object]::ReferenceEquals($Global:ScubaGearState.Session, $Session) | Should -BeTrue
             foreach ($Token in @('EXOAccessToken', 'ComplianceAccessToken', 'PBIAccessToken', 'PPAccessToken', 'SPOAccessToken', 'TeamsAccessToken', 'TeamsUnifiedAccessToken')) {
@@ -184,45 +176,28 @@ Describe 'MSAL session reuse across scans' {
         }
     }
 
-    It 'retains the Graph application across <Entry> entry and later requests in <Environment>' -TestCases @(
-        @{ Entry = 'discovery-first'; Environment = 'commercial'; HostName = 'login.microsoftonline.com' },
-        @{ Entry = 'discovery-first'; Environment = 'gcc'; HostName = 'login.microsoftonline.com' },
-        @{ Entry = 'discovery-first'; Environment = 'gcchigh'; HostName = 'login.microsoftonline.us' },
-        @{ Entry = 'discovery-first'; Environment = 'dod'; HostName = 'login.microsoftonline.us' },
-        @{ Entry = 'explicit-first'; Environment = 'commercial'; HostName = 'login.microsoftonline.com' },
-        @{ Entry = 'explicit-first'; Environment = 'gcc'; HostName = 'login.microsoftonline.com' },
-        @{ Entry = 'explicit-first'; Environment = 'gcchigh'; HostName = 'login.microsoftonline.us' },
-        @{ Entry = 'explicit-first'; Environment = 'dod'; HostName = 'login.microsoftonline.us' }
+    It 'retains the Graph application across <Entry> entry and later requests' -TestCases @(
+        @{ Entry = 'discovery-first' },
+        @{ Entry = 'explicit-first' }
     ) {
-        param($Entry, $Environment, $HostName)
-        InModuleScope Connection -Parameters @{ Entry = $Entry; Environment = $Environment; HostName = $HostName } {
-            param($Entry, $Environment, $HostName)
+        param($Entry)
+        InModuleScope Connection -Parameters @{ Entry = $Entry } {
+            param($Entry)
             $Graph = $script:Apps['14d82eec-204b-4c2f-b7e8-296a70dab67e']
-            $Graph.AccountEnvironment = $HostName
-            InModuleScope ConnectHelpers -Parameters @{ Environment = $Environment } {
-                param($Environment)
-                $script:TestEnvironment = $Environment
-                Mock Get-M365EnvironmentByDomain { $script:TestEnvironment }
-            }
             if ($Entry -eq 'discovery-first') {
                 Connect-GraphHelper -Discovery -Scopes @('Organization.Read.All')
             }
             else {
                 # Match ServicePrincipal.psm1's explicit connection without a tenant hint.
-                Connect-GraphHelper -M365Environment $Environment -Scopes @('Application.Read.All')
+                Connect-GraphHelper -Scopes @('Application.Read.All')
             }
             $OriginalApp = $Global:ScubaGearState.MsalAppCache['PUB:14d82eec-204b-4c2f-b7e8-296a70dab67e']
-            $ExpectedAuthority = if ($Entry -eq 'discovery-first') {
-                'https://login.microsoftonline.com/organizations'
-            } else { "https://$HostName/organizations" }
 
             $Result = Connect-Tenant -ProductNames aad
 
             $Result.ProdAuthFailed | Should -BeNullOrEmpty
-            $Result.DetectedM365Environment | Should -Be $Environment
-            InModuleScope ConnectHelpers -Parameters @{ Environment = $Environment } {
-                param($Environment)
-                Connect-GraphHelper -M365Environment $Environment -Scopes @('Organization.Read.All')
+            InModuleScope ConnectHelpers {
+                Connect-GraphHelper -Scopes @('Organization.Read.All')
                 Mock Invoke-RestMethod { [pscustomobject]@{ id = 'organization' } }
                 (Invoke-ScubaGraphRequest -Uri '/v1.0/organization').id | Should -Be 'organization'
                 $Params = $Global:ScubaGearState.Session.TokenParameters.Clone()
@@ -231,8 +206,7 @@ Describe 'MSAL session reuse across scans' {
 
             [object]::ReferenceEquals($Global:ScubaGearState.MsalAppCache['PUB:14d82eec-204b-4c2f-b7e8-296a70dab67e'], $OriginalApp) | Should -BeTrue
             $Graph.CreationCount | Should -Be 1
-            $Graph.OriginalAuthority | Should -Be $ExpectedAuthority
-            $Graph.ForCloudDiscovery | Should -Be ($Entry -eq 'discovery-first')
+            $Graph.OriginalAuthority | Should -Be 'https://login.microsoftonline.com/organizations'
             $Graph.InteractiveCalls | Should -Be 1
             $Graph.Request.ForceRefresh | Should -BeTrue
             $Global:ScubaGearState.MsalAppCache.Count | Should -Be 1
@@ -261,12 +235,12 @@ Describe 'MSAL session reuse across scans' {
     It 'falls back to the browser for a new client and retains its own refresh credentials' {
         InModuleScope Connection {
             $SPO = $script:Apps['9bc3ab49-b65d-410a-85ad-de819febfddc']
-            $First = Connect-Tenant -ProductNames aad,sharepoint -M365Environment commercial
+            $First = Connect-Tenant -ProductNames aad,sharepoint
             $First.ProdAuthFailed | Should -BeNullOrEmpty
             $SPO.SilentCalls | Should -Be 1
             $SPO.InteractiveCalls | Should -Be 1
             $SPO.BrowserAccountId | Should -Be 'test-user.home-tenant'
-            $Second = Connect-Tenant -ProductNames aad,sharepoint -M365Environment commercial
+            $Second = Connect-Tenant -ProductNames aad,sharepoint
             $Second.ProdAuthFailed | Should -BeNullOrEmpty
             $SPO.SilentCalls | Should -Be 2
             $SPO.InteractiveCalls | Should -Be 1
@@ -275,13 +249,13 @@ Describe 'MSAL session reuse across scans' {
 
     It 'keeps product credentials in their own caches and retains the discovery application for Graph requests' {
         InModuleScope Connection {
-            $null = Connect-Tenant -ProductNames aad,sharepoint -M365Environment commercial
+            $null = Connect-Tenant -ProductNames aad,sharepoint
             $Graph = $script:Apps['14d82eec-204b-4c2f-b7e8-296a70dab67e']
             $Graph.InteractiveCalls | Should -Be 1
             $Graph.SilentCalls | Should -Be 1
             [object]::ReferenceEquals($Global:ScubaGearState.MsalAppCache['PUB:14d82eec-204b-4c2f-b7e8-296a70dab67e'], $Graph) | Should -BeTrue
             $Graph.UserTokenCache.Clients | Should -Not -Contain '9bc3ab49-b65d-410a-85ad-de819febfddc'
-            $null = Connect-Tenant -ProductNames aad -M365Environment commercial
+            $null = Connect-Tenant -ProductNames aad
             # A retained session obtains a token when Graph is actually called, rather than reconnecting.
             InModuleScope ConnectHelpers {
                 Mock Invoke-RestMethod { [pscustomobject]@{ value = @() } }
@@ -295,12 +269,12 @@ Describe 'MSAL session reuse across scans' {
 
     It 'uses the Graph account when another account appears first in the product cache' {
         InModuleScope Connection {
-            $null = Connect-Tenant -ProductNames aad -M365Environment commercial
+            $null = Connect-Tenant -ProductNames aad
             $SPO = $script:Apps['9bc3ab49-b65d-410a-85ad-de819febfddc']
             $OtherAccount = [pscustomobject]@{ HomeAccountId = [pscustomobject]@{ Identifier = 'other-user.home-tenant' } }
             $SPO.UserTokenCache.Accounts = @($OtherAccount)
             Get-MsalAccessToken -ClientId '9bc3ab49-b65d-410a-85ad-de819febfddc' -Tenant contoso.onmicrosoft.com `
-                -Scope 'https://contoso-admin.sharepoint.com/.default' -M365Environment commercial | Should -Be 'test-token'
+                -Scope 'https://contoso-admin.sharepoint.com/.default' | Should -Be 'test-token'
             $SPO = $script:Apps['9bc3ab49-b65d-410a-85ad-de819febfddc']
             $SPO.LastAccountId | Should -Be 'test-user.home-tenant'
             $SPO.InteractiveCalls | Should -Be 1
@@ -310,12 +284,11 @@ Describe 'MSAL session reuse across scans' {
 
     It 'skips discovery and preserves the existing session on a later automatic scan' {
         InModuleScope Connection {
-            $null = Connect-Tenant -ProductNames aad -M365Environment commercial
+            $null = Connect-Tenant -ProductNames aad
             $Session = $Global:ScubaGearState.Session
             Mock Connect-GraphHelper { throw 'Discovery failed' }
             $Result = Connect-Tenant -ProductNames aad
             $Result.ProdAuthFailed | Should -BeNullOrEmpty
-            $Result.DetectedM365Environment | Should -Be 'commercial'
             [object]::ReferenceEquals($Global:ScubaGearState.Session, $Session) | Should -BeTrue
             Should -Invoke Connect-GraphHelper -Times 0 -Exactly
             $Global:ScubaGearState.MsalAppCache.Count | Should -BeGreaterThan 0
@@ -372,10 +345,10 @@ Describe 'MSAL session reuse across scans' {
 
     It 'reuses the cached organization on a later scan and drops it on disconnect' {
         InModuleScope Connection {
-            $null = Connect-Tenant -ProductNames exo,sharepoint -M365Environment commercial
+            $null = Connect-Tenant -ProductNames exo,sharepoint
             $Global:ScubaGearState.Session.Organization.Id | Should -Be '305102d0-7ccc-4007-83bb-ac1f44f8d620'
 
-            $Second = Connect-Tenant -ProductNames exo,sharepoint -M365Environment commercial
+            $Second = Connect-Tenant -ProductNames exo,sharepoint
             $Second.ProdAuthFailed | Should -BeNullOrEmpty
             Should -Invoke Invoke-GraphDirectly -ModuleName Utility -Times 1 -Exactly -ParameterFilter {
                 $Commandlet -eq 'Get-MgBetaOrganization'

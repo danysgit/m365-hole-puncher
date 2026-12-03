@@ -151,7 +151,6 @@ InModuleScope ServicePrincipal {
                 Should -Invoke Set-PowerPlatformAppRegistration -Times 1 -Exactly -ParameterFilter {
                     $AppID -eq '00000000-0000-0000-0000-000000000001' -and
                     $TenantId -eq '11111111-1111-1111-1111-111111111111' -and
-                    $M365Environment -eq 'commercial' -and
                     $Remove
                 }
                 Should -Invoke Invoke-GraphDirectly -Times 1 -Exactly -ParameterFilter {
@@ -229,17 +228,6 @@ InModuleScope ServicePrincipal {
 
                 # Verify expected message is present
                 $Result[0] | Should -Be "WhatIf: Would add missing permissions: User.Read.All, Exchange.ManageAsApp"
-            }
-        }
-
-        Context "Verify both exchange permissions are present in GCC High environments" {
-
-            It "Verify Microsoft Exchange Online Protection Exchange.ManageAsApp permission is handled correctly in GCC High" {
-                $MissingAdminConsentPermissionsObject = Get-Content (Join-Path -Path $PSScriptRoot -ChildPath "SetScubaGearAppPermissionData\MockMissingGCCHighExoPermission.json") | ConvertFrom-Json
-                $Result = $MissingAdminConsentPermissionsObject | Set-ScubaGearAppPermission -WhatIf
-
-                # Verify expected message is present
-                $Result[0] | Should -Be "WhatIf: Would add missing permissions: Exchange.ManageAsApp"
             }
         }
     }

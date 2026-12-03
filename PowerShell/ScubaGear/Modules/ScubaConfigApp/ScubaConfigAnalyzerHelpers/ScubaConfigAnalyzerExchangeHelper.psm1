@@ -21,7 +21,6 @@ function Connect-ScubaAnalyzerExchange {
     #>
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', 'ConnectCmdlet', Justification = 'Kept for schema compatibility; REST is used instead of a connect cmdlet.')]
     param(
-        [string]$M365Environment = 'commercial',
         [string]$Organization,
         [string]$AppId,
         [string]$CertificateThumbprint,
@@ -51,19 +50,19 @@ function Connect-ScubaAnalyzerExchange {
     if (-not $tenantDomain) { $tenantDomain = $Organization }
 
     # Acquire an access token for Exchange Online using either app-only certificate auth or delegated auth.
-    $scope = Get-ExchangeOnlineScope -M365Environment $M365Environment
+    $scope = Get-ExchangeOnlineScope
     if ($AppId -and $CertificateThumbprint) {
         # App-only certificate auth (non-interactive).
-        $token = Get-MsalAccessToken -Scope $scope -CertificateThumbprint $CertificateThumbprint -AppID $AppId -Tenant $Organization -M365Environment $M365Environment
+        $token = Get-MsalAccessToken -Scope $scope -CertificateThumbprint $CertificateThumbprint -AppID $AppId -Tenant $Organization
     } else {
         # ScubaGear's public client id for delegated EXO tokens.
         $ClientIdHash = Get-ScubaGearClientIdTable
-        $token = Get-MsalAccessToken -Scope $scope -ClientId $ClientIdHash.exo -Tenant $tenantDomain -M365Environment $M365Environment
+        $token = Get-MsalAccessToken -Scope $scope -ClientId $ClientIdHash.exo -Tenant $tenantDomain
     }
 
     # Store the acquired access token and API endpoint in the shared hash for later use.
     $syncHash.EXOAccessToken = $token
-    $syncHash.EXOApiEndpoint = Get-ExchangeOnlineApiEndpoint -TenantId $tenantId -TenantDomain $tenantDomain -M365Environment $M365Environment -AccessToken $token
+    $syncHash.EXOApiEndpoint = Get-ExchangeOnlineApiEndpoint -TenantId $tenantId -TenantDomain $tenantDomain -AccessToken $token
     return $true
 }
 

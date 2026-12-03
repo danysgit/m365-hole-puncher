@@ -58,9 +58,6 @@ function Get-LegacyExchangeServicePrincipal {
     Internal
     #>
     param (
-        [ValidateNotNullOrEmpty()]
-        [string]
-        $M365Environment
     )
     process {
         try {
@@ -68,7 +65,6 @@ function Get-LegacyExchangeServicePrincipal {
 
             $ExchangeOnlineSP = (Invoke-GraphDirectly `
                 -Commandlet "Get-MgBetaServicePrincipal" `
-                -M365Environment $M365Environment `
                 -QueryParams @{ '$filter' = "appId eq '$($Ids.ExchangeOnlineAppId)'" }
             ).Value
 

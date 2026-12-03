@@ -127,53 +127,36 @@ InModuleScope -ModuleName ExportPowerPlatformProvider {
                 $ValidJson
             }
         }
-        It "When called with -M365Environment 'commercial', returns valid JSON" {
+        It "When called with, returns valid JSON" {
             Mock -CommandName Invoke-WebRequest {
                 return [pscustomobject]@{
                     Content = '{"tenant_region_scope": "NA","tenant_region_sub_scope": ""}'
                 }
             }
-            $Json = Export-PowerPlatformProvider -M365Environment 'commercial' -AccessToken 'mock-access-token' -BaseUrl 'https://api.bap.microsoft.com'
+            $Json = Export-PowerPlatformProvider -AccessToken 'mock-access-token' -BaseUrl 'https://api.bap.microsoft.com'
             $ValidJson = Test-SCuBAValidProviderJson -Json $Json | Select-Object -Last 1
             $ValidJson | Should -Be $true
         }
-        It "When called with -M365Environment 'gcc', returns valid JSON" {
-            Mock -CommandName Invoke-WebRequest {
+        It "Rejects a non-commercial tenant: <Scope>/<SubScope>" -ForEach @(
+            @{ Scope = 'NA'; SubScope = 'GCC' },
+            @{ Scope = 'USGov'; SubScope = 'DODCON' },
+            @{ Scope = 'USGov'; SubScope = 'DOD' }
+        ) {
+            Mock -CommandName Invoke-WebRequest -MockWith {
                 return [pscustomobject]@{
-                    Content = '{"tenant_region_scope": "NA","tenant_region_sub_scope": "GCC"}'
+                    Content = (@{ tenant_region_scope = $Scope; tenant_region_sub_scope = $SubScope } | ConvertTo-Json)
                 }
             }
-            $Json = Export-PowerPlatformProvider -M365Environment 'gcc' -AccessToken 'mock-access-token' -BaseUrl 'https://api.gov.bap.microsoft.us'
-            $ValidJson = Test-SCuBAValidProviderJson -Json $Json | Select-Object -Last 1
-            $ValidJson | Should -Be $true
+            { Export-PowerPlatformProvider -AccessToken 'mock-access-token' -BaseUrl 'https://api.bap.microsoft.com' } |
+                Should -Throw '*Only commercial cloud tenants are supported*'
         }
-        It "When called with -M365Environment 'gcchigh', returns valid JSON" {
-            Mock -CommandName Invoke-WebRequest {
-                return [pscustomobject]@{
-                    Content = '{"tenant_region_scope": "USGov","tenant_region_sub_scope": "DODCON"}'
-                }
-            }
-            $Json = Export-PowerPlatformProvider -M365Environment 'gcchigh' -AccessToken 'mock-access-token' -BaseUrl 'https://api.high.bap.microsoft.us'
-            $ValidJson = Test-SCuBAValidProviderJson -Json $Json | Select-Object -Last 1
-            $ValidJson | Should -Be $true
-        }
-        It "When called with -M365Environment 'dod', returns valid JSON" {
-            Mock -CommandName Invoke-WebRequest {
-                return [pscustomobject]@{
-                    Content = '{"tenant_region_scope": "USGov","tenant_region_sub_scope": "DOD"}'
-                }
-            }
-            $Json = Export-PowerPlatformProvider -M365Environment 'dod' -AccessToken 'mock-access-token' -BaseUrl 'https://api.bap.appsplatform.us'
-            $ValidJson = Test-SCuBAValidProviderJson -Json $Json | Select-Object -Last 1
-            $ValidJson | Should -Be $true
-        }
-        It "When called with -M365Environment 'commercial', from a non-NA tenant returns valid json" {
+        It "When called with, from a non-NA tenant returns valid json" {
             Mock -CommandName Invoke-WebRequest {
                 return [pscustomobject]@{
                     Content = '{"tenant_region_scope": "EU","tenant_region_sub_scope": ""}'
                 }
             }
-            $Json = Export-PowerPlatformProvider -M365Environment 'commercial' -AccessToken 'mock-access-token' -BaseUrl 'https://api.bap.microsoft.com'
+            $Json = Export-PowerPlatformProvider -AccessToken 'mock-access-token' -BaseUrl 'https://api.bap.microsoft.com'
             $ValidJson = Test-SCuBAValidProviderJson -Json $Json | Select-Object -Last 1
             $ValidJson | Should -Be $true
         }

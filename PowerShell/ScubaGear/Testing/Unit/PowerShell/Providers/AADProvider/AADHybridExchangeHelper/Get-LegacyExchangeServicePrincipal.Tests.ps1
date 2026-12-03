@@ -18,37 +18,37 @@ InModuleScope AADHybridExchangeHelper {
             }
 
             It "returns the correct ObjectId" {
-                $Result = Get-LegacyExchangeServicePrincipal -M365Environment "gcc"
+                $Result = Get-LegacyExchangeServicePrincipal
                 $Result.ObjectId | Should -Be $MockExchangeOnlineSP.Id
             }
 
             It "returns the correct AppId" {
-                $Result = Get-LegacyExchangeServicePrincipal -M365Environment "gcc"
+                $Result = Get-LegacyExchangeServicePrincipal
                 $Result.AppId | Should -Be $MockExchangeOnlineSP.AppId
             }
 
             It "returns the correct DisplayName" {
-                $Result = Get-LegacyExchangeServicePrincipal -M365Environment "gcc"
+                $Result = Get-LegacyExchangeServicePrincipal
                 $Result.DisplayName | Should -Be $MockExchangeOnlineSP.DisplayName
             }
 
             It "returns the correct SignInAudience" {
-                $Result = Get-LegacyExchangeServicePrincipal -M365Environment "gcc"
+                $Result = Get-LegacyExchangeServicePrincipal
                 $Result.SignInAudience | Should -Be $MockExchangeOnlineSP.SignInAudience
             }
 
             It "returns the correct AppOwnerOrganizationId" {
-                $Result = Get-LegacyExchangeServicePrincipal -M365Environment "gcc"
+                $Result = Get-LegacyExchangeServicePrincipal
                 $Result.AppOwnerOrganizationId | Should -Be $MockExchangeOnlineSP.AppOwnerOrganizationId
             }
 
             It "indicates HasKeyCredentials is true when key credentials are present" {
-                $Result = Get-LegacyExchangeServicePrincipal -M365Environment "gcc"
+                $Result = Get-LegacyExchangeServicePrincipal
                 $Result.HasKeyCredentials | Should -BeTrue
             }
 
             It "populates KeyCredentials from the service principal" {
-                $Result = Get-LegacyExchangeServicePrincipal -M365Environment "gcc"
+                $Result = Get-LegacyExchangeServicePrincipal
                 $Result.KeyCredentials | Should -Not -BeNullOrEmpty
                 $Result.KeyCredentials | Should -HaveCount $MockExchangeOnlineSP.KeyCredentials.Count
             }
@@ -78,13 +78,13 @@ InModuleScope AADHybridExchangeHelper {
             }
 
             It "populates PasswordCredentials from the service principal" {
-                $Result = Get-LegacyExchangeServicePrincipal -M365Environment "gcc"
+                $Result = Get-LegacyExchangeServicePrincipal
                 $Result.PasswordCredentials | Should -Not -BeNullOrEmpty
                 $Result.PasswordCredentials | Should -HaveCount $MockSPWithAllCredentials.PasswordCredentials.Count
             }
 
             It "populates FederatedCredentials from the service principal" {
-                $Result = Get-LegacyExchangeServicePrincipal -M365Environment "gcc"
+                $Result = Get-LegacyExchangeServicePrincipal
                 $Result.FederatedCredentials | Should -Not -BeNullOrEmpty
                 $Result.FederatedCredentials | Should -HaveCount $MockSPWithAllCredentials.FederatedIdentityCredentials.Count
             }
@@ -98,7 +98,7 @@ InModuleScope AADHybridExchangeHelper {
             }
 
             It "returns null" {
-                $Result = Get-LegacyExchangeServicePrincipal -M365Environment "gcc"
+                $Result = Get-LegacyExchangeServicePrincipal
                 $Result | Should -BeNullOrEmpty
             }
         }
@@ -114,12 +114,12 @@ InModuleScope AADHybridExchangeHelper {
             }
 
             It "indicates HasKeyCredentials is false" {
-                $Result = Get-LegacyExchangeServicePrincipal -M365Environment "gcc"
+                $Result = Get-LegacyExchangeServicePrincipal
                 $Result.HasKeyCredentials | Should -BeFalse
             }
 
             It "returns null for KeyCredentials" {
-                $Result = Get-LegacyExchangeServicePrincipal -M365Environment "gcc"
+                $Result = Get-LegacyExchangeServicePrincipal
                 $Result.KeyCredentials | Should -BeNullOrEmpty
             }
         }
@@ -132,7 +132,7 @@ InModuleScope AADHybridExchangeHelper {
             }
 
             It "throws an exception" {
-                { Get-LegacyExchangeServicePrincipal -M365Environment "gcc" 3>$null } | Should -Throw "Graph API error"
+                { Get-LegacyExchangeServicePrincipal 3>$null } | Should -Throw "Graph API error"
             }
         }
     }

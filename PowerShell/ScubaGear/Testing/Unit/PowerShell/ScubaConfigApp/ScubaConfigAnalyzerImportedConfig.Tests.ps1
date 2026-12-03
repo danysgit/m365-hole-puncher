@@ -61,7 +61,7 @@ Describe -Tag 'Analyzer' -Name 'ScubaConfigAnalyzer carries the imported results
             $imported.Keys | Should -Not -Contain 'ConfigFilePath'
             $imported.Keys | Should -Not -Contain 'LogIn'
             $imported.Keys | Should -Not -Contain 'OutFolderName'
-            $imported['M365Environment'] | Should -Be 'gcc'
+            $imported.Keys | Should -Not -Contain 'M365Environment'
         }
 
         It 'folds switch parameters back to booleans and drops empty values' {
@@ -87,8 +87,8 @@ Describe -Tag 'Analyzer' -Name 'ScubaConfigAnalyzer carries the imported results
             $analysis.ImportedConfig | Should -Not -BeNullOrEmpty
         }
 
-        It 'keeps the imported settings, product list and environment' {
-            $yaml | Should -Match '(?m)^M365Environment: gcc\r?$'
+        It 'keeps the imported settings and product list' {
+            $yaml | Should -Not -Match '(?m)^M365Environment:'
             $yaml | Should -Match '(?m)^OrgName: ''Contoso: HQ''\r?$'
             $yaml | Should -Match '(?m)^KeepIndividualJSON: true\r?$'
             $yaml | Should -Match '(?m)^  - teams\r?$'
@@ -136,14 +136,10 @@ Describe -Tag 'Analyzer' -Name 'ScubaConfigAnalyzer carries the imported results
             @($controlLines | Group-Object | Where-Object { $_.Count -gt 1 }).Count | Should -Be 0
         }
 
-        It 'lets an explicit environment override the imported one' {
-            Get-ScubaAnalyzerConfigYaml -Analysis $analysis -M365Environment 'gcchigh' | Should -Match '(?m)^M365Environment: gcchigh\r?$'
-        }
-
         It 'produces YAML that parses back to the merged configuration' -Skip:(-not (Get-Module -ListAvailable powershell-yaml)) {
             Import-Module powershell-yaml
             $parsed = $yaml | ConvertFrom-Yaml
-            $parsed.M365Environment | Should -Be 'gcc'
+            $parsed.Keys | Should -Not -Contain 'M365Environment'
             $parsed.OmitPolicy.'MS.TEAMS.1.1v1'.Expiration | Should -Be '2027-01-31'
             $parsed.AnnotatePolicy.'MS.AAD.3.1v1'.IncorrectResult | Should -BeFalse
             $parsed.Exo.'MS.EXO.1.1v2'.AllowedForwardingDomains | Should -Be @('partner.com')

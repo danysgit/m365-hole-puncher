@@ -399,31 +399,28 @@ $restApiCases = @(
 
 # SharePoint URLs use 'contoso' for the {domain} placeholder.
 $serviceBaseUrls = @{
-    sharepoint    = [ordered]@{ commercial = 'https://contoso-admin.sharepoint.com'; gcc = 'https://contoso-admin.sharepoint.com'; gcchigh = 'https://contoso-admin.sharepoint.us'; dod = 'https://contoso-admin.sharepoint-mil.us' }
-    powerplatform = [ordered]@{ commercial = 'https://api.bap.microsoft.com'; gcc = 'https://gov.api.bap.microsoft.us'; gcchigh = 'https://high.api.bap.microsoft.us'; dod = 'https://api.appsplatform.us' }
-    teams         = [ordered]@{ commercial = 'https://api.interfaces.records.teams.microsoft.com'; gcc = 'https://api.interfaces.records.teams.microsoft.com'; gcchigh = 'https://api.interfaces.records.gov.teams.microsoft.us'; dod = 'https://api.interfaces.records.gov.teams.microsoft.us' }
-    teamsunified  = [ordered]@{ commercial = 'https://substrate.office.com'; gcc = 'https://substrate.office.com' }
-    powerbi       = [ordered]@{ commercial = 'https://api.powerbi.com'; gcc = 'https://api.powerbigov.us'; gcchigh = 'https://api.high.powerbigov.us'; dod = 'https://api.mil.powerbigov.us' }
-    exo           = [ordered]@{ commercial = 'https://outlook.office365.com'; gcc = 'https://outlook.office365.com'; gcchigh = 'https://outlook.office365.us'; dod = 'https://outlook-dod.office365.us' }
-    securitysuite = [ordered]@{ commercial = 'https://ps.compliance.protection.outlook.com'; gcc = 'https://ps.compliance.protection.outlook.com'; gcchigh = 'https://ps.compliance.protection.office365.us'; dod = 'https://ps.compliance.protection.office365.us' }
+    sharepoint    = 'https://contoso-admin.sharepoint.com'
+    powerplatform = 'https://api.bap.microsoft.com'
+    teams         = 'https://api.interfaces.records.teams.microsoft.com'
+    teamsunified  = 'https://substrate.office.com'
+    powerbi       = 'https://api.powerbi.com'
+    exo           = 'https://outlook.office365.com'
+    securitysuite = 'https://ps.compliance.protection.outlook.com'
 }
 
-# Build a case for each API in every environment its product supports
+# Build a case for each API
 $combinedRestCases = [System.Collections.ArrayList]::new()
 foreach ($testCase in $restApiCases) {
-    foreach ($env in $serviceBaseUrls[$testCase.Product].GetEnumerator()) {
-        $null = $combinedRestCases.Add(@{
-            EnvName        = $env.Key
-            Function       = $testCase.Function
-            Product        = $testCase.Product
-            ExpectedMethod = $testCase.Method
-            ExpectedUri    = "$($env.Value)$($testCase.Path)"
-            TenantId       = $TenantId
-        })
-    }
+    $null = $combinedRestCases.Add(@{
+        Function       = $testCase.Function
+        Product        = $testCase.Product
+        ExpectedMethod = $testCase.Method
+        ExpectedUri    = "$($serviceBaseUrls[$testCase.Product])$($testCase.Path)"
+        TenantId       = $TenantId
+    })
 }
 
-$coverageCase = @{ Covered = @($combinedRestCases | ForEach-Object { "$($_.Function)|$($_.EnvName)" }) }
+$coverageCase = @{ Covered = @($combinedRestCases | ForEach-Object { $_.Function }) }
 
 Describe -Tag 'Utility' -Name 'Invoke-ScubaRestMethod API endpoints' {
     BeforeAll {
@@ -447,13 +444,13 @@ Describe -Tag 'Utility' -Name 'Invoke-ScubaRestMethod API endpoints' {
     }
 
     # Tests that each REST helper sends the expected URL and method. The base URL and path come from ScubaGearApiCatalog.json.
-    It 'calls <ExpectedUri> with <ExpectedMethod> for <Function> in <EnvName>' -TestCases $combinedRestCases {
-        param($EnvName, $Function, $Product, $ExpectedMethod, $ExpectedUri, $TenantId)
+    It 'calls <ExpectedUri> with <ExpectedMethod> for <Function>' -TestCases $combinedRestCases {
+        param($Function, $Product, $ExpectedMethod, $ExpectedUri, $TenantId)
 
         # ExpectedMethod and ExpectedUri are only read inside the -ParameterFilter below, which PSScriptAnalyzer cannot see.
         $null = $ExpectedMethod, $ExpectedUri
 
-        $BaseUrl = Get-ScubaGearServiceEndpoint -Product $Product -Environment $EnvName -Domain 'contoso'
+        $BaseUrl = Get-ScubaGearServiceEndpoint -Product $Product -Domain 'contoso'
         $Params = @{ AccessToken = 'tok' }
         switch ($Function) {
             'Get-SPOTenantRest' { $Params.AdminUrl = $BaseUrl }
@@ -469,15 +466,13 @@ Describe -Tag 'Utility' -Name 'Invoke-ScubaRestMethod API endpoints' {
         }
     }
 
-    It 'covers every REST helper in the catalog for each supported environment' -TestCases @($coverageCase) {
+    It 'covers every REST helper in the catalog' -TestCases @($coverageCase) {
         param($Covered)
 
-        $Missing = Get-ScubaGearCatalog | Where-Object { $_.entryType -eq 'restHelper' } | ForEach-Object {
-            $Entry = $_
-            $Entry.supportedEnv | ForEach-Object { "$($Entry.functionName)|$_" }
-        } | Where-Object { $_ -notin $Covered }
+        $Missing = Get-ScubaGearCatalog | Where-Object { $_.entryType -eq 'restHelper' } |
+            ForEach-Object { $_.functionName } | Where-Object { $_ -notin $Covered }
 
-        $Missing | Should -BeNullOrEmpty -Because 'each REST helper and environment in the catalog should have an expected URL above'
+        $Missing | Should -BeNullOrEmpty -Because 'each REST helper in the catalog should have an expected URL above'
     }
 
     Context 'Retry when throttled' {
@@ -498,14 +493,14 @@ Describe -Tag 'Utility' -Name 'Invoke-ScubaRestMethod API endpoints' {
         # Every provider REST helper must hold off and retry on HTTP 429 instead of failing the check on the first throttle.
         # The first response asks for an enormous wait, which must be shortened to the helper's cap before the retry.
         # Exchange Online keeps its original settings (default 3600 second cap); the other helpers cap waits at 120 seconds.
-        $RetryCases = @($combinedRestCases | Where-Object { $_.EnvName -eq 'commercial' } | ForEach-Object {
+        $RetryCases = @($combinedRestCases | ForEach-Object {
                 $Case = $_.Clone()
                 $Case.ExpectedWait = if ($Case.Function -eq 'Invoke-EXORestMethod') { 3600 } else { 120 }
                 $Case
             })
 
         It 'retries once after an HTTP 429 and waits at most <ExpectedWait> seconds for <Function> (<Product>)' -TestCases $RetryCases {
-            $BaseUrl = Get-ScubaGearServiceEndpoint -Product $Product -Environment 'commercial' -Domain 'contoso'
+            $BaseUrl = Get-ScubaGearServiceEndpoint -Product $Product -Domain 'contoso'
             $Params = New-RestHelperParams -Function $Function -BaseUrl $BaseUrl -TenantId $TenantId
 
             $script:ThrottledCalls = 0

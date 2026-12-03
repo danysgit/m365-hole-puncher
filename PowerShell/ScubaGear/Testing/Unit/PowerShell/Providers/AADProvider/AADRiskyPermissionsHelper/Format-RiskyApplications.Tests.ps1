@@ -56,8 +56,8 @@ InModuleScope AADRiskyPermissionsHelper {
                 return $MockResourcePermissionCache
             }
 
-            $RiskyApps = Get-ApplicationsWithRiskyPermissions -M365Environment "gcc" -ResourcePermissionCache $MockResourcePermissionCache
-            $RiskySPs = Get-ServicePrincipalsWithRiskyPermissions -M365Environment "gcc" -ResourcePermissionCache $MockResourcePermissionCache
+            $RiskyApps = Get-ApplicationsWithRiskyPermissions -ResourcePermissionCache $MockResourcePermissionCache
+            $RiskySPs = Get-ServicePrincipalsWithRiskyPermissions -ResourcePermissionCache $MockResourcePermissionCache
             [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', 'AggregateRiskyApps')]
             $AggregateRiskyApps = Format-RiskyApplications -RiskyApps $RiskyApps -RiskySPs $RiskySPs
         }

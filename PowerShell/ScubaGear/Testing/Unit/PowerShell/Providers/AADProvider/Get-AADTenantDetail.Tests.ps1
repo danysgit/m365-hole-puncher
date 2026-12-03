@@ -36,7 +36,7 @@ InModuleScope ExportAADProvider {
     }
     Describe -Tag 'AADProvider' -Name "Get-AADTenantDetail" {
         It "returns tenant details from a Graph response with null properties" {
-            $Json = Get-AADTenantDetail -M365Environment Commercial
+            $Json = Get-AADTenantDetail
             $TenantDetails = $Json | ConvertFrom-Json
 
             $TenantDetails.DisplayName | Should -Be "DisplayName"
@@ -46,14 +46,14 @@ InModuleScope ExportAADProvider {
 
         It "reads the organization through the session cache instead of calling Graph directly" {
             Mock Invoke-GraphDirectly {} -ModuleName ExportAADProvider
-            $null = Get-AADTenantDetail -M365Environment Commercial
+            $null = Get-AADTenantDetail
 
             Should -Invoke Resolve-ScubaOrganization -ModuleName ExportAADProvider -Times 1 -Exactly
             Should -Invoke Invoke-GraphDirectly -ModuleName ExportAADProvider -Times 0 -Exactly
         }
 
         It "keeps AADAdditionalData as an array of organization records" {
-            $Json = Get-AADTenantDetail -M365Environment Commercial
+            $Json = Get-AADTenantDetail
             $Json | Should -Match '"AADAdditionalData":\s*\['
         }
     }

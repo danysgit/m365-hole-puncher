@@ -47,18 +47,6 @@ Function Update-GeneralSettingsFromData {
 
             Write-DebugOutput -Message "Processing setting: $settingKey = $settingValue" -Source $MyInvocation.MyCommand -Level "Verbose"
 
-            # Special handling for M365Environment
-            if ($settingKey -eq "M365Environment") {
-                $m365ComboBox = $syncHash.M365Environment_ComboBox
-                if ($m365ComboBox) {
-                    Write-DebugOutput -Message "Found M365Environment_ComboBox, setting value to: $settingValue" -Source $MyInvocation.MyCommand -Level "Info"
-                    Set-UIComboBoxValue -ComboBox $m365ComboBox -Value $settingValue -SettingKey $settingKey
-                    continue
-                } else {
-                    Write-DebugOutput -Message "M365Environment_ComboBox not found in syncHash!" -Source $MyInvocation.MyCommand -Level "Error"
-                }
-            }
-
             # Find the corresponding XAML control using various naming patterns
             $control = Find-UIFieldBySettingName -SettingName $settingKey
 

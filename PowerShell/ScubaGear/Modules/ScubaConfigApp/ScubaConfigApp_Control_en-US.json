@@ -61,7 +61,6 @@
   "localeContext": {
     "Title_TextBlock": "SCuBAGear Configuration Editor",
     "SubTitle_TextBlock": "Create a configuration file for SCuBAGear exclusions, annotations, and omissions baseline controls",
-    "M365Environment_TextBlock": "Select your M365 Environment",
     "Products_TextBlock": "Select at least one product:",
     "ExclusionsProducts_TextBlock": "Products supporting exclusions:",
     "ExclusionsInfo_TextBlock": "Exclusions are supported for the following products: {0}",
@@ -348,32 +347,6 @@
       "showInApp": true
     }
   ],
-  "M365Environment": [
-    {
-      "id": "commercial",
-      "name": "commercial",
-      "displayName": "Commercial",
-      "rationale": "Production environment for public tenants."
-    },
-    {
-      "id": "gcc",
-      "name": "gcc",
-      "displayName": "Government Community Cloud",
-      "rationale": "Production environment for government tenants."
-    },
-    {
-      "id": "gcchigh",
-      "name": "gcchigh",
-      "displayName": "Government Community Cloud High",
-      "rationale": "Production environment for GCCH tenants."
-    },
-    {
-      "id": "dod",
-      "name": "dod",
-      "displayName": "Department of Defense",
-      "rationale": "Production environment for DOD tenants."
-    }
-  ],
   "requiredFields": {
     "Organization": {
       "fieldName": "Organization_TextBox",
@@ -410,8 +383,7 @@
         "OrgName",
         "OrgUnitName",
         "Description",
-        "ProductNames",
-        "M365Environment"
+        "ProductNames"
       ]
     },
     "AdvancedTab": {

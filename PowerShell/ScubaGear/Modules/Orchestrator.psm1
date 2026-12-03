@@ -35,16 +35,6 @@ function Invoke-SCuBA {
     - SharePoint Online: sharepoint
     - MS Teams: teams.
     Use '*' to run all baselines.
-    .Parameter M365Environment
-    This parameter is used to authenticate to the different commercial/government environments.
-    Interactive scans discover the environment during the first system-browser sign-in,
-    then reuse the established session's environment on subsequent scans.
-    Valid values include "commercial", "gcc", "gcchigh", or "dod".
-    - For M365 tenants with E3/E5 licenses enter the value **"commercial"**.
-    - For M365 Government Community Cloud tenants with G3/G5 licenses enter the value **"gcc"**.
-    - For M365 Government Community Cloud High tenants enter the value **"gcchigh"**.
-    - For M365 Department of Defense tenants enter the value **"dod"**.
-    The default configuration value is 'commercial'; interactive discovery replaces it when omitted.
     .Parameter OPAPath
     The folder location of the OPA Rego executable file.
     The OPA Rego executable embedded with this project is located in the project's root folder.
@@ -144,11 +134,10 @@ function Invoke-SCuBA {
     The example will run the tool against the Azure Active Directory, and Security Suite security
     baselines.
     .Example
-    Invoke-SCuBA -ProductNames * -M365Environment dod -OPAPath . -OutPath .
-    This example will run the tool against all available security baselines with the
-    'dod' teams endpoint.
+    Invoke-SCuBA -ProductNames * -OPAPath . -OutPath .
+    This example will run the tool against all available security baselines.
     .Example
-    Invoke-SCuBA -ProductNames aad,exo -M365Environment gcc -OPAPath . -OutPath . -DisconnectOnExit:$false
+    Invoke-SCuBA -ProductNames aad,exo -OPAPath . -OutPath . -DisconnectOnExit:$false
     Run the tool against Entra Id and Exchange Online security baselines and keep the session open when
     complete, so another run in the same PowerShell window can reuse the sign-in. Run
     Disconnect-SCuBATenant before switching tenants or credentials.
@@ -158,7 +147,7 @@ function Invoke-SCuBA {
     .Functionality
     Public
     .Notes
-    ProductName and M365Environment default values are pulled from the ScubaConfig schema
+    ProductName default values are pulled from the ScubaConfig schema
     #>
     [CmdletBinding(DefaultParameterSetName='Report')]
     param (
@@ -168,13 +157,6 @@ function Invoke-SCuBA {
         [ValidateScript({ $_ -cin [ScubaConfig]::GetAllValidProductNames() })]
         [string[]]
         $ProductNames = [ScubaConfig]::ScubaDefault('DefaultProductNames'),
-
-        [Parameter(Mandatory = $false, ParameterSetName = 'Configuration')]
-        [Parameter(Mandatory = $false, ParameterSetName = 'Report')]
-        [ValidateScript({ $_ -cin [ScubaConfig]::GetSupportedEnvironments() })]
-        [ValidateNotNullOrEmpty()]
-        [string]
-        $M365Environment = [ScubaConfig]::ScubaDefault('DefaultM365Environment'),
 
         [Parameter(Mandatory = $false, ParameterSetName = 'Configuration')]
         [Parameter(Mandatory = $false, ParameterSetName = 'Report')]
@@ -351,7 +333,6 @@ function Invoke-SCuBA {
 
             $ProvidedParameters = @{
                 'ProductNames' = $ProductNames | Sort-Object -Unique
-                'M365Environment' = $M365Environment
                 'OPAPath' = $OPAPath
                 'LogIn' = $LogIn
                 # A switch cannot default to true, so use the configured default unless the switch was supplied.
@@ -509,7 +490,6 @@ function Invoke-SCuBA {
             Write-ScubaLog -Message "ScubaGear logging initialized" -Level "Info" -Source "InvokeScuba" -Data @{
                 Version = $ModuleVersion
                 ProductNames = ($ScubaConfig.ProductNames -join ', ')
-                UserPassedEnvironment = $M365Environment
                 OutputFolder = $OutFolderPath
                 LogFolder = $ScubaLogFolder
                 TranscriptEnabled = $Transcript
@@ -554,19 +534,15 @@ function Invoke-SCuBA {
             $Script:ScubaLoggingEnabled = $false
         }
 
-        # If user is authenticating with service principal, automatically detect the M365Environment using Microsoft's openid-configuration API
-        # This overrides any user provided command line value for M365Environment and the default value of "commercial"
+        # If user is authenticating with service principal, validate the service principal parameters up front
         if ($ScubaConfig.CertificateThumbprint -or $ScubaConfig.AppID) {
             # Get-ServicePrincipalParams will validate that CertificateThumbprint, AppID, and Organization are all provided
             $null = Get-ServicePrincipalParams -ScubaConfig $ScubaConfig
-            $ScubaConfig.M365Environment = Get-M365EnvironmentByDomain -TenantDomain $ScubaConfig.Organization
-            Write-Information "Automatically discovered M365Environment: $($ScubaConfig.M365Environment)" -InformationAction Continue
         }
 
         # Product Authentication - parameters consolidated into ScubaConfig
         Write-ScubaLog -Message "Starting product authentication..." -Level "Info" -Source "InvokeScuba" -Data @{
             ProductNames = ($ScubaConfig.ProductNames -join ', ')
-            M365Environment = $ScubaConfig.M365Environment
             UsesServicePrincipal = (-not [string]::IsNullOrEmpty($ScubaConfig.AppID))
         }
 
@@ -576,10 +552,6 @@ function Invoke-SCuBA {
         try {
             $ConnectionResult = Invoke-Connection -ScubaConfig $ScubaConfig `
                 -Verbose:($VerbosePreference -eq 'Continue')
-            # If Connect-Tenant automatically detected the M365Environment during interactive auth, change the ScubaConfig value to the detected value.
-            if ($ConnectionResult.DetectedM365Environment) {
-                $ScubaConfig.M365Environment = $ConnectionResult.DetectedM365Environment
-            }
 
             $ProdAuthFailed = $ConnectionResult.ProdAuthFailed
             if ($ProdAuthFailed.Count -gt 0) {
@@ -620,10 +592,9 @@ function Invoke-SCuBA {
 
             Write-ScubaLog -Message "Retrieving tenant details..." -Level "Info" -Source "InvokeScuba" -Data @{
                 ProductNames = ($ScubaConfig.ProductNames -join ', ')
-                M365Environment = $ScubaConfig.M365Environment
             }
 
-            $TenantDetails = Get-TenantDetail -M365Environment $ScubaConfig.M365Environment
+            $TenantDetails = Get-TenantDetail
             Write-ScubaLog -Message "Tenant details retrieved successfully" -Level "Debug" -Source "InvokeScuba"
 
             # Generate a GUID to uniquely identify the output JSON
@@ -851,10 +822,8 @@ function Invoke-ProviderList {
             $Len = @($ScubaConfig.ProductNames).Count
             $ProdProviderFailed = @()
             $ConnectTenantParams = @{
-                'M365Environment' = $ScubaConfig.M365Environment
             }
             $SPOProviderParams = @{
-                'M365Environment' = $ScubaConfig.M365Environment
             }
 
             $ServicePrincipalAuth = $false
@@ -884,7 +853,7 @@ function Invoke-ProviderList {
                     $RetVal = ""
                     switch ($Product) {
                         "aad" {
-                            $RetVal = Export-AADProvider -M365Environment $ScubaConfig.M365Environment | Select-Object -Last 1
+                            $RetVal = Export-AADProvider | Select-Object -Last 1
                         }
                         "exo" {
                             $EXOProviderParams = @{
@@ -900,7 +869,6 @@ function Invoke-ProviderList {
                                 throw "Missing EXO token or endpoint for SecuritySuite provider. Re-run with -LogIn or check authentication."
                             }
                             $SecuritySuiteProviderParams = @{
-                                'M365Environment' = $ScubaConfig.M365Environment
                                 'AccessToken' = $ConnectionResult.EXOAccessToken
                                 'ApiEndpoint' = $ConnectionResult.EXOApiEndpoint
                                 'ComplianceAccessToken' = $ConnectionResult.ComplianceAccessToken
@@ -910,7 +878,6 @@ function Invoke-ProviderList {
                         }
                         "powerplatform" {
                             $PPProviderParams = @{
-                                'M365Environment' = $ScubaConfig.M365Environment
                                 'AccessToken'     = $ConnectionResult.PPAccessToken
                                 'BaseUrl'         = $ConnectionResult.PPBaseUrl
                             }
@@ -937,7 +904,6 @@ function Invoke-ProviderList {
                         }
                         "teams" {
                             $TeamsProviderParams = @{
-                                'M365Environment' = $ScubaConfig.M365Environment
                                 'AccessToken' = $ConnectionResult.TeamsAccessToken
                                 'BaseUrl' = $ConnectionResult.TeamsBaseUrl
                                 'UnifiedAccessToken' = $ConnectionResult.TeamsUnifiedAccessToken
@@ -1293,7 +1259,7 @@ function ConvertTo-ResultsCsv {
     .Functionality
     Internal
     .Notes
-    Product Names and M365 Environment parameters support argument completion.
+    Product Names parameters support argument completion.
     #>
     [CmdletBinding()]
     param(
@@ -2260,18 +2226,13 @@ function Get-TenantDetail {
     .Functionality
     Internal
     .Notes
-    The M365Environment default values are pulled from the ScubaConfig schema
+    Default values are pulled from the ScubaConfig schema
     #>
     [CmdletBinding()]
     param (
-    [Parameter(Mandatory = $true)]
-        [ValidateScript({ $_ -cin [ScubaConfig]::GetSupportedEnvironments() })]
-        [ValidateNotNullOrEmpty()]
-        [string]
-        $M365Environment
     )
 
-    Get-AADTenantDetail -M365Environment $M365Environment
+    Get-AADTenantDetail
 }
 
 function Invoke-Connection {
@@ -2294,7 +2255,6 @@ function Invoke-Connection {
 
     $ConnectTenantParams = @{
         'ProductNames' = $ScubaConfig.ProductNames;
-        'M365Environment' = $ScubaConfig.M365Environment
     }
     # Preference variables do not reliably cross script-module boundaries.
     if ($VerbosePreference -eq 'Continue') {
@@ -2443,14 +2403,6 @@ function Invoke-SCuBACached {
     - SharePoint Online: sharepoint
     - MS Teams: teams.
     Use '*' to run all baselines.
-    .Parameter M365Environment
-    This parameter is used to authenticate to the different commercial/government environments.
-    Valid values include "commercial", "gcc", "gcchigh", or "dod".
-    For M365 tenants with E3/E5 licenses enter the value **"commercial"**.
-    For M365 Government community cloud tenants with G3/G5 licenses enter the value **"gcc"**.
-    For M365 Government community cloud High tenants enter the value **"gcchigh"**.
-    For M365 Department of Defense tenants enter the value **"dod"**.
-    Default is 'commercial'.
     .Parameter OPAPath
     The folder location of the OPA Rego executable file.
     The OPA Rego executable embedded with this project is located in the project's root folder.
@@ -2527,16 +2479,15 @@ function Invoke-SCuBACached {
     The example will run the tool against the Azure Active Directory, and Security Suite security
     baselines.
     .Example
-    Invoke-SCuBACached -ProductNames * -M365Environment dod -OPAPath . -OutPath .
-    This example will run the tool against all available security baselines with the
-    'dod' teams endpoint.
+    Invoke-SCuBACached -ProductNames * -OPAPath . -OutPath .
+    This example will run the tool against all available security baselines.
     .Example
     Invoke-SCuBA -ProductNames * -CertificateThumbprint <insert-thumbprint> -AppID <insert-appid> -Organization "tenant.onmicrosoft.com"
     This example will run the tool against all available security baselines while authenticating using a Service Principal with the CertificateThumprint bundle of parameters.
     .Functionality
     Public
     .Notes
-    ProductName and M365Environment default values are pulled from the ScubaConfig schema
+    ProductName default values are pulled from the ScubaConfig schema
     #>
     [CmdletBinding()]
     param (
@@ -2550,12 +2501,6 @@ function Invoke-SCuBACached {
         [ValidateScript({ $_ -cin [ScubaConfig]::GetAllValidProductNames() })]
         [string[]]
         $ProductNames = [ScubaConfig]::ScubaDefault('DefaultProductNames'),
-
-        [Parameter(Mandatory = $false, ParameterSetName = 'Report')]
-        [ValidateScript({ $_ -in [ScubaConfig]::GetSupportedEnvironments() })]
-        [ValidateNotNullOrEmpty()]
-        [string]
-        $M365Environment = [ScubaConfig]::ScubaDefault('DefaultM365Environment'),
 
         [Parameter(Mandatory = $false, ParameterSetName = 'Report')]
         [ValidateScript({Test-Path -PathType Container $_})]
@@ -2717,7 +2662,6 @@ function Invoke-SCuBACached {
                 Write-ScubaLog -Message "ScubaGear logging initialized (Cached Mode)" -Level "Info" -Source "ScubaCached" -Data @{
                     Version = $ModuleVersion
                     ProductNames = ($ProductNames -join ', ')
-                    UserPassedEnvironment = $M365Environment
                     OutputFolder = $OutFolderPath
                     LogFolder = $ScubaLogFolder
                     ExportProvider = $ExportProvider
@@ -2767,7 +2711,6 @@ function Invoke-SCuBACached {
             # Authenticate - parameters consolidated into a temporary ScubaConfig for cached execution
             $TempScubaConfig = New-Object -Type PSObject -Property @{
                 'ProductNames' = $ProductNames;
-                'M365Environment' = $M365Environment;
                 'OutProviderFileName' = $OutProviderFileName;
                 'OutRegoFileName' = $OutRegoFileName;
                 'OutReportName' = $OutReportName;
@@ -2789,12 +2732,10 @@ function Invoke-SCuBACached {
                 'NumberOfUUIDCharactersToTruncate' = $NumberOfUUIDCharactersToTruncate
             }
 
-            # If user is authenticating with service principal, automatically detect the M365Environment using Microsoft's openid-configuration API
-            # This overrides any user provided command line value for M365Environment and the default value of "commercial"
+            # If user is authenticating with service principal, validate the service principal parameters up front
             if ($TempScubaConfig.CertificateThumbprint -or $TempScubaConfig.AppID) {
                 # Get-ServicePrincipalParams will validate that CertificateThumbprint, AppID, and Organization are all provided
                 $null = Get-ServicePrincipalParams -ScubaConfig $TempScubaConfig
-                $TempScubaConfig.M365Environment = Get-M365EnvironmentByDomain -TenantDomain $TempScubaConfig.Organization
             }
 
             try {
@@ -2811,19 +2752,14 @@ function Invoke-SCuBACached {
                         Write-ScubaLog -Message "Removed $($PreviousResultsFiles.Count) previous result file(s)" -Level "Debug" -Source "ScubaCached"
                     }
 
-                # logging product authentication start with details on which products are being authenticated, the environment, and whether service principal auth is being used
+                # logging product authentication start with details on which products are being authenticated and whether service principal auth is being used
                 Write-ScubaLog -Message "Starting product authentication" -Level "Info" -Source "ScubaCached" -Data @{
                     ProductNames = ($ProductNames -join ', ')
-                    M365Environment = $TempScubaConfig.M365Environment
                     UsesServicePrincipal = ($null -ne $TempScubaConfig.AppID)
                 }
 
                 $ConnectionResult = Invoke-Connection -ScubaConfig $TempScubaConfig `
                     -Verbose:($VerbosePreference -eq 'Continue')
-                if ($ConnectionResult.DetectedM365Environment) {
-                    $TempScubaConfig.M365Environment = $ConnectionResult.DetectedM365Environment
-                    $M365Environment = $ConnectionResult.DetectedM365Environment
-                }
                 $ProdAuthFailed = $ConnectionResult.ProdAuthFailed
                 if ($ProdAuthFailed.Count -gt 0) {
                     Write-ScubaLog -Message "Some products failed authentication" -Level "Warning" -Source "ScubaCached" -Data @{FailedProducts = ($ProdAuthFailed -join ', ')}
@@ -2863,7 +2799,7 @@ function Invoke-SCuBACached {
                 }
 
                 Write-ScubaLog -Message "Retrieving tenant details" -Level "Info" -Source "ScubaCached"
-                $TenantDetails = Get-TenantDetail -M365Environment $TempScubaConfig.M365Environment
+                $TenantDetails = Get-TenantDetail
 
                 # A new GUID needs to be generated if the provider is run
                 $Guid = New-Guid -ErrorAction 'Stop'

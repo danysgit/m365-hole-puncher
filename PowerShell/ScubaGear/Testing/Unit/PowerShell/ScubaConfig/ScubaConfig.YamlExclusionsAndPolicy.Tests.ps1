@@ -72,7 +72,6 @@ Describe "ScubaConfig Exclusions and Policy Validation Tests" {
             $ValidYaml = @"
 ProductNames:
   - aad
-M365Environment: commercial
 OrgName: Test Organization
 OmitPolicy:
   MS.AAD.1.1v1: Simple string justification
@@ -83,7 +82,6 @@ OmitPolicy:
             function global:ConvertFrom-Yaml {
                 @{
                     ProductNames=@('aad')
-                    M365Environment='commercial'
                     OrgName='Test Organization'
                     OmitPolicy=@{
                         'MS.AAD.1.1v1'='Simple string justification'
@@ -102,7 +100,6 @@ OmitPolicy:
             $ValidYaml = @"
 ProductNames:
   - aad
-M365Environment: commercial
 OrgName: Test Organization
 OmitPolicy:
   MS.AAD.1.1v1:
@@ -114,7 +111,6 @@ OmitPolicy:
             function global:ConvertFrom-Yaml {
                 @{
                     ProductNames=@('aad')
-                    M365Environment='commercial'
                     OrgName='Test Organization'
                     OmitPolicy=@{
                         'MS.AAD.1.1v1'=@{
@@ -135,7 +131,6 @@ OmitPolicy:
             $ValidYaml = @"
 ProductNames:
   - aad
-M365Environment: commercial
 OrgName: Test Organization
 AnnotatePolicy:
   MS.AAD.1.1v1: Simple string comment
@@ -146,7 +141,6 @@ AnnotatePolicy:
             function global:ConvertFrom-Yaml {
                 @{
                     ProductNames=@('aad')
-                    M365Environment='commercial'
                     OrgName='Test Organization'
                     AnnotatePolicy=@{
                         'MS.AAD.1.1v1'='Simple string comment'
@@ -165,7 +159,6 @@ AnnotatePolicy:
             $ValidYaml = @"
 ProductNames:
   - aad
-M365Environment: commercial
 OrgName: Test Organization
 AnnotatePolicy:
   MS.AAD.1.1v1:
@@ -177,7 +170,6 @@ AnnotatePolicy:
             function global:ConvertFrom-Yaml {
                 @{
                     ProductNames=@('aad')
-                    M365Environment='commercial'
                     OrgName='Test Organization'
                     AnnotatePolicy=@{
                         'MS.AAD.1.1v1'=@{
@@ -198,7 +190,6 @@ AnnotatePolicy:
             $InvalidYaml = @"
 ProductNames:
   - aad
-M365Environment: commercial
 OrgName: Test Organization
 OmitPolicy:
   MS.AAD.1.1: Missing version number
@@ -209,7 +200,6 @@ OmitPolicy:
             function global:ConvertFrom-Yaml {
                 @{
                     ProductNames=@('aad')
-                    M365Environment='commercial'
                     OrgName='Test Organization'
                     OmitPolicy=@{
                         'MS.AAD.1.1'='Missing version number'
@@ -227,7 +217,6 @@ OmitPolicy:
             $ValidYaml = @"
 ProductNames:
   - aad
-M365Environment: commercial
 OrgName: Test Organization
 Aad:
   MS.AAD.1.1v1:
@@ -243,7 +232,6 @@ Aad:
             function global:ConvertFrom-Yaml {
                 @{
                     ProductNames=@('aad')
-                    M365Environment='commercial'
                     OrgName='Test Organization'
                     Aad=@{
                         'MS.AAD.1.1v1'=@{
@@ -266,7 +254,6 @@ Aad:
             $InvalidYaml = @"
 ProductNames:
   - aad
-M365Environment: commercial
 OrgName: Test Organization
 Aad:
   MS.AAD.1.1.v1:
@@ -280,7 +267,6 @@ Aad:
             function global:ConvertFrom-Yaml {
                 @{
                     ProductNames=@('aad')
-                    M365Environment='commercial'
                     OrgName='Test Organization'
                     Aad=@{
                         'MS.AAD.1.1.v1'=@{
@@ -304,7 +290,6 @@ Aad:
             $InvalidYaml = @"
 ProductNames:
   - aad
-M365Environment: commercial
 OrgName: Test Organization
 aad:
   MS.AAD.1.1v1:
@@ -318,7 +303,6 @@ aad:
             function global:ConvertFrom-Yaml {
                 @{
                     ProductNames=@('aad')
-                    M365Environment='commercial'
                     OrgName='Test Organization'
                     aad=@{
                         'MS.AAD.1.1v1'=@{
@@ -346,7 +330,6 @@ ProductNames:
     - powerplatform
     - sharepoint
     - teams
-M365Environment: commercial
 OrgName: Test Organization
 OmitPolicy:
     MS.DEFENDEDRS.1.1v1:
@@ -359,7 +342,6 @@ OmitPolicy:
                         function global:ConvertFrom-Yaml {
                                 @{
                                         ProductNames=@('aad','securitysuite','exo','powerplatform','sharepoint','teams')
-                                        M365Environment='commercial'
                                         OrgName='Test Organization'
                                         OmitPolicy=@{
                                                 'MS.DEFENDEDRS.1.1v1'=@{

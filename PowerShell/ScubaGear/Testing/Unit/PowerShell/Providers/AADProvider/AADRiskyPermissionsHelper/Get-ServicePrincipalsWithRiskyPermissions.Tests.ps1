@@ -161,7 +161,7 @@ InModuleScope AADRiskyPermissionsHelper {
             } -ModuleName AADRiskyPermissionsHelper
 
             # Pass explicit JSON instead of relying on Get-RiskyAppPermissionsJson to avoid cache issues
-            $RiskySPs = Get-ServicePrincipalsWithRiskyPermissions -M365Environment "gcc" -ResourcePermissionCache $MockResourcePermissionCache -RiskyAppPermissionsJson $MockRiskyAppPermissionsJson
+            $RiskySPs = Get-ServicePrincipalsWithRiskyPermissions -ResourcePermissionCache $MockResourcePermissionCache -RiskyAppPermissionsJson $MockRiskyAppPermissionsJson
             $RiskySPs | Should -HaveCount 5
 
             $RiskySPs[0].DisplayName | Should -Match "Test SP 1"
@@ -218,7 +218,7 @@ InModuleScope AADRiskyPermissionsHelper {
             } -ModuleName AADRiskyPermissionsHelper
 
             $RiskySPs = @()
-            foreach ($SP in Get-ServicePrincipalsWithRiskyPermissions -M365Environment "gcc" -ResourcePermissionCache $MockResourcePermissionCache -RiskyAppPermissionsJson $MockRiskyAppPermissionsJson) {
+            foreach ($SP in Get-ServicePrincipalsWithRiskyPermissions -ResourcePermissionCache $MockResourcePermissionCache -RiskyAppPermissionsJson $MockRiskyAppPermissionsJson) {
                 $RiskyPerms = $SP.Permissions | Where-Object { $_.IsRisky }
                 if ($RiskyPerms.Count -gt 0) {
                     $RiskySPs += $SP
@@ -241,7 +241,7 @@ InModuleScope AADRiskyPermissionsHelper {
             } -ModuleName AADRiskyPermissionsHelper
 
             $RiskySPs = @()
-            foreach ($SP in Get-ServicePrincipalsWithRiskyPermissions -M365Environment "gcc" -ResourcePermissionCache $MockResourcePermissionCache -RiskyAppPermissionsJson $MockRiskyAppPermissionsJson) {
+            foreach ($SP in Get-ServicePrincipalsWithRiskyPermissions -ResourcePermissionCache $MockResourcePermissionCache -RiskyAppPermissionsJson $MockRiskyAppPermissionsJson) {
                 $RiskyPerms = $SP.Permissions | Where-Object { $_.IsRisky }
                 if ($RiskyPerms.Count -gt 0) {
                     $RiskySPs += $SP

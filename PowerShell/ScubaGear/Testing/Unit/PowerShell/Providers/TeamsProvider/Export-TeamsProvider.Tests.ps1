@@ -2,12 +2,7 @@ $ProviderPath = '../../../../../Modules/Providers'
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath "$($ProviderPath)/ExportTeamsProvider.psm1") -Function Export-TeamsProvider -Force
 
 InModuleScope -ModuleName ExportTeamsProvider {
-    Describe -Tag 'ExportTeamsProvider' -Name 'Export-TeamsProvider' -ForEach @(
-        'commercial',
-        'gcc',
-        'gcchigh',
-        'dod'
-    ) {
+    Describe -Tag 'ExportTeamsProvider' -Name 'Export-TeamsProvider' {
         BeforeAll {
             class MockCommandTracker {
                 [string[]]$SuccessfulCommands = @()
@@ -68,15 +63,15 @@ InModuleScope -ModuleName ExportTeamsProvider {
             }
         }
 
-        It "When called with -M365Environment '<_>', returns valid JSON" {
-            $Json = Export-TeamsProvider -M365Environment $_ -AccessToken 'token' -BaseUrl 'https://baseTeams.test/adminapi/beta/tenant/InvokeCommand' `
+        It "When called with, returns valid JSON" {
+            $Json = Export-TeamsProvider -AccessToken 'token' -BaseUrl 'https://baseTeams.test/adminapi/beta/tenant/InvokeCommand' `
                 -UnifiedAccessToken 'token' -UnifiedBaseUrl 'https://unifiedBaseTeams.test/adminapi/beta/tenant/InvokeCommand'
             $ValidJson = Test-SCuBAValidProviderJson -Json $Json | Select-Object -Last 1
             $ValidJson | Should -Be $true
         }
 
-        It "When called with -M365Environment '<_>', records expected command names" {
-            $Json = Export-TeamsProvider -M365Environment $_ -AccessToken 'token' -BaseUrl 'https://baseTeams.test/adminapi/beta/tenant/InvokeCommand' `
+        It "When called with, records expected command names" {
+            $Json = Export-TeamsProvider -AccessToken 'token' -BaseUrl 'https://baseTeams.test/adminapi/beta/tenant/InvokeCommand' `
                 -UnifiedAccessToken 'token' -UnifiedBaseUrl 'https://unifiedBaseTeams.test/adminapi/beta/tenant/InvokeCommand'
             $Parsed = ('{' + $Json.TrimEnd(',') + '}') | ConvertFrom-Json
             $Parsed.teams_successful_commands | Should -Contain 'Get-TeamsMeetingPolicyRest'
@@ -88,13 +83,11 @@ InModuleScope -ModuleName ExportTeamsProvider {
             $Parsed.teams_successful_commands | Should -Contain 'Get-TeamsM365UnifiedTenantSettingsRest'
         }
 
-        It "When called with -CertificateBasedAuth '<_>', includes CertificateBasedAuth in JSON output" {
-            $Json = Export-TeamsProvider -M365Environment $_ -AccessToken 'token' -BaseUrl 'https://baseTeams.test/adminapi/beta/tenant/InvokeCommand' `
+        It "When called with -CertificateBasedAuth, includes CertificateBasedAuth in JSON output" {
+            $Json = Export-TeamsProvider -AccessToken 'token' -BaseUrl 'https://baseTeams.test/adminapi/beta/tenant/InvokeCommand' `
                 -UnifiedAccessToken 'token' -UnifiedBaseUrl 'https://unifiedBaseTeams.test/adminapi/beta/tenant/InvokeCommand' -CertificateBasedAuth
             $Parsed = ('{' + $Json.TrimEnd(',') + '}') | ConvertFrom-Json
-            if ($_ -in @('commercial', 'gcc')) {
-                $Parsed.tenant_app_settings.CertificateBasedAuth | Should -Be $true
-            }
+            $Parsed.tenant_app_settings.CertificateBasedAuth | Should -Be $true
         }
     }
 }

@@ -9,12 +9,9 @@ function Get-TeamsScope {
     #>
     [CmdletBinding()]
     param(
-        [Parameter(Mandatory = $true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod")]
-        [string]$M365Environment
     )
 
-    return Get-ScubaGearOAuthScope -Product teams -Environment $M365Environment
+    return Get-ScubaGearOAuthScope -Product teams
 }
 
 function Get-TeamsBaseUrl {
@@ -26,12 +23,9 @@ function Get-TeamsBaseUrl {
     #>
     [CmdletBinding()]
     param(
-        [Parameter(Mandatory = $true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod")]
-        [string]$M365Environment
     )
 
-    return Get-ScubaGearServiceEndpoint -Product teams -Environment $M365Environment
+    return Get-ScubaGearServiceEndpoint -Product teams
 }
 
 function Get-TeamsUnifiedScope {
@@ -43,12 +37,9 @@ function Get-TeamsUnifiedScope {
     #>
     [CmdletBinding()]
     param(
-        [Parameter(Mandatory = $true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod")]
-        [string]$M365Environment
     )
 
-    return Get-ScubaGearOAuthScope -Product teamsunified -Environment $M365Environment
+    return Get-ScubaGearOAuthScope -Product teamsunified
 }
 
 function Get-TeamsUnifiedBaseUrl {
@@ -60,12 +51,9 @@ function Get-TeamsUnifiedBaseUrl {
     #>
     [CmdletBinding()]
     param(
-        [Parameter(Mandatory = $true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod")]
-        [string]$M365Environment
     )
 
-    return Get-ScubaGearServiceEndpoint -Product teamsunified -Environment $M365Environment
+    return Get-ScubaGearServiceEndpoint -Product teamsunified
 }
 
 function Get-TeamsMeetingPolicyRest {

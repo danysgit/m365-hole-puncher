@@ -104,7 +104,6 @@ Describe "ScubaConfig YAML Anchor Definition Validation" {
 OrgName: TestOrg
 ProductNames:
   - aad
-M365Environment: commercial
 SensitiveUsers: &CommonSensitiveUsers
   - Example User;exampleuser@example.onmicrosoft.com
 "@
@@ -121,7 +120,6 @@ SensitiveUsers: &CommonSensitiveUsers
 OrgName: TestOrg
 ProductNames:
   - aad
-M365Environment: commercial
 CommonExclusions: &CommonExclusions
   - someone@example.onmicrosoft.com
 "@
@@ -138,7 +136,6 @@ CommonExclusions: &CommonExclusions
 OrgName: TestOrg
 ProductNames:
   - aad
-M365Environment: commercial
 SensitiveUsers: SomeGenericValue
 "@
             $script:TempFile = [System.IO.Path]::ChangeExtension([System.IO.Path]::GetTempFileName(), '.yaml')
@@ -154,7 +151,6 @@ SensitiveUsers: SomeGenericValue
 OrgName: TestOrg
 ProductNames:
   - aad
-M365Environment: commercial
 SensitiveUsers: &CommonSensitiveUsers
   - Example User;exampleuser@example.onmicrosoft.com
 TotallyMadeUpProperty: SomeValue

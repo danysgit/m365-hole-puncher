@@ -9,12 +9,9 @@ function Get-PowerPlatformBaseUrl {
     #>
     [CmdletBinding()]
     param(
-        [Parameter(Mandatory = $true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod")]
-        [string]$M365Environment
     )
 
-    return Get-ScubaGearServiceEndpoint -Product powerplatform -Environment $M365Environment
+    return Get-ScubaGearServiceEndpoint -Product powerplatform
 }
 
 function Get-PowerPlatformScope {
@@ -26,12 +23,9 @@ function Get-PowerPlatformScope {
     #>
     [CmdletBinding()]
     param(
-        [Parameter(Mandatory = $true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod")]
-        [string]$M365Environment
     )
 
-    return Get-ScubaGearOAuthScope -Product powerplatform -Environment $M365Environment
+    return Get-ScubaGearOAuthScope -Product powerplatform
 }
 
 function Get-PowerPlatformTenantSettingsRest {

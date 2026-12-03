@@ -27,7 +27,7 @@ InModuleScope Orchestrator {
             It 'Returns valid JSON' {
                 $EnvironmentArray = @('commercial', 'gcc', 'gcchigh', 'dod')
                 foreach ($M365Environment in $EnvironmentArray) {
-                    $Json = Get-TenantDetail -M365Environment $M365Environment
+                    $Json = Get-TenantDetail
                     $ValidJson = Test-SCuBAValidJson -Json $Json | Select-Object -Last 1
                     $ValidJson | Should -Be $true
                 }

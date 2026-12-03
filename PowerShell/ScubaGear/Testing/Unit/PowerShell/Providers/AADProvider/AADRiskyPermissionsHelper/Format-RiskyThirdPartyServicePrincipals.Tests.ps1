@@ -64,15 +64,15 @@ InModuleScope AADRiskyPermissionsHelper {
                 return ,@([pscustomobject]@{
                     "Id" = "00000000-0000-0000-0000-000000000000"
                 })
-            } -ParameterFilter { $M365Environment -eq "gcc" } -ModuleName AADRiskyPermissionsHelper
+            } -ModuleName AADRiskyPermissionsHelper
             Mock Invoke-GraphDirectly {
                 return $MockResourcePermissionCache
             }
         }
 
         It "returns a list of third-party risky service principals with valid properties" {
-            $RiskySPs = Get-ServicePrincipalsWithRiskyPermissions -M365Environment "gcc" -ResourcePermissionCache $MockResourcePermissionCache
-            $ThirdPartySPs = Format-RiskyThirdPartyServicePrincipals -RiskySPs $RiskySPs -M365Environment "gcc" -PrivilegedServicePrincipals $MockPrivilegedServicePrincipals
+            $RiskySPs = Get-ServicePrincipalsWithRiskyPermissions -ResourcePermissionCache $MockResourcePermissionCache
+            $ThirdPartySPs = Format-RiskyThirdPartyServicePrincipals -RiskySPs $RiskySPs -PrivilegedServicePrincipals $MockPrivilegedServicePrincipals
 
             $ThirdPartySPs | Should -HaveCount 4
 
@@ -123,8 +123,8 @@ InModuleScope AADRiskyPermissionsHelper {
         }
 
         It "returns severity info for valid properties for each third-party service principal" {
-            $RiskySPs = Get-ServicePrincipalsWithRiskyPermissions -M365Environment "gcc" -ResourcePermissionCache $MockResourcePermissionCache
-            $ThirdPartySPs = Format-RiskyThirdPartyServicePrincipals -RiskySPs $RiskySPs -M365Environment "gcc" -PrivilegedServicePrincipals $MockPrivilegedServicePrincipals
+            $RiskySPs = Get-ServicePrincipalsWithRiskyPermissions -ResourcePermissionCache $MockResourcePermissionCache
+            $ThirdPartySPs = Format-RiskyThirdPartyServicePrincipals -RiskySPs $RiskySPs -PrivilegedServicePrincipals $MockPrivilegedServicePrincipals
 
             foreach ($SP in $ThirdPartySPs) {
                 $SP.SeverityScore | Should -BeGreaterOrEqual 0
@@ -134,8 +134,8 @@ InModuleScope AADRiskyPermissionsHelper {
         }
 
         It "calculates the correct severity score for Test SP 4" {
-            $RiskySPs = Get-ServicePrincipalsWithRiskyPermissions -M365Environment "gcc" -ResourcePermissionCache $MockResourcePermissionCache
-            $ThirdPartySPs = Format-RiskyThirdPartyServicePrincipals -RiskySPs $RiskySPs -M365Environment "gcc" -PrivilegedServicePrincipals $MockPrivilegedServicePrincipals
+            $RiskySPs = Get-ServicePrincipalsWithRiskyPermissions -ResourcePermissionCache $MockResourcePermissionCache
+            $ThirdPartySPs = Format-RiskyThirdPartyServicePrincipals -RiskySPs $RiskySPs -PrivilegedServicePrincipals $MockPrivilegedServicePrincipals
             $Weights = Get-SeverityScoreWeights
 
             $SP = $ThirdPartySPs | Where-Object { $_.DisplayName -eq "Test SP 4" }
@@ -209,8 +209,8 @@ InModuleScope AADRiskyPermissionsHelper {
         }
 
         It "calculates the correct severity score for Test SP 6" {
-            $RiskySPs = Get-ServicePrincipalsWithRiskyPermissions -M365Environment "gcc" -ResourcePermissionCache $MockResourcePermissionCache
-            $ThirdPartySPs = Format-RiskyThirdPartyServicePrincipals -RiskySPs $RiskySPs -M365Environment "gcc" -PrivilegedServicePrincipals $MockPrivilegedServicePrincipals
+            $RiskySPs = Get-ServicePrincipalsWithRiskyPermissions -ResourcePermissionCache $MockResourcePermissionCache
+            $ThirdPartySPs = Format-RiskyThirdPartyServicePrincipals -RiskySPs $RiskySPs -PrivilegedServicePrincipals $MockPrivilegedServicePrincipals
             $Weights = Get-SeverityScoreWeights
 
             $SP = $ThirdPartySPs | Where-Object { $_.DisplayName -eq "Test SP 6" }
@@ -298,8 +298,8 @@ InModuleScope AADRiskyPermissionsHelper {
             $MockSPsWithAgent = @($MockServicePrincipals) + $AgentSP
             Mock Get-ServicePrincipalAll { $MockSPsWithAgent }
 
-            $RiskySPs = Get-ServicePrincipalsWithRiskyPermissions -M365Environment "gcc" -ResourcePermissionCache $MockResourcePermissionCache
-            $ThirdPartySPs = Format-RiskyThirdPartyServicePrincipals -RiskySPs $RiskySPs -M365Environment "gcc"
+            $RiskySPs = Get-ServicePrincipalsWithRiskyPermissions -ResourcePermissionCache $MockResourcePermissionCache
+            $ThirdPartySPs = Format-RiskyThirdPartyServicePrincipals -RiskySPs $RiskySPs
 
             $AgentSP = $ThirdPartySPs | Where-Object { $_.DisplayName -eq "Test Agent SP" }
             $AgentSP | Should -BeNullOrEmpty

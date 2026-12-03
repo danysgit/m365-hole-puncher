@@ -1543,14 +1543,6 @@ function New-SCuBAConfig {
     The organization display name to include in the generated configuration.
     .Parameter OrgUnitName
     The organizational unit or department name to include in the generated configuration.
-    .Parameter M365Environment
-    This parameter is used to authenticate to the different commercial/government environments.
-    Valid values include "commercial", "gcc", "gcchigh", or "dod".
-    - For M365 tenants with E3/E5 licenses enter the value **"commercial"**.
-    - For M365 Government community cloud tenants with G3/G5 licenses enter the value **"gcc"**.
-    - For M365 Government community cloud High tenants enter the value **"gcchigh"**.
-    - For M365 Department of Defense tenants enter the value **"dod"**.
-    Default value is 'commercial'.
     .Parameter OPAPath
     The folder location of the OPA Rego executable file.
     The OPA Rego executable embedded with this project is located in the project's root folder.
@@ -1697,22 +1689,6 @@ function New-SCuBAConfig {
         })]
         [string[]]
         $ProductNames,
-
-        [Parameter(Mandatory = $false)]
-        [ValidateScript({
-            $Supported = [ScubaConfig]::GetSupportedEnvironments()
-            if ($Supported -cnotcontains $_) {
-                throw "'$_' is not a supported environment. Supported environments are: $($Supported -join ', ')."
-            }
-            $true
-        })]
-        [ArgumentCompleter({
-            param($CommandName, $ParameterName, $WordToComplete)
-            [ScubaConfig]::GetSupportedEnvironments() | Where-Object { $_ -like "$WordToComplete*" }
-        })]
-        [ValidateNotNullOrEmpty()]
-        [string]
-        $M365Environment = "commercial",
 
         [Parameter(Mandatory = $false)]
         [ValidateScript({Test-Path -PathType Container $_})]

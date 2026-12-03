@@ -111,9 +111,6 @@ Function Start-SCuBAConfigApp {
     .PARAMETER Online
     If specified, connects to Microsoft Graph to retrieve additional configuration data.
 
-    .PARAMETER M365Environment
-    Specifies the M365 environment to use. Valid values are 'commercial', 'dod', 'gcc', 'gcchigh'. Default is 'commercial'.
-
     .PARAMETER TenantName
     Tenant domain (e.g. contoso.onmicrosoft.com) or tenant ID to connect to when -Online is used.
 
@@ -131,7 +128,7 @@ Function Start-SCuBAConfigApp {
     Start-SCuBAConfigApp
 
     .EXAMPLE
-    $scubaui = Start-SCuBAConfigApp -ConfigFilePath "C:\path\to\config.yaml" -Online -M365Environment "gcc" -Passthru
+    $scubaui = Start-SCuBAConfigApp -ConfigFilePath "C:\path\to\config.yaml" -Online -Passthru
 
     # To show configurations run:
     $scubaui.GeneralSettingsData | ConvertTo-Json
@@ -160,10 +157,6 @@ Function Start-SCuBAConfigApp {
         [switch]$Online,
 
         [Parameter(Mandatory = $false,ParameterSetName = 'Online')]
-        [ValidateSet('commercial', 'dod', 'gcc', 'gcchigh')]
-        [string]$M365Environment = 'commercial',
-
-        [Parameter(Mandatory = $false,ParameterSetName = 'Online')]
         [string]$TenantName,
 
         # App-only (non-interactive) certificate auth. With -Online, provide both to connect
@@ -182,35 +175,9 @@ Function Start-SCuBAConfigApp {
     [string]${CmdletName} = $MyInvocation.MyCommand
     Write-Verbose ("{0}: Sequencer started" -f ${CmdletName})
 
-    switch($M365Environment){
-        'commercial' {
-            $GraphEndpoint = "https://graph.microsoft.com"
-            $graphEnvironment = "Global"
-        }
-        'gcc' {
-            $GraphEndpoint = "https://graph.microsoft.com"
-            $graphEnvironment = "Global"
-        }
-        'gcchigh' {
-            # Set GCC High environment variables
-            $GraphEndpoint = "https://graph.microsoft.us"
-            $graphEnvironment = "UsGov"
-        }
-        'dod' {
-            # Set DoD environment variables
-            $GraphEndpoint = "https://dod-graph.microsoft.us"
-            $graphEnvironment = "UsGovDoD"
-        }
-        default {
-            $GraphEndpoint = "https://graph.microsoft.com"
-            $graphEnvironment = "Global"
-        }
+    $GraphEndpoint = "https://graph.microsoft.com"
 
-    }
-
-    $GraphParameters = @{
-        Environment = $graphEnvironment
-    }
+    $GraphParameters = @{}
     If($TenantName) {
         $GraphParameters.TenantId = $TenantName
     }
@@ -234,7 +201,7 @@ Function Start-SCuBAConfigApp {
             Write-Output ""
             Write-Output $(if ($AppOnlyAuth) { "Connecting to Microsoft Graph (app-only certificate)..." } else { "Connecting to Microsoft Graph..." })
             if ($AppOnlyAuth) {
-                Connect-GraphHelper -M365Environment $M365Environment -ServicePrincipalParams @{
+                Connect-GraphHelper -ServicePrincipalParams @{
                     CertThumbprintParams = @{
                         CertificateThumbprint = $CertificateThumbprint
                         AppID                 = $AppId
@@ -242,7 +209,7 @@ Function Start-SCuBAConfigApp {
                     }
                 }
             } else {
-                Connect-GraphHelper -M365Environment $M365Environment -Scopes $GraphParameters.Scopes
+                Connect-GraphHelper -Scopes $GraphParameters.Scopes
 
                 # Interactive auth resolves a signed-in user; confirm it. App-only has no user
                 # context (/me returns 400), so a successful connection is sufficient there.
@@ -308,7 +275,6 @@ Function Start-SCuBAConfigApp {
     $syncHash.HelperModulesPath = "$PSScriptRoot\ScubaConfigAppHelpers"
     $syncHash.ConfigImportPath = $ConfigFilePath
     $syncHash.GraphEndpoint = $GraphEndpoint
-    $syncHash.M365Environment = $M365Environment
     $syncHash.TenantName = $TenantName
 
     # Resolve ScubaGear module version from the manifest two levels up
@@ -549,32 +515,6 @@ Function Start-SCuBAConfigApp {
             Write-DebugOutput -Message "$($localeElement.Name): $($localeElement.Value)" -Source $source -Level "Info"
 
         }
-
-        foreach ($env in $syncHash.UIConfigs.M365Environment) {
-            $comboItem = New-Object System.Windows.Controls.ComboBoxItem
-            $comboItem.Content = "$($env.displayName) ($($env.name))"
-            $comboItem.Tag = $env.id
-
-            $syncHash.M365Environment_ComboBox.Items.Add($comboItem)
-            Write-DebugOutput -Message "M365Environment_ComboBox added: $($env.displayName) ($($env.name))" -Source $source -Level "Info"
-        }
-
-        Add-UIControlEventHandler -Control $syncHash.M365Environment_ComboBox
-
-        # Set selection based on parameter or defa          ult to first item
-        if ($syncHash.M365Environment) {
-            $selectedEnv = $syncHash.M365Environment_ComboBox.Items | Where-Object { $_.Tag -eq $syncHash.M365Environment }
-            if ($selectedEnv) {
-                $syncHash.M365Environment_ComboBox.SelectedItem = $selectedEnv
-            } else {
-                # If the specified environment isn't found, default to first item
-                $syncHash.M365Environment_ComboBox.SelectedIndex = 0
-            }
-        } else {
-            # Set default selection to first item if no parameter specified
-            $syncHash.M365Environment_ComboBox.SelectedIndex = 0
-        }
-        Write-DebugOutput -Message "M365Environment_ComboBox set: $($syncHash.M365Environment_ComboBox.SelectedItem.Content)" -Source $source -Level "Info"
 
         # Populate Products Checkbox dynamically within the ProductsGrid (WrapPanel)
         # WrapPanel automatically wraps items to fit available space
@@ -1834,10 +1774,6 @@ Function Start-SCuBAConfigAnalyzer {
     .PARAMETER ResultsPath
     Optional path to an existing ScubaResults_*.json to analyze immediately on launch.
 
-    .PARAMETER M365Environment
-    The M365 environment. Valid values are 'commercial', 'dod', 'gcc', 'gcchigh'.
-    Default is 'commercial'.
-
     .PARAMETER AppId
     Optional. Application (client) ID of an Entra app registration, for non-interactive
     (app-only) Microsoft Graph authentication. Requires -CertificateThumbprint and -Organization.
@@ -1875,9 +1811,6 @@ Function Start-SCuBAConfigAnalyzer {
     Param(
         [ValidateScript({ Test-Path $_ -PathType Leaf })]
         [string]$ResultsPath,
-
-        [ValidateSet('commercial', 'dod', 'gcc', 'gcchigh')]
-        [string]$M365Environment = 'commercial',
 
         # Non-interactive (app-only) Microsoft Graph auth: provide all three to connect with a
         # certificate instead of an interactive browser sign-in.
@@ -1931,7 +1864,6 @@ Function Start-SCuBAConfigAnalyzer {
     $Runspace.SessionStateProxy.SetVariable('ScubaGearState', $Global:ScubaGearState)
     $syncHash.Runspace = $Runspace
     $syncHash.InitialResultsPath = $ResultsPath
-    $syncHash.M365Environment = $M365Environment
     $syncHash.AppId = $AppId
     $syncHash.CertificateThumbprint = $CertificateThumbprint
     $syncHash.Organization = $Organization
@@ -2082,13 +2014,6 @@ Function Start-SCuBAConfigAnalyzer {
                 $syncHash.ConnectionText.Text = "(not connected) App-only: $($syncHash.AppId)"
                 $syncHash.ConnectionText.Foreground = [System.Windows.Media.Brushes]::Goldenrod
             }
-            # Environments: pull from ScubaConfigSchema.json (properties.M365Environment.enum).
-            try {
-                $cs = Get-Content $syncHash.ConfigSchemaPath -Raw | ConvertFrom-Json
-                foreach ($e in @($cs.properties.M365Environment.enum)) { [void]$syncHash.Environment_ComboBox.Items.Add($e) }
-            } catch { Write-Verbose "Could not load M365Environment enum from schema: $($_.Exception.Message)" }
-            if ($syncHash.Environment_ComboBox.Items.Count -gt 0) { $syncHash.Environment_ComboBox.SelectedIndex = 0 }
-
              #===========================================================================
             # Import modules
             #===========================================================================
@@ -2176,7 +2101,6 @@ Function Start-SCuBAConfigAnalyzer {
             }
             $syncHash.Search_TextBox.Add_TextChanged({ if ($syncHash.Analysis) { Update-ScubaAnalyzerFindings } })
             $syncHash.Findings_List.Add_SelectionChanged({ Show-ScubaAnalyzerDetail })
-            $syncHash.Environment_ComboBox.Add_SelectionChanged({ if ($syncHash.Analysis) { Update-ScubaAnalyzerFullYaml } })
 
             # YAML copy/export
             $syncHash.CopyControlYaml_Button.Add_Click({
@@ -2232,10 +2156,6 @@ Function Start-SCuBAConfigAnalyzer {
             Set-ScubaAnalyzerStatus (Get-ScubaAnalyzerText 'Ready')
 
             # Apply initial parameters.
-            if ($syncHash.M365Environment) {
-                $idx = $syncHash.Environment_ComboBox.Items.IndexOf($syncHash.M365Environment)
-                if ($idx -ge 0) { $syncHash.Environment_ComboBox.SelectedIndex = $idx }
-            }
 
             # If an existing results file was supplied, analyze it once the window is up.
             $syncHash.Window.Add_Loaded({

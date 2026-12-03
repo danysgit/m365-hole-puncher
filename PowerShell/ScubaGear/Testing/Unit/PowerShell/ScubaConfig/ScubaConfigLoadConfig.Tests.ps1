@@ -65,24 +65,22 @@ InModuleScope ScubaConfig {
                 [ScubaConfig]::ResetInstance()
                 $cfg = [ScubaConfig]::GetInstance()
                 # Load the first file and check the ProductNames value.
-                "OrgName: TestOrg`nProductNames: ['teams']`nM365Environment: commercial" | Set-Content -Path $script:TempConfigFile
+                "OrgName: TestOrg`nProductNames: ['teams']" | Set-Content -Path $script:TempConfigFile
                 function global:ConvertFrom-Yaml {
                     @{
                         OrgName='TestOrg'
                         ProductNames=@('teams')
-                        M365Environment='commercial'
                     }
                 }
                 [ScubaConfig]::GetInstance().LoadConfig($script:TempConfigFile, $false) | Should -BeTrue
                 $cfg = [ScubaConfig]::GetInstance()
                 $cfg.Configuration.ProductNames | Should -Be 'teams'
                 # Load the second file and verify that ProductNames has changed.
-                "OrgName: TestOrg`nProductNames: ['exo']`nM365Environment: commercial" | Set-Content -Path $script:TempConfigFile
+                "OrgName: TestOrg`nProductNames: ['exo']" | Set-Content -Path $script:TempConfigFile
                 function global:ConvertFrom-Yaml {
                     @{
                         OrgName='TestOrg'
                         ProductNames=@('exo')
-                        M365Environment='commercial'
                     }
                 }
                 [ScubaConfig]::GetInstance().LoadConfig($script:TempConfigFile, $false) | Should -BeTrue
@@ -106,7 +104,6 @@ InModuleScope ScubaConfig {
                 @"
 ProductNames:
   - aad
-M365Environment: commercial
 "@ | Set-Content -Path $script:ValidConfigFile -Encoding UTF8
 
                 # Create a temporary YAML file with invalid content that will be overridden
@@ -115,7 +112,6 @@ M365Environment: commercial
                 @"
 ProductNames:
   - invalid-product
-M365Environment: invalid-env
 "@ | Set-Content -Path $script:InvalidConfigFile -Encoding UTF8
             }
 
@@ -129,7 +125,6 @@ M365Environment: invalid-env
                     @{
                         OrgName='TestOrg'
                         ProductNames=@('aad')
-                        M365Environment='commercial'
                     }
                 }
 
@@ -187,7 +182,6 @@ M365Environment: invalid-env
                 function global:ConvertFrom-Yaml {
                     @{
                         ProductNames=@('invalid-product')
-                        M365Environment='invalid-env'
                         OPAPath=$tempOpaPath
                     }
                 }
@@ -201,7 +195,6 @@ M365Environment: invalid-env
                     $cfg.Configuration.ProductNames | Should -Not -BeNullOrEmpty
                     # Since validation was skipped, we can override values
                     $cfg.Configuration.ProductNames = @('aad', 'securitysuite')
-                    $cfg.Configuration.M365Environment = 'commercial'
                     # Ensure OPAPath is still pointing to our temp directory
                     $cfg.Configuration.OPAPath = $tempOpaPath
                     # Now validation should pass after override
@@ -241,10 +234,10 @@ M365Environment: invalid-env
             }
 
             It 'Override invalid config value then validate should succeed'{
-                # Create config with invalid M365Environment
+                # Create config with an invalid product
                 $testFile = [System.IO.Path]::GetTempFileName()
                 $testFile = [System.IO.Path]::ChangeExtension($testFile, '.yaml')
-                "M365Environment: gcch" | Set-Content -Path $testFile
+                "ProductNames: ['gcch']" | Set-Content -Path $testFile
 
                 # Create temp directory for OPAPath
                 $tempOpaPath = Join-Path ([System.IO.Path]::GetTempPath()) "TestOPA_$(Get-Random)"
@@ -267,8 +260,7 @@ M365Environment: invalid-env
 
                 function global:ConvertFrom-Yaml {
                     @{
-                        ProductNames=@('aad')
-                        M365Environment='gcch'  # Invalid value
+                        ProductNames=@('not-a-product')  # Invalid value
                         OPAPath=$tempOpaPath
                     }
                 }
@@ -279,10 +271,10 @@ M365Environment: invalid-env
 
                     # Verify invalid value was loaded
                     $cfg = [ScubaConfig]::GetInstance()
-                    $cfg.Configuration.M365Environment | Should -Be 'gcch'
+                    $cfg.Configuration.ProductNames | Should -Be 'not-a-product'
 
                     # Override with valid value (simulating command-line parameter)
-                    $cfg.Configuration.M365Environment = 'gcchigh'
+                    $cfg.Configuration.ProductNames = @('aad')
                     # Ensure OPAPath is still pointing to our temp directory
                     $cfg.Configuration.OPAPath = $tempOpaPath
 
@@ -290,7 +282,7 @@ M365Environment: invalid-env
                     {$cfg.ValidateConfiguration()} | Should -Not -Throw
 
                     # Verify the override persisted
-                    $cfg.Configuration.M365Environment | Should -Be 'gcchigh'
+                    $cfg.Configuration.ProductNames | Should -Be 'aad'
                 }
                 finally {
                     [ScubaConfig]::ResetInstance()
@@ -309,7 +301,6 @@ M365Environment: invalid-env
                     @{
                         OrgName='TestOrg'
                         ProductNames=@('aad')
-                        M365Environment='commercial'
                     }
                 }
 

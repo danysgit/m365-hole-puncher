@@ -97,7 +97,6 @@ Describe "ScubaConfigValidator Basic Validation" {
 ProductNames:
   - aad
   - securitysuite
-M365Environment: commercial
 OrgName: Test Organization
 Description: Test configuration for validation
 
@@ -124,7 +123,6 @@ SecuritySuite:
     $script:InvalidGuidConfigYaml = @"
 ProductNames:
   - aad
-M365Environment: commercial
 OrgName: Test Organization
 Description: Test configuration with invalid GUIDs
 
@@ -141,7 +139,6 @@ Aad:
     $script:InvalidUpnConfigYaml = @"
 ProductNames:
   - securitysuite
-M365Environment: commercial
 OrgName: Test Organization
 Description: Test configuration with invalid UPNs
 

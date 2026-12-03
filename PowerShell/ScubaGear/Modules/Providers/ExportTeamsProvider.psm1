@@ -13,12 +13,6 @@ function Export-TeamsProvider {
         $CertificateBasedAuth = $false,
 
         [Parameter(Mandatory = $true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod", IgnoreCase = $false)]
-        [ValidateNotNullOrEmpty()]
-        [string]
-        $M365Environment,
-
-        [Parameter(Mandatory = $true)]
         [string]
         $AccessToken,
 
@@ -57,20 +51,9 @@ function Export-TeamsProvider {
     $BroadcastPoliciesJson = ConvertTo-Json -Depth 5 @($BroadcastPolicies)
 
 
-    # The Teams unified app settings REST API is only available in certain environments and only works with interactive authentication.
-    if ($M365Environment -in @('gcchigh', 'dod')) {
-        # Scenario 1: GCC HIGH / DOD environments: Use legacy settings only (Teams unified app settings REST API is not available in these environments)
-        Write-Warning @"
-GCC HIGH or DOD environment detected.
-- MS.TEAMS.5.1v2, 5.2v2, and 5.3v2 will be validated against legacy Teams app permission policies.
-- Unified app settings cannot be retrieved in these environments (Teams unified app settings REST API is unavailable).
-"@
-        $TenantAppSettingsJson = ConvertTo-Json @([PSCustomObject]@{ })
-        # Manually add the respective API to successful commands since the unified app settings REST API is not available in these environments
-        $Tracker.AddSuccessfulCommand("Get-TeamsM365UnifiedTenantSettingsRest")
-    }
-    elseif ($CertificateBasedAuth) {
-        # Scenario 2: Certificate-based auth: Use legacy settings only (Teams unified app settings REST API only works in Delegated (on-behalf-of) flow)
+    # The Teams unified app settings REST API only works with interactive authentication.
+    if ($CertificateBasedAuth) {
+        # Scenario 1: Certificate-based auth: Use legacy settings only (Teams unified app settings REST API only works in Delegated (on-behalf-of) flow)
         Write-Warning @"
 Certificate-based authentication detected.
 - MS.TEAMS.5.1v2, 5.2v2, and 5.3v2 will be validated against legacy Teams app permission policies.
@@ -86,7 +69,7 @@ Certificate-based authentication detected.
         $Tracker.AddSuccessfulCommand("Get-TeamsM365UnifiedTenantSettingsRest")
     }
     else {
-        # Scenario 3: Interactive auth: Commercial and GCC environments: Call Teams unified app settings REST API
+        # Scenario 2: Interactive auth: Call Teams unified app settings REST API
         $UnifiedSettings = $Tracker.TryCommand("Get-TeamsM365UnifiedTenantSettingsRest", @{BaseUrl = $UnifiedBaseUrl; AccessToken = $UnifiedAccessToken})
         $TenantAppSettingsJson = ConvertTo-Json -Depth 5 @($UnifiedSettings)
     }

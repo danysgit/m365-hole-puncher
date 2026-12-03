@@ -162,7 +162,6 @@ Describe "ScubaConfig Module Unit Tests" {
             $StaticMethods | Should -Contain "GetConfigDefaults"
             $StaticMethods | Should -Contain "ValidateConfigFile"
             $StaticMethods | Should -Contain "GetSupportedProducts"
-            $StaticMethods | Should -Contain "GetSupportedEnvironments"
             $StaticMethods | Should -Contain "GetProductInfo"
             $StaticMethods | Should -Contain "GetPrivilegedRoles"
         }
@@ -241,15 +240,6 @@ Describe "ScubaConfig Module Unit Tests" {
             $ProductsArray.Count | Should -BeGreaterThan 0
         }
 
-        It "Should get supported environments as array" {
-            $Environments = [ScubaConfig]::GetSupportedEnvironments()
-
-            $Environments | Should -Not -BeNullOrEmpty
-            # Ensure it's iterable (could be array or single value)
-            $EnvironmentsArray = @($Environments)
-            $EnvironmentsArray.Count | Should -BeGreaterThan 0
-        }
-
         It "Should get product info for valid products" {
             $Products = [ScubaConfig]::GetSupportedProducts()
             $FirstProduct = $Products[0]
@@ -272,7 +262,6 @@ Describe "ScubaConfig Module Unit Tests" {
         It "Should provide backward compatibility with ScubaDefault method" {
             { [ScubaConfig]::ScubaDefault('DefaultOPAVersion') } | Should -Not -Throw
             { [ScubaConfig]::ScubaDefault('DefaultProductNames') } | Should -Not -Throw
-            { [ScubaConfig]::ScubaDefault('DefaultM365Environment') } | Should -Not -Throw
         }
 
         It "Should validate configuration files" {

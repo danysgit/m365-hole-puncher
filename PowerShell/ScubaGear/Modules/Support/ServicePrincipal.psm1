@@ -19,19 +19,16 @@ function Compare-ScubaGearRole {
     .PARAMETER Roles
         The roles that are required for the ScubaGear application.
 
-    .PARAMETER M365Environment
-        Used to define the environment that the application will be created in. The options are commercial, gcc, gcchigh, dod
-
     .PARAMETER SkipConnect
         Used to skip the connection to Microsoft Graph.
 
     .EXAMPLE
-        Compare-ScubaGearRole -ServicePrincipalID "AppID" -Roles $ScubaGearSPRole -M365Environment commercial
+        Compare-ScubaGearRole -ServicePrincipalID "AppID" -Roles $ScubaGearSPRole
 
         This example will compare the service principal roles against the ScubaGearSPRole array.
 
     .EXAMPLE
-        Compare-ScubaGearRole -ServicePrincipalID "AppID" -Roles $ScubaGearSPRole -M365Environment commercial -SkipConnect
+        Compare-ScubaGearRole -ServicePrincipalID "AppID" -Roles $ScubaGearSPRole -SkipConnect
 
         This example will compare the service principal roles against the ScubaGearSPRole array and skip the connection to Microsoft Graph.
 
@@ -53,21 +50,15 @@ function Compare-ScubaGearRole {
         [Parameter(Mandatory = $true)]
         [string[]]$Roles,
 
-        [Parameter(Mandatory = $true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod", IgnoreCase = $True)]
-        [string]$M365Environment,
-
         # Add the SkipConnect parameter
         [Parameter(Mandatory = $false)]
         [switch]$SkipConnect
     )
 
-    $M365Environment = $M365Environment.ToLower()
-
     # Only connect if not skipping connection
     if (-not $SkipConnect) {
         try {
-            $Null = Connect-GraphHelper -M365Environment $M365Environment -Scopes @("RoleManagement.Read.Directory")
+            $Null = Connect-GraphHelper -Scopes @("RoleManagement.Read.Directory")
             Write-Verbose "Connected to Microsoft Graph in Compare-ScubaGearRole"
         } catch {
             Write-Warning "Failed to connect to Microsoft Graph: $($_.Exception.Message)"
@@ -79,11 +70,11 @@ function Compare-ScubaGearRole {
     $roleDefinition = @()
 
     # Assign the service principal to the directory roles
-    $SPRoleAssignment = (Invoke-GraphDirectly -Commandlet Get-MgRoleManagementDirectoryRoleAssignment -M365Environment $M365Environment -queryParams @{
+    $SPRoleAssignment = (Invoke-GraphDirectly -Commandlet Get-MgRoleManagementDirectoryRoleAssignment -queryParams @{
         '$filter' = "principalId eq '$ServicePrincipalID'"
     }).Value
     if($Null -ne $SPRoleAssignment){
-        $ISGRRole = Invoke-GraphDirectly -Commandlet Get-MgRoleManagementDirectoryRoleDefinition -M365Environment $M365Environment -id $SPRoleAssignment.roleDefinitionId
+        $ISGRRole = Invoke-GraphDirectly -Commandlet Get-MgRoleManagementDirectoryRoleDefinition -id $SPRoleAssignment.roleDefinitionId
     }
 
     # Initialize variables
@@ -94,7 +85,7 @@ function Compare-ScubaGearRole {
         # Role is missing
         ForEach ($Role in $Roles) {
             $RoleName = $Role
-            $roleDefinition += (Invoke-GraphDirectly -Commandlet Get-MgRoleManagementDirectoryRoleDefinition -M365Environment $M365Environment -queryParams @{'$filter' = "displayName eq '$RoleName'"}).Value
+            $roleDefinition += (Invoke-GraphDirectly -Commandlet Get-MgRoleManagementDirectoryRoleDefinition -queryParams @{'$filter' = "displayName eq '$RoleName'"}).Value
         }
         $Missing = $True
     }
@@ -125,9 +116,6 @@ function Compare-ScubaGearPermission {
     .PARAMETER AppRoleIDs
         The AppRoleIDs that are required for the ScubaGear application. This can be obtained from the Get-ScubaGearEntraMinimumPermissions function.
 
-    .PARAMETER M365Environment
-        Used to define the environment that the application will be created in. The options are commercial, gcc, gcchigh, dod
-
     .PARAMETER SkipConnect
         Used to skip the connection to Microsoft Graph.
 
@@ -138,17 +126,17 @@ function Compare-ScubaGearPermission {
         Used to filter the required permissions by product. This can be used to only check for permissions required by specific products. Valid values are "aad", "exo", "sharepoint", "teams", "powerplatform", "securitysuite", and "*". The default is to check for all permissions.
 
     .EXAMPLE
-        Compare-ScubaGearPermission -ServicePrincipalID "AppID" -AppRoleIDs $AppRoleIDs -M365Environment commercial
+        Compare-ScubaGearPermission -ServicePrincipalID "AppID" -AppRoleIDs $AppRoleIDs
 
         This example will compare the service principal permissions against the required permissions.
 
     .EXAMPLE
-        Compare-ScubaGearPermission -ServicePrincipalID "AppID" -AppRoleIDs $AppRoleIDs -M365Environment commercial -SkipConnect
+        Compare-ScubaGearPermission -ServicePrincipalID "AppID" -AppRoleIDs $AppRoleIDs -SkipConnect
 
         This example will compare the service principal permissions against the required permissions and skip the connection to Microsoft Graph.
 
     .EXAMPLE
-        Compare-ScubaGearPermission -ServicePrincipalID "AppID" -AppRoleIDs $AppRoleIDs -M365Environment commercial -ProductNames "aad","exo"
+        Compare-ScubaGearPermission -ServicePrincipalID "AppID" -AppRoleIDs $AppRoleIDs -ProductNames "aad","exo"
 
         This example will compare the service principal permissions against the required permissions for only Azure AD and Exchange Online.
 
@@ -171,10 +159,6 @@ function Compare-ScubaGearPermission {
         [Parameter(Mandatory = $true)]
         [object]$AppRoleIDs,
 
-        [Parameter(Mandatory = $true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod", IgnoreCase = $True)]
-        [string]$M365Environment,
-
         [Parameter(Mandatory = $false)]
         [switch]$SkipConnect,
 
@@ -186,16 +170,14 @@ function Compare-ScubaGearPermission {
         [string[]]$ProductNames
     )
 
-    $M365Environment = $M365Environment.ToLower()
-
     # Only connect if not skipping connection
     if (-not $SkipConnect) {
         try {
-            $Null = Connect-GraphHelper -M365Environment $M365Environment -Scopes @("Application.Read.All")
+            $Null = Connect-GraphHelper -Scopes @("Application.Read.All")
             Write-Verbose "Connected to Microsoft Graph in Compare-ScubaGearPermission"
 
             # Check actual granted permissions via app role assignments (admin consent status)
-            $SPPerms = (Invoke-GraphDirectly -Commandlet Get-MgServicePrincipalAppRoleAssignment -M365Environment $M365Environment -id $ServicePrincipalID).Value
+            $SPPerms = (Invoke-GraphDirectly -Commandlet Get-MgServicePrincipalAppRoleAssignment -id $ServicePrincipalID).Value
         } catch {
             Write-Warning "Failed to connect to Microsoft Graph: $($_.Exception.Message)"
         }
@@ -251,7 +233,6 @@ function Compare-ScubaGearPermission {
             if ($uniqueResourceIds.Keys.Count -gt 0) {
                 $filterConditions = ($uniqueResourceIds.Keys | ForEach-Object { "id eq '$_'" }) -join " or "
                 $servicePrincipalsResponse = (Invoke-GraphDirectly -Commandlet Get-MgServicePrincipal `
-                                            -M365Environment $M365Environment `
                                             -queryParams @{ '$filter' = $filterConditions }).Value
 
                 $spLookup = @{}
@@ -358,7 +339,6 @@ function Compare-ScubaGearPermission {
         if ($uniqueResourceIds.Keys.Count -gt 0) {
             $filterConditions = ($uniqueResourceIds.Keys | ForEach-Object { "id eq '$_'" }) -join " or "
             $servicePrincipalsResponse = (Invoke-GraphDirectly -Commandlet Get-MgServicePrincipal `
-                                        -M365Environment $M365Environment `
                                         -queryParams @{ '$filter' = $filterConditions }).Value
 
             $spLookup = @{}
@@ -451,11 +431,8 @@ function Set-ScubaGearRole {
     .PARAMETER roleDefinitionID
         The role definition ID that is required for the ScubaGear application. Current roles are defined in the ScubaGearApiCatalog.json file.
 
-    .PARAMETER M365Environment
-        Used to define the environment that the application will be created in. The options are commercial, gcc, gcchigh, dod
-
     .EXAMPLE
-        Set-ScubaGearRole -ServicePrincipalID "AppID" -roleDefinitionID "RoleDefinitionID" -M365Environment commercial
+        Set-ScubaGearRole -ServicePrincipalID "AppID" -roleDefinitionID "RoleDefinitionID"
 
         This example will assign the service principal to the roles specified by the roleDefinitionID parameter.
 
@@ -472,20 +449,14 @@ function Set-ScubaGearRole {
         [ValidateNotNullOrEmpty()]
         [string]$roleDefinitionID,
 
-        [Parameter(Mandatory = $true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod", IgnoreCase = $True)]
-        [string]$M365Environment,
-
         [Parameter(Mandatory = $false)]
         [switch]$SkipConnect
     )
 
-    $M365Environment = $M365Environment.ToLower()
-
     # Connect to Microsoft Graph
     if (-not $SkipConnect) {
         try {
-            $Null = Connect-GraphHelper -M365Environment $M365Environment -Scopes @("RoleManagement.ReadWrite.Directory")
+            $Null = Connect-GraphHelper -Scopes @("RoleManagement.ReadWrite.Directory")
             Write-Verbose "Successfully connected to Microsoft Graph"
         } catch {
             Write-Warning "Failed to connect to Microsoft Graph: $($_.Exception.Message)"
@@ -511,14 +482,14 @@ function Set-ScubaGearRole {
             }
         }
 
-        $target = "Service Principal [$ServicePrincipalId] to Role [$roleDefinitionId] in $M365Environment"
+        $target = "Service Principal [$ServicePrincipalId] to Role [$roleDefinitionId]"
 
         if ($PSCmdlet.ShouldProcess($target, "Assign service principal to role")) {
             # Use PIM role assignment request to create an active assignment with proper start date
-            $Null = Invoke-GraphDirectly -Commandlet New-MgRoleManagementDirectoryRoleAssignmentScheduleRequest -M365Environment $M365Environment -Body $body
+            $Null = Invoke-GraphDirectly -Commandlet New-MgRoleManagementDirectoryRoleAssignmentScheduleRequest -Body $body
 
             # Get the role definition name
-            $RoleName = (Invoke-GraphDirectly -Commandlet Get-MgRoleManagementDirectoryRoleDefinition -M365Environment $M365Environment -id $roleDefinitionID).value.DisplayName
+            $RoleName = (Invoke-GraphDirectly -Commandlet Get-MgRoleManagementDirectoryRoleDefinition -id $roleDefinitionID).value.DisplayName
             Write-Output "Assigned service principal to role: $RoleName (Active assignment with start date)"
         }
     } catch {
@@ -537,18 +508,15 @@ function Get-ScubaGearAppRoleID {
     .PARAMETER ScubaGearSPPermissions
         The permissions that are required for the ScubaGear application. Current permissions are defined in the ScubaGearApiCatalog.json file.
 
-    .PARAMETER M365Environment
-        Used to define the environment that the application will be created in. The options are commercial, gcc, gcchigh, dod
-
     .PARAMETER SkipConnect
         Used to skip the connection to Microsoft Graph.
 
     .EXAMPLE
-        Get-ScubaGearAppRoleID -ScubaGearSPPermissions $ScubaGearSPPermissions -M365Environment commercial
+        Get-ScubaGearAppRoleID -ScubaGearSPPermissions $ScubaGearSPPermissions
         This example will retrieve the AppRole IDs for the permissions specified in the ScubaGearSPPermissions parameter.
 
     .EXAMPLE
-        Get-ScubaGearAppRoleID -ScubaGearSPPermissions $ScubaGearSPPermissions -M365Environment commercial -SkipConnect
+        Get-ScubaGearAppRoleID -ScubaGearSPPermissions $ScubaGearSPPermissions -SkipConnect
         This example will retrieve the AppRole IDs for the permissions specified in the ScubaGearSPPermissions parameter and skip the connection to Microsoft Graph.
 
     .OUTPUTS
@@ -568,20 +536,14 @@ function Get-ScubaGearAppRoleID {
         [ValidateNotNullOrEmpty()]
         [object]$ScubaGearSPPermissions,
 
-        [Parameter(Mandatory = $true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod", IgnoreCase = $True)]
-        [string]$M365Environment,
-
         [Parameter(Mandatory = $false)]
         [switch]$SkipConnect
     )
 
-    $M365Environment = $M365Environment.ToLower()
-
     # Only connect if not skipping connection
     if (-not $SkipConnect) {
         try {
-            $Null = Connect-GraphHelper -M365Environment $M365Environment -Scopes @("RoleManagement.Read.Directory")
+            $Null = Connect-GraphHelper -Scopes @("RoleManagement.Read.Directory")
             Write-Verbose "Connected to Microsoft Graph in Get-ScubaGearAppRoleID"
         } catch {
             Write-Warning "Failed to connect to Microsoft Graph: $($_.Exception.Message)"
@@ -592,7 +554,7 @@ function Get-ScubaGearAppRoleID {
 
     $AppRoleIDs = @()
 
-    # GCC High/DoD list Exchange.ManageAsApp under two resource app IDs; each needs its own lookup
+    # A permission can be listed under more than one resource app ID; each needs its own lookup
     $expandedPermissions = foreach ($permission in $ScubaGearSPPermissions) {
         foreach ($resourceId in @($permission.resourceAPIAppId)) {
             [PSCustomObject]@{
@@ -612,7 +574,7 @@ function Get-ScubaGearAppRoleID {
         try {
             # Fetch the service principal for this resource API
             Write-Verbose "Fetching service principal for $resourceAPIAppId"
-            $ProductResource = (Invoke-GraphDirectly -Commandlet Get-MgServicePrincipal -M365Environment $M365Environment -queryParams @{
+            $ProductResource = (Invoke-GraphDirectly -Commandlet Get-MgServicePrincipal -queryParams @{
                 '$filter' = "appId eq '$resourceAPIAppId'"
             }).Value
 
@@ -667,11 +629,8 @@ function Set-AppRegistrationPermission {
     .PARAMETER ScubaGearSPPermissions
         The permissions that are required for the ScubaGear application. Current permissions are defined in the ScubaGearApiCatalog.json file.
 
-    .PARAMETER M365Environment
-        Used to define the environment that the application will be created in. The options are commercial, gcc, gcchigh, dod
-
     .EXAMPLE
-        Set-AppRegistrationPermission -AppID "AppID" -ScubaGearSPPermissions $ScubaGearSPPermissions -M365Environment commercial
+        Set-AppRegistrationPermission -AppID "AppID" -ScubaGearSPPermissions $ScubaGearSPPermissions
 
         This example will update the app registration with the required permissions.
 
@@ -693,20 +652,14 @@ function Set-AppRegistrationPermission {
         [ValidateNotNullOrEmpty()]
         [array]$ScubaGearSPPermissions,
 
-        [Parameter(Mandatory = $true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod", IgnoreCase = $True)]
-        [string]$M365Environment,
-
         [Parameter(Mandatory = $false)]
         [switch]$SkipConnect
     )
 
-    $M365Environment = $M365Environment.ToLower()
-
     # Connect to Microsoft Graph
     if (-not $SkipConnect) {
         try {
-            $Null = Connect-GraphHelper -M365Environment $M365Environment -Scopes @("Application.ReadWrite.All", "AppRoleAssignment.ReadWrite.All")
+            $Null = Connect-GraphHelper -Scopes @("Application.ReadWrite.All", "AppRoleAssignment.ReadWrite.All")
             Write-Verbose "Successfully connected to Microsoft Graph"
         }
         catch {
@@ -718,12 +671,12 @@ function Set-AppRegistrationPermission {
 
     try {
         # Get the app registration
-        $appResponse = (Invoke-GraphDirectly -Commandlet Get-MgBetaApplication -M365Environment $M365Environment -queryParams @{
+        $appResponse = (Invoke-GraphDirectly -Commandlet Get-MgBetaApplication -queryParams @{
             '$filter' = "appId eq '$AppID'"
         }).Value
 
         if ($appResponse) {
-            # GCC High/DoD list Exchange.ManageAsApp under two resource app IDs; each needs its own entry
+            # A permission can be listed under more than one resource app ID; each needs its own entry
             $ScubaGearSPPermissions = @(foreach ($permission in $ScubaGearSPPermissions) {
                 foreach ($resourceId in @($permission.resourceAPIAppId)) {
                     [PSCustomObject]@{
@@ -752,7 +705,7 @@ function Set-AppRegistrationPermission {
                 $resourceAppIds[$resourceAppId] = $true
 
                 # Get the service principal for this resource API
-                $resourceSP = (Invoke-GraphDirectly -Commandlet Get-MgServicePrincipal -M365Environment $M365Environment -queryParams @{
+                $resourceSP = (Invoke-GraphDirectly -Commandlet Get-MgServicePrincipal -queryParams @{
                     '$filter' = "appId eq '$resourceAppId'"
                 }).Value
 
@@ -804,19 +757,19 @@ function Set-AppRegistrationPermission {
                 }
 
                 # Invoke-GraphDirectly will use PATCH method and update the app registration with the new permissions
-                Invoke-GraphDirectly -Commandlet Update-MgApplication -Body $Body -M365Environment $M365Environment -id $($appResponse.id)
+                Invoke-GraphDirectly -Commandlet Update-MgApplication -Body $Body -id $($appResponse.id)
 
                 Write-Output "Updated app registration with required permissions configuration"
 
                 # Get the service principal for the app registration
-                $servicePrincipal = (Invoke-GraphDirectly -Commandlet Get-MgServicePrincipal -M365Environment $M365Environment -queryParams @{
+                $servicePrincipal = (Invoke-GraphDirectly -Commandlet Get-MgServicePrincipal -queryParams @{
                     '$filter' = "appId eq '$AppID'"
                 }).Value
 
                 # For each resource in requiredResourceAccess, create app role assignments
                 foreach ($resource in $requiredResourceAccess) {
                     # Get the resource service principal
-                    $resourceSP = (Invoke-GraphDirectly -Commandlet Get-MgServicePrincipal -M365Environment $M365Environment -queryParams @{
+                    $resourceSP = (Invoke-GraphDirectly -Commandlet Get-MgServicePrincipal -queryParams @{
                         '$filter' = "appId eq '$($resource.resourceAppId)'"
                     }).Value
 
@@ -836,7 +789,7 @@ function Set-AppRegistrationPermission {
 
                             # Create the app role assignment
                             try {
-                                Invoke-GraphDirectly -Commandlet New-MgServicePrincipalAppRoleAssignedTo -Body $body -M365Environment $M365Environment -id $($servicePrincipal.id)
+                                Invoke-GraphDirectly -Commandlet New-MgServicePrincipalAppRoleAssignedTo -Body $body -id $($servicePrincipal.id)
 
                                 $permName = ($resourceSP.AppRoles | Where-Object { $_.id -eq $permission.id }).Value
                                 Write-Output "Granted admin consent for: $permName"
@@ -879,26 +832,22 @@ function Get-ScubaGearAppPermission {
     .PARAMETER AppID
         Used to define the AppID of the service principal that will be checked for permissions. This is the Application (client) ID of the app registration.
 
-    .PARAMETER M365Environment
-        Used to define the environment that the application will be created in. The options are commercial, gcc, gcchigh, dod
-
     .PARAMETER ProductNames
         This allows you to define which products that the Service Principal will be assessing and only compare against those needed permissions.
         Valid options are: 'aad', 'exo', 'sharepoint', 'teams', 'powerplatform', 'securitysuite', '*' (which includes all products)
 
     .EXAMPLE
-        Get-ScubaGearAppPermission -AppID "AppID" -M365Environment commercial -ProductNames 'aad'
+        Get-ScubaGearAppPermission -AppID "AppID" -ProductNames 'aad'
 
     .EXAMPLE
-        Get-ScubaGearAppPermission -AppID "AppID" -M365Environment gcchigh -ProductNames 'aad', 'exo'
+        Get-ScubaGearAppPermission -AppID "AppID" -ProductNames 'aad', 'exo'
 
     .EXAMPLE
-        Get-ScubaGearAppPermission -AppID "AppID" -M365Environment dod -ProductNames '*'
+        Get-ScubaGearAppPermission -AppID "AppID" -ProductNames '*'
 
     .OUTPUTS
         PSCustomObject with PSTypeName 'SCuBA.Permissions' containing:
         - AppID: The application ID
-        - M365Environment: The environment
         - ProductNames: Products being assessed
         - MissingPermissions: Array of missing permissions
         - ExtraPermissions: Array of extra permissions
@@ -924,20 +873,14 @@ function Get-ScubaGearAppPermission {
         })]
         [string]$AppID,
 
-        [Parameter(Mandatory = $true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod", IgnoreCase = $True)]
-        [string]$M365Environment,
-
         [Parameter(Mandatory = $false)]
         [ValidateSet("aad", "exo", "sharepoint", "teams", "powerplatform", "securitysuite", '*', IgnoreCase = $True)]
         [string[]]$ProductNames = '*'
     )
 
-    $M365Environment = $M365Environment.ToLower()
-
     try {
         # Connect to Microsoft Graph
-        $Null = Connect-GraphHelper -M365Environment $M365Environment -Scopes @("Application.Read.All", "RoleManagement.Read.Directory")
+        $Null = Connect-GraphHelper -Scopes @("Application.Read.All", "RoleManagement.Read.Directory")
     }
     catch {
         Write-Error "Failed to connect to Microsoft Graph: $($_.Exception.Message)"
@@ -950,11 +893,11 @@ function Get-ScubaGearAppPermission {
     }
 
     # Get permissions and roles (these are local operations)
-    $ScubaGearSPPermissions = Get-ServicePrincipalPermissions -Environment $M365Environment
+    $ScubaGearSPPermissions = Get-ServicePrincipalPermissions
     $ScubaGearSPRole = Get-ScubaGearServicePrincipalRole -Product $ProductNames
 
     # STEP 1: Get the service principal (needed to get its ID)
-    $SP = (Invoke-GraphDirectly -Commandlet Get-MgServicePrincipal -M365Environment $M365Environment -queryParams @{
+    $SP = (Invoke-GraphDirectly -Commandlet Get-MgServicePrincipal -queryParams @{
         '$filter' = "appId eq '$AppID'"
     }).Value
 
@@ -964,10 +907,10 @@ function Get-ScubaGearAppPermission {
     }
 
     # Check Power Platform registration - always check to report current status
-    $PowerPlatformCheck = Test-PowerPlatformAppRegistration -AppID $AppID -TenantId $SP.AppOwnerOrganizationId -M365Environment $M365Environment
+    $PowerPlatformCheck = Test-PowerPlatformAppRegistration -AppID $AppID -TenantId $SP.AppOwnerOrganizationId
 
     # STEP 2: Get the application registration
-    $appReg = (Invoke-GraphDirectly -Commandlet Get-MgBetaApplication -M365Environment $M365Environment -queryParams @{
+    $appReg = (Invoke-GraphDirectly -Commandlet Get-MgBetaApplication -queryParams @{
         '$filter' = "appId eq '$AppID'"
     }).Value
 
@@ -977,10 +920,10 @@ function Get-ScubaGearAppPermission {
     }
 
     # STEP 3: Get app role assignments
-    $SPPermsApplication = (Invoke-GraphDirectly -Commandlet Get-MgServicePrincipalAppRoleAssignment -M365Environment $M365Environment -id $SP.Id).Value
+    $SPPermsApplication = (Invoke-GraphDirectly -Commandlet Get-MgServicePrincipalAppRoleAssignment -id $SP.Id).Value
 
     # STEP 4: Get OAuth2 permission grants
-    $SPPermsDelegatedConsented = (Invoke-GraphDirectly -Commandlet Get-MgServicePrincipalOauth2PermissionGrant -M365Environment $M365Environment -id $SP.Id).Value
+    $SPPermsDelegatedConsented = (Invoke-GraphDirectly -Commandlet Get-MgServicePrincipalOauth2PermissionGrant -id $SP.Id).Value
 
     # STEP 3: Collect unique resource IDs - OPTIMIZATION: Use hashtable for O(1) lookups
     Write-Verbose "Collecting unique resource IDs from app role assignments"
@@ -1059,7 +1002,7 @@ function Get-ScubaGearAppPermission {
 
     if ($resourceBatchRequests.Count -gt 0) {
         Write-Verbose "Executing batch request for $($resourceBatchRequests.Count) resource service principals"
-        $resourceResults = Invoke-GraphBatchRequest -Requests $resourceBatchRequests -M365Environment $M365Environment
+        $resourceResults = Invoke-GraphBatchRequest -Requests $resourceBatchRequests
 
         # Parse resource results and build caches - OPTIMIZATION: Keep as hashtables, no PSCustomObject conversion
         Write-Verbose "Parsing resource service principal results"
@@ -1113,11 +1056,11 @@ function Get-ScubaGearAppPermission {
 
     # Create permissions object with SkipConnect to avoid redundant connections
     Write-Verbose "Getting ScubaGear app role IDs"
-    $AppRoleIDs = Get-ScubaGearAppRoleID -ScubaGearSPPermissions $ScubaGearSPPermissions -M365Environment $M365Environment -SkipConnect
+    $AppRoleIDs = Get-ScubaGearAppRoleID -ScubaGearSPPermissions $ScubaGearSPPermissions -SkipConnect
 
     # Compare permissions with SkipConnect and cached data
     Write-Verbose "Comparing service principal permissions"
-    $SPComparePerms = Compare-ScubaGearPermission -AppRoleIDs $AppRoleIDs -M365Environment $M365Environment -SPPerms $SPPermsApplication -ProductNames $ProductNames -SkipConnect
+    $SPComparePerms = Compare-ScubaGearPermission -AppRoleIDs $AppRoleIDs -SPPerms $SPPermsApplication -ProductNames $ProductNames -SkipConnect
 
     # All permissions missing from actual grants go in MissingPermissions
     # Add InManifest property to help Set-ScubaGearAppPermission know what to do
@@ -1304,7 +1247,7 @@ function Get-ScubaGearAppPermission {
     # Compare the service principal to the directory roles
     if($Null -ne $ScubaGearSPRole) {
         Write-Verbose "Comparing service principal roles"
-        $SPRoleAssignment = Compare-ScubaGearRole -ServicePrincipalID $SP.Id -Roles $ScubaGearSPRole -M365Environment $M365Environment -SkipConnect
+        $SPRoleAssignment = Compare-ScubaGearRole -ServicePrincipalID $SP.Id -Roles $ScubaGearSPRole -SkipConnect
     }
 
     # Check if Power Platform is registered (only if it's in the product list)
@@ -1382,7 +1325,6 @@ function Get-ScubaGearAppPermission {
     $InputObject = [PSCustomObject]@{
         PSTypeName               = 'SCuBA.Permissions'
         AppID                    = $AppID
-        M365Environment          = $M365Environment
         ProductNames             = $ProductNames
         ServicePrincipalID       = $SP.Id
         MissingPermissions       = $SPMissingPerms
@@ -1403,7 +1345,7 @@ function Get-ScubaGearAppPermission {
     if($InputObject.MissingPermissions -or $InputObject.PermissionsNotInManifest -or $InputObject.ExtraPermissions -or $InputObject.MissingRoles -or $InputObject.DelegatedPermissions -or ($InputObject.PowerPlatformRegistered -eq $false -and $InputObject.ProductNames -contains 'powerplatform') -or ($InputObject.PowerPlatformRegistered -eq $true -and $InputObject.ProductNames -notcontains 'powerplatform')) {
         # Add new property to $InputObject for FixPermissionIssues
         $ProductNamesString = ($ProductNames | ForEach-Object { "'$_'" }) -join ', '
-        $InputObject | Add-Member -MemberType NoteProperty -Name FixPermissionIssues -Value "Get-ScubaGearAppPermission -AppID $AppID -M365Environment $M365Environment -ProductNames $ProductNamesString | Set-ScubaGearAppPermission" -Force
+        $InputObject | Add-Member -MemberType NoteProperty -Name FixPermissionIssues -Value "Get-ScubaGearAppPermission -AppID $AppID -ProductNames $ProductNamesString | Set-ScubaGearAppPermission" -Force
     }
 
     return $InputObject
@@ -1420,30 +1362,26 @@ function Set-ScubaGearAppPermission {
         2. Accept direct parameters for standalone operation (manual mode)
 
     .PARAMETER InputObject
-        The object output from Get-ScubaGearAppPermission, containing AppID, M365Environment, MissingPermissions, and MissingRoles.
+        The object output from Get-ScubaGearAppPermission, containing AppID, MissingPermissions, and MissingRoles.
         Used when piping from Get-ScubaGearAppPermission.
 
     .PARAMETER AppID
         The Application (client) ID of the service principal. Required when not using pipeline.
-
-    .PARAMETER M365Environment
-        The Microsoft 365 environment. Required when not using pipeline.
-        Valid values are: commercial, gcc, gcchigh, dod
 
     .PARAMETER ProductNames
         Products to configure permissions for. Required when not using pipeline.
         Valid values are: 'aad', 'exo', 'sharepoint', 'teams', 'powerplatform', 'securitysuite', '*'
 
     .EXAMPLE
-        Get-ScubaGearAppPermission -AppID "AppID" -M365Environment commercial -ProductNames "aad" | Set-ScubaGearAppPermission
+        Get-ScubaGearAppPermission -AppID "AppID" -ProductNames "aad" | Set-ScubaGearAppPermission
         Pipeline mode - uses InputObject from Get-ScubaGearAppPermission
 
     .EXAMPLE
-        Set-ScubaGearAppPermission -AppID "00000000-0000-0000-0000-000000000000" -M365Environment commercial -ProductNames 'aad', 'exo'
+        Set-ScubaGearAppPermission -AppID "00000000-0000-0000-0000-000000000000" -ProductNames 'aad', 'exo'
         Standalone mode - directly fix permissions for specified products
 
     .EXAMPLE
-        Set-ScubaGearAppPermission -AppID "AppID" -M365Environment commercial -ProductNames '*' -WhatIf
+        Set-ScubaGearAppPermission -AppID "AppID" -ProductNames '*' -WhatIf
         Standalone mode with WhatIf - shows what changes would be made
 
     .OUTPUTS
@@ -1481,13 +1419,6 @@ function Set-ScubaGearAppPermission {
         [string]$AppID,
 
         [Parameter(
-            Mandatory = $true,
-            ParameterSetName = 'Standalone'
-        )]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod", IgnoreCase = $True)]
-        [string]$M365Environment,
-
-        [Parameter(
             Mandatory = $false,
             ParameterSetName = 'Standalone'
         )]
@@ -1508,7 +1439,7 @@ function Set-ScubaGearAppPermission {
 
             # Call Get-ScubaGearAppPermission to build the InputObject
             try {
-                $InputObject = Get-ScubaGearAppPermission -AppID $AppID -M365Environment $M365Environment -ProductNames $ProductNames
+                $InputObject = Get-ScubaGearAppPermission -AppID $AppID -ProductNames $ProductNames
 
                 if (-not $InputObject) {
                     Write-Warning "Failed to retrieve current permissions for AppID $AppID"
@@ -1526,7 +1457,6 @@ function Set-ScubaGearAppPermission {
 
         # Lets set some variables
         $AppID = $InputObject.AppID
-        $M365Environment = $InputObject.M365Environment
         $MissingPermissions = $InputObject.MissingPermissions
         $PermissionsNotInManifest = $InputObject.PermissionsNotInManifest
         $ExtraPermissions = $InputObject.ExtraPermissions
@@ -1540,8 +1470,8 @@ function Set-ScubaGearAppPermission {
         $AppRoleIDs = $InputObject.AppRoleIDs
         $PowerPlatformRegistered = $InputObject.PowerPlatformRegistered
 
-        if (-not $AppID -or -not $M365Environment) {
-            Write-Warning "AppID and M365Environment are required."
+        if (-not $AppID) {
+            Write-Warning "AppID is required."
             return
         }
 
@@ -1571,7 +1501,7 @@ function Set-ScubaGearAppPermission {
         if (-not $WhatIfPreference) {
             try {
                 $allScopes = @("Application.ReadWrite.All", "AppRoleAssignment.ReadWrite.All", "RoleManagement.ReadWrite.Directory")
-                $Null = Connect-GraphHelper -M365Environment $M365Environment -Scopes $allScopes
+                $Null = Connect-GraphHelper -Scopes $allScopes
                 Write-Verbose "Successfully connected to Microsoft Graph"
             } catch {
                 Write-Warning "Failed to connect to Microsoft Graph: $($_.Exception.Message)"
@@ -1579,7 +1509,7 @@ function Set-ScubaGearAppPermission {
             }
         }
 
-        $target = "Service Principal [$AppID] in $M365Environment"
+        $target = "Service Principal [$AppID]"
 
         # STEP 1: Remove delegated permissions
         if ($delegatedPermissions -ne $false -and $hasDelegatedPerms) {
@@ -1593,7 +1523,7 @@ function Set-ScubaGearAppPermission {
 
                         foreach ($grant in $CurrentDelegatedGrants) {
                             try {
-                                Invoke-GraphDirectly -Commandlet Remove-MgOauth2PermissionGrant -M365Environment $M365Environment -id $grant.Id
+                                Invoke-GraphDirectly -Commandlet Remove-MgOauth2PermissionGrant -id $grant.Id
                                 Write-Verbose "Removed OAuth2 grant: $($grant.Id) with scopes: $($grant.Scope)"
                             } catch {
                                 Write-Warning "Failed to remove OAuth2 grant $($grant.Id): $($_.Exception.Message)"
@@ -1604,7 +1534,7 @@ function Set-ScubaGearAppPermission {
 
                     # Part 2: Remove delegated (Scope) permissions from app registration manifest
                     Write-Verbose "Removing delegated (Scope type) permissions from app registration manifest"
-                    $appResponse = (Invoke-GraphDirectly -Commandlet Get-MgBetaApplication -M365Environment $M365Environment -queryParams @{
+                    $appResponse = (Invoke-GraphDirectly -Commandlet Get-MgBetaApplication -queryParams @{
                         '$filter' = "appId eq '$AppID'"
                     }).Value
 
@@ -1638,7 +1568,7 @@ function Set-ScubaGearAppPermission {
                             requiredResourceAccess = $updatedResourceAccess
                         }
 
-                        $null =Invoke-GraphDirectly -Commandlet Update-MgApplication -Body $Body -M365Environment $M365Environment -id $appResponse.id
+                        $null =Invoke-GraphDirectly -Commandlet Update-MgApplication -Body $Body -id $appResponse.id
                         Write-Output "Removed delegated permissions from app registration manifest"
                     }
                 } catch {
@@ -1660,7 +1590,7 @@ function Set-ScubaGearAppPermission {
                     # Part 1: Remove app role assignments (admin consent) - only for consented extra permissions
                     if ($ExtraPermissionsDetails -ne $false -and @($ExtraPermissionsDetails).Count -gt 0) {
                         foreach ($extraPerm in $ExtraPermissionsDetails) {
-                            $deleteUri = (Get-ScubaGearGraphEndpoint -CmdletName Remove-MgServicePrincipalAppRoleAssignment -Environment $M365Environment -Id $ServicePrincipalID) + '/' + $extraPerm.AssignmentId
+                            $deleteUri = (Get-ScubaGearGraphEndpoint -CmdletName Remove-MgServicePrincipalAppRoleAssignment -Id $ServicePrincipalID) + '/' + $extraPerm.AssignmentId
                             Invoke-GraphDirectly -Uri $deleteUri -Method DELETE
                             Write-Output "Removed consented extra permission: $($extraPerm.PermissionName)"
                         }
@@ -1668,7 +1598,7 @@ function Set-ScubaGearAppPermission {
 
                     # Part 2: Remove ALL extra permissions from app registration manifest
                     Write-Verbose "Removing extra permissions from app registration manifest"
-                    $appResponse = (Invoke-GraphDirectly -Commandlet Get-MgBetaApplication -M365Environment $M365Environment -queryParams @{
+                    $appResponse = (Invoke-GraphDirectly -Commandlet Get-MgBetaApplication -queryParams @{
                         '$filter' = "appId eq '$AppID'"
                     }).Value
 
@@ -1701,7 +1631,7 @@ function Set-ScubaGearAppPermission {
 
                             # Get the resource service principal to resolve permission names
                             Write-Verbose "Querying resource SP for AppId: $resAppId"
-                            $resourceSPResult = Invoke-GraphDirectly -Commandlet Get-MgServicePrincipal -M365Environment $M365Environment -queryParams @{ '$filter' = "appId eq '$resAppId'" }
+                            $resourceSPResult = Invoke-GraphDirectly -Commandlet Get-MgServicePrincipal -queryParams @{ '$filter' = "appId eq '$resAppId'" }
                             $resourceSP = if ($resourceSPResult.Value) { $resourceSPResult.Value[0] } else { $resourceSPResult }
 
                             if ($resourceSP -and $resourceSP.appRoles) {
@@ -1764,7 +1694,7 @@ function Set-ScubaGearAppPermission {
                             requiredResourceAccess = $updatedResourceAccess
                         }
 
-                        $null = Invoke-GraphDirectly -Commandlet Update-MgApplication -Body $Body -M365Environment $M365Environment -id $appResponse.id
+                        $null = Invoke-GraphDirectly -Commandlet Update-MgApplication -Body $Body -id $appResponse.id
 
                         foreach ($permName in $extraPermNames) {
                             Write-Output "Removed extra permission from manifest: $permName"
@@ -1788,7 +1718,7 @@ function Set-ScubaGearAppPermission {
                     Write-Verbose "Adding granted permissions to manifest"
 
                     # Get the app registration
-                    $appResponse = (Invoke-GraphDirectly -Commandlet Get-MgBetaApplication -M365Environment $M365Environment -queryParams @{
+                    $appResponse = (Invoke-GraphDirectly -Commandlet Get-MgBetaApplication -queryParams @{
                         '$filter' = "appId eq '$AppID'"
                     }).Value
 
@@ -1858,7 +1788,7 @@ function Set-ScubaGearAppPermission {
                             requiredResourceAccess = $updatedResourceAccess
                         }
 
-                        $null = Invoke-GraphDirectly -Commandlet Update-MgApplication -Body $Body -M365Environment $M365Environment -id $appResponse.id
+                        $null = Invoke-GraphDirectly -Commandlet Update-MgApplication -Body $Body -id $appResponse.id
 
                         foreach ($permName in $PermissionsNotInManifest) {
                             Write-Output "Added granted permission to manifest: $permName"
@@ -1888,7 +1818,7 @@ function Set-ScubaGearAppPermission {
 
                     # STEP 1: Update the app registration manifest for permissions not already in it
                     if ($permsToAdd.Count -gt 0) {
-                        $appResponse = (Invoke-GraphDirectly -Commandlet Get-MgBetaApplication -M365Environment $M365Environment -queryParams @{
+                        $appResponse = (Invoke-GraphDirectly -Commandlet Get-MgBetaApplication -queryParams @{
                             '$filter' = "appId eq '$AppID'"
                         }).Value
 
@@ -1946,7 +1876,7 @@ function Set-ScubaGearAppPermission {
                                 requiredResourceAccess = $updatedResourceAccess
                             }
 
-                            $null = Invoke-GraphDirectly -Commandlet Update-MgApplication -Body $Body -M365Environment $M365Environment -id $appResponse.id
+                            $null = Invoke-GraphDirectly -Commandlet Update-MgApplication -Body $Body -id $appResponse.id
                             Write-Verbose "Updated app registration manifest with missing permissions"
                         }
                     }
@@ -1958,7 +1888,7 @@ function Set-ScubaGearAppPermission {
                         $resourceAPIAppId = $resourceGroup.Name
 
                         # Get the resource service principal
-                        $resourceSP = (Invoke-GraphDirectly -Commandlet Get-MgServicePrincipal -M365Environment $M365Environment -queryParams @{
+                        $resourceSP = (Invoke-GraphDirectly -Commandlet Get-MgServicePrincipal -queryParams @{
                             '$filter' = "appId eq '$resourceAPIAppId'"
                         }).Value
 
@@ -1976,7 +1906,7 @@ function Set-ScubaGearAppPermission {
                             }
 
                             try {
-                                $null = Invoke-GraphDirectly -Commandlet New-MgServicePrincipalAppRoleAssignedTo -Body $body -M365Environment $M365Environment -id $ServicePrincipalID
+                                $null = Invoke-GraphDirectly -Commandlet New-MgServicePrincipalAppRoleAssignedTo -Body $body -id $ServicePrincipalID
                                 Write-Output "Added missing permission: $($missingPerm.Permission)"
                             } catch {
                                 if ($_.Exception.Message -match "Permission entry already exists") {
@@ -1998,7 +1928,7 @@ function Set-ScubaGearAppPermission {
         # STEP 2d: Handle case where NO permissions exist at all (add all required)
         if ($CurrentPermissions.Count -eq 0 -and $MissingPermissions -eq $false) {
             if ($PSCmdlet.ShouldProcess($target, "Initialize permissions (no current permissions found)")) {
-                Set-AppRegistrationPermission -AppID $AppID -ScubaGearSPPermissions $ScubaGearSPPermissions -M365Environment $M365Environment
+                Set-AppRegistrationPermission -AppID $AppID -ScubaGearSPPermissions $ScubaGearSPPermissions
             } else {
                 Write-Output "WhatIf: Would initialize permissions for Application ID: $AppID"
             }
@@ -2008,9 +1938,9 @@ function Set-ScubaGearAppPermission {
         if ($MissingRoles -ne $false -and @($MissingRoles).Count -gt 0) {
             foreach ($role in $MissingRoles) {
                 if ($PSCmdlet.ShouldProcess($target, "Assign directory role '$role'")) {
-                    $roleDef = (Invoke-GraphDirectly -Commandlet Get-MgRoleManagementDirectoryRoleDefinition -M365Environment $M365Environment -queryParams @{ '$filter' = "displayName eq '$role'" }).Value
+                    $roleDef = (Invoke-GraphDirectly -Commandlet Get-MgRoleManagementDirectoryRoleDefinition -queryParams @{ '$filter' = "displayName eq '$role'" }).Value
                     if ($roleDef) {
-                        Set-ScubaGearRole -ServicePrincipalID $ServicePrincipalID -roleDefinitionID $roleDef.Id -M365Environment $M365Environment
+                        Set-ScubaGearRole -ServicePrincipalID $ServicePrincipalID -roleDefinitionID $roleDef.Id
                         Write-Output "Assigned service principal to role: $role"
                     } else {
                         Write-Warning "Role definition not found for: $role"
@@ -2029,12 +1959,12 @@ function Set-ScubaGearAppPermission {
 
                     # This session only has application and role permissions, which cannot read the organization,
                     # so take the tenant from the service principal, the same way the registration step below does.
-                    $sp = (Invoke-GraphDirectly -Commandlet Get-MgServicePrincipal -M365Environment $M365Environment -queryParams @{
+                    $sp = (Invoke-GraphDirectly -Commandlet Get-MgServicePrincipal -queryParams @{
                         '$filter' = "id eq '$ServicePrincipalID'"
                     }).Value
 
                     if ($sp) {
-                        Set-PowerPlatformAppRegistration -AppID $AppID -TenantId $sp.AppOwnerOrganizationId -M365Environment $M365Environment -Remove
+                        Set-PowerPlatformAppRegistration -AppID $AppID -TenantId $sp.AppOwnerOrganizationId -Remove
                         Write-Output "Successfully removed Power Platform registration"
                     } else {
                         Write-Warning "Could not retrieve tenant ID for Power Platform registration removal"
@@ -2053,7 +1983,7 @@ function Set-ScubaGearAppPermission {
             if ($PSCmdlet.ShouldProcess($target, "Register with Power Platform")) {
                 try {
                     # Get tenant ID from the service principal
-                    $sp = (Invoke-GraphDirectly -Commandlet Get-MgServicePrincipal -M365Environment $M365Environment -queryParams @{
+                    $sp = (Invoke-GraphDirectly -Commandlet Get-MgServicePrincipal -queryParams @{
                         '$filter' = "id eq '$ServicePrincipalID'"
                     }).Value
 
@@ -2061,7 +1991,7 @@ function Set-ScubaGearAppPermission {
                         $TenantId = $sp.AppOwnerOrganizationId
                         Write-Verbose "Attempting to register with Power Platform"
 
-                        Set-PowerPlatformAppRegistration -AppID $AppID -TenantId $TenantId -M365Environment $M365Environment
+                        Set-PowerPlatformAppRegistration -AppID $AppID -TenantId $TenantId
                         Write-Output "Successfully registered with Power Platform"
                     } else {
                         Write-Warning "Could not retrieve tenant ID for Power Platform registration"
@@ -2097,20 +2027,16 @@ function Get-PowerPlatformAdminToken {
     param (
         [Parameter(Mandatory = $true)]
         [ValidateNotNullOrEmpty()]
-        [string]$TenantId,
-
-        [Parameter(Mandatory = $true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod", IgnoreCase = $true)]
-        [string]$M365Environment
+        [string]$TenantId
     )
 
     # Azure PowerShell well-known public client ID, used for delegated admin auth (same as Connection.psm1).
     $ClientIdHash = [ScubaConfig]::ScubaDefault('AuthenticationClientIdHashtable')
     $PPClientId = $ClientIdHash.powerplatform
-    $Scope      = Get-PowerPlatformScope -M365Environment $M365Environment
-    $BaseUrl    = Get-PowerPlatformBaseUrl -M365Environment $M365Environment
+    $Scope      = Get-PowerPlatformScope
+    $BaseUrl    = Get-PowerPlatformBaseUrl
 
-    $AccessToken = Get-MsalAccessToken -Scope $Scope -ClientId $PPClientId -Tenant $TenantId -M365Environment $M365Environment
+    $AccessToken = Get-MsalAccessToken -Scope $Scope -ClientId $PPClientId -Tenant $TenantId
 
     return [PSCustomObject]@{
         BaseUrl     = $BaseUrl
@@ -2133,20 +2059,16 @@ function Set-PowerPlatformAppRegistration {
     .PARAMETER TenantId
         The tenant ID where the service principal exists.
 
-    .PARAMETER M365Environment
-        Used to define the environment that the application will be created in. The options are commercial, gcc, gcchigh, dod
-        The function will automatically set the BAP endpoint based on the provided environment.
-
     .PARAMETER Remove
         Removes the Power Platform registration instead of creating it. Removing an app that isn't registered still succeeds.
 
     .EXAMPLE
-        Set-PowerPlatformAppRegistration -AppId "00000000-0000-0000-0000-000000000000" -TenantId "11111111-1111-1111-1111-111111111111" -M365Environment gcc
+        Set-PowerPlatformAppRegistration -AppId "00000000-0000-0000-0000-000000000000" -TenantId "11111111-1111-1111-1111-111111111111"
 
-        Registers the service principal with the GCC environment of Power Platform.
+        Registers the service principal with Power Platform.
 
     .EXAMPLE
-        Set-PowerPlatformAppRegistration -AppId "00000000-0000-0000-0000-000000000000" -TenantId "11111111-1111-1111-1111-111111111111" -M365Environment commercial -Remove
+        Set-PowerPlatformAppRegistration -AppId "00000000-0000-0000-0000-000000000000" -TenantId "11111111-1111-1111-1111-111111111111" -Remove
 
         Removes the service principal's Power Platform registration.
 
@@ -2170,10 +2092,6 @@ function Set-PowerPlatformAppRegistration {
         [ValidateNotNullOrEmpty()]
         [string]$TenantId,
 
-        [Parameter(Mandatory = $true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod", IgnoreCase = $true)]
-        [string]$M365Environment,
-
         [Parameter(Mandatory = $false)]
         [switch]$Remove
     )
@@ -2181,7 +2099,7 @@ function Set-PowerPlatformAppRegistration {
     $Method = if ($Remove) { 'DELETE' } else { 'PUT' }
     Write-Verbose "Sending $Method for App ID $AppID Power Platform registration"
 
-    $Token = Get-PowerPlatformAdminToken -TenantId $TenantId -M365Environment $M365Environment
+    $Token = Get-PowerPlatformAdminToken -TenantId $TenantId
 
     # BAP management-app endpoint (see: https://learn.microsoft.com/en-us/power-platform/admin/powerplatform-api-create-service-principal).
     $Endpoint = "/providers/Microsoft.BusinessAppPlatform/adminApplications/$AppID`?api-version=2020-10-01"
@@ -2203,11 +2121,8 @@ function Test-PowerPlatformAppRegistration {
     .PARAMETER TenantId
         The tenant ID where the service principal exists.
 
-    .PARAMETER M365Environment
-        The Microsoft 365 environment. The options are commercial, gcc, gcchigh, dod
-
     .EXAMPLE
-        Test-PowerPlatformAppRegistration -AppId "00000000-0000-0000-0000-000000000000" -TenantId "11111111-1111-1111-1111-111111111111" -M365Environment commercial
+        Test-PowerPlatformAppRegistration -AppId "00000000-0000-0000-0000-000000000000" -TenantId "11111111-1111-1111-1111-111111111111"
 
     .OUTPUTS
         Returns $true if the app is registered, $false otherwise.
@@ -2230,15 +2145,11 @@ function Test-PowerPlatformAppRegistration {
 
         [Parameter(Mandatory = $true)]
         [ValidateNotNullOrEmpty()]
-        [string]$TenantId,
-
-        [Parameter(Mandatory = $true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod", IgnoreCase = $true)]
-        [string]$M365Environment
+        [string]$TenantId
     )
 
     try {
-        $Token = Get-PowerPlatformAdminToken -TenantId $TenantId -M365Environment $M365Environment
+        $Token = Get-PowerPlatformAdminToken -TenantId $TenantId
         $Endpoint = "/providers/Microsoft.BusinessAppPlatform/adminApplications?api-version=2020-10-01"
 
         # List and filter rather than GET by ID, so an unregistered app isn't a noisy 404
@@ -2266,9 +2177,6 @@ function New-ScubaGearServicePrincipal {
     .PARAMETER CertName
         Used to define your certificate name that will be stored on your device and used to interface with the ScubaGear application created in this script. The default is "ScubaGearCert"
 
-    .PARAMETER M365Environment
-        Used to define the environment that the application will be created in. The options are commercial, gcc, gcchigh, dod
-
     .PARAMETER ProductNames
         This allows you to define which products that the Service Principal will be configured for and only apply those needed permissions.
         Valid options are: 'aad', 'exo', 'sharepoint', 'teams', 'powerplatform', 'securitysuite', '*' (which includes all products)
@@ -2280,27 +2188,27 @@ function New-ScubaGearServicePrincipal {
         Used to define the number of months that the certificate will be valid for. The default is 6 months. The maximum is 12 months.
 
     .EXAMPLE
-        New-ScubaGearServicePrincipal -M365Environment commercial -ProductNames 'aad', 'exo'
+        New-ScubaGearServicePrincipal -ProductNames 'aad', 'exo'
 
         Creates a service principal with permissions for AAD and Exchange Online only.
 
     .EXAMPLE
-        New-ScubaGearServicePrincipal -M365Environment commercial -ProductNames '*'
+        New-ScubaGearServicePrincipal -ProductNames '*'
 
         Creates a service principal with permissions for all products.
 
     .EXAMPLE
-        New-ScubaGearServicePrincipal -M365Environment gcchigh -ProductNames 'aad', 'exo', 'powerplatform' -ServicePrincipalName "MyScubaGear"
+        New-ScubaGearServicePrincipal -ProductNames 'aad', 'exo', 'powerplatform' -ServicePrincipalName "MyScubaGear"
 
-        Creates a service principal named "MyScubaGear" with permissions for AAD, Exchange Online, and Power Platform in GCC High.
-
-    .EXAMPLE
-        New-ScubaGearServicePrincipal -M365Environment dod -ProductNames '*' -CertValidityMonths 12
-
-        Creates a service principal with all product permissions and a certificate valid for 12 months in DOD environment.
+        Creates a service principal named "MyScubaGear" with permissions for AAD, Exchange Online, and Power Platform.
 
     .EXAMPLE
-        New-ScubaGearServicePrincipal -M365Environment commercial -ProductNames 'aad', 'sharepoint', 'teams' -CertName "MyCustomCert"
+        New-ScubaGearServicePrincipal -ProductNames '*' -CertValidityMonths 12
+
+        Creates a service principal with all product permissions and a certificate valid for 12 months.
+
+    .EXAMPLE
+        New-ScubaGearServicePrincipal -ProductNames 'aad', 'sharepoint', 'teams' -CertName "MyCustomCert"
 
         Creates a service principal with a custom certificate name for specific products.
 
@@ -2309,7 +2217,6 @@ function New-ScubaGearServicePrincipal {
         - ServicePrincipalName: Display name of the service principal
         - AppId: Application (client) ID
         - ProductNames: Products configured
-        - M365Environment: Target environment
         - CertName: Certificate name
         - CertExpiresOn: Certificate expiration date
         - CertThumbprint: Certificate thumbprint
@@ -2324,10 +2231,6 @@ function New-ScubaGearServicePrincipal {
     param (
         [Parameter(Mandatory=$false)]
         [string]$CertName = "ScubaGearCert-$((Get-Date).ToUniversalTime().ToString('yyyyMMdd-HHmmss'))Z",
-
-        [Parameter(Mandatory=$true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod", IgnoreCase = $True)]
-        [string]$M365Environment,
 
         [Parameter(Mandatory=$false)]
         [ValidateSet("aad", "exo", "sharepoint", "teams", "powerplatform", "securitysuite", '*', IgnoreCase = $True)]
@@ -2353,7 +2256,7 @@ function New-ScubaGearServicePrincipal {
         Write-Verbose "Getting permissions for products: $($ProductNames -join ', ')"
 
         # Get all service principal permissions (aad, exo, sharepoint)
-        $allPermissions = Get-ServicePrincipalPermissions -Environment $M365Environment
+        $allPermissions = Get-ServicePrincipalPermissions
 
         # Filter permissions based on selected products
         # scubaGearProduct is an array on each row, so use -contains instead of -in
@@ -2394,7 +2297,7 @@ Creating new ScubaGear Service Principal with the following configuration:
             try {
                 # Connect to Microsoft Graph
                 try {
-                    $Null = Connect-GraphHelper -M365Environment $M365Environment -Scopes @("Application.ReadWrite.All", "RoleManagement.ReadWrite.Directory", "AppRoleAssignment.ReadWrite.All", "User.Read")
+                    $Null = Connect-GraphHelper -Scopes @("Application.ReadWrite.All", "RoleManagement.ReadWrite.Directory", "AppRoleAssignment.ReadWrite.All", "User.Read")
                     Write-Verbose "Successfully connected to Microsoft Graph"
                 }
                 catch {
@@ -2404,7 +2307,7 @@ Creating new ScubaGear Service Principal with the following configuration:
                 $Body = @{
                     DisplayName = $ServicePrincipalName
                 }
-                $app = Invoke-GraphDirectly -Commandlet New-MgApplication -Body $Body -M365Environment $M365Environment
+                $app = Invoke-GraphDirectly -Commandlet New-MgApplication -Body $Body
 
             # Entra doesn't always update immediately, make sure app exists before we try to update its config
             $appExists = $false
@@ -2413,7 +2316,7 @@ Creating new ScubaGear Service Principal with the following configuration:
             while (!$appExists -and $retryCount -lt $maxRetries) {
                 Start-Sleep -Seconds 2
                 $retryCount++
-                $appExists = (Invoke-GraphDirectly -Commandlet Get-MgBetaApplication -M365Environment $M365Environment -queryParams @{
+                $appExists = (Invoke-GraphDirectly -Commandlet Get-MgBetaApplication -queryParams @{
                     '$filter' = "appId eq '$($app.AppId)'"
                 }).Value
             }
@@ -2422,7 +2325,7 @@ Creating new ScubaGear Service Principal with the following configuration:
             $Body = @{
                 appId = $app.AppId
             }
-            $sp = Invoke-GraphDirectly -Commandlet New-MgServicePrincipal -Body $Body -M365Environment $M365Environment
+            $sp = Invoke-GraphDirectly -Commandlet New-MgServicePrincipal -Body $Body
 
             # Adding a delay to ensure the service principal is fully propagated before proceeding
             Write-Verbose "Waiting for service principal to propagate across Azure AD infrastructure..."
@@ -2433,7 +2336,7 @@ Creating new ScubaGear Service Principal with the following configuration:
                 Start-Sleep -Seconds 3
                 $retryCount++
                 try {
-                    $spCheck = (Invoke-GraphDirectly -Commandlet Get-MgServicePrincipal -M365Environment $M365Environment -queryParams @{
+                    $spCheck = (Invoke-GraphDirectly -Commandlet Get-MgServicePrincipal -queryParams @{
                         '$filter' = "id eq '$($sp.Id)'"
                     }).Value
                     if ($spCheck) {
@@ -2449,7 +2352,7 @@ Creating new ScubaGear Service Principal with the following configuration:
             if ($filteredPermissions.Count -gt 0) {
                 try {
                     Write-Verbose "Setting up API permissions for the application"
-                    $Null = Set-AppRegistrationPermission -AppID $app.AppId -ScubaGearSPPermissions $filteredPermissions -M365Environment $M365Environment -SkipConnect
+                    $Null = Set-AppRegistrationPermission -AppID $app.AppId -ScubaGearSPPermissions $filteredPermissions -SkipConnect
                     Write-Verbose "Successfully assigned API permissions to the application"
                 }
                 catch {
@@ -2464,13 +2367,13 @@ Creating new ScubaGear Service Principal with the following configuration:
                 # Assign service principal to the required roles
                 ForEach ($Role in $PermissionFileRole) {
                     $RoleName = $Role
-                    $roleDefinition = (Invoke-GraphDirectly -Commandlet Get-MgRoleManagementDirectoryRoleDefinition -M365Environment $M365Environment -queryParams @{
+                    $roleDefinition = (Invoke-GraphDirectly -Commandlet Get-MgRoleManagementDirectoryRoleDefinition -queryParams @{
                         '$filter' = "displayName eq '$($RoleName)'"
                     }).Value
 
                     if ($roleDefinition) {
                         # Use the existing Set-ScubaGearRole function
-                        $Null = Set-ScubaGearRole -ServicePrincipalId $SP.Id -roleDefinitionID $roleDefinition.Id -M365Environment $M365Environment -SkipConnect
+                        $Null = Set-ScubaGearRole -ServicePrincipalId $SP.Id -roleDefinitionID $roleDefinition.Id -SkipConnect
                     } else {
                         Write-Warning "Role definition not found for role: $RoleName"
                     }
@@ -2513,7 +2416,7 @@ Creating new ScubaGear Service Principal with the following configuration:
 
         try {
             #Update the application above with the certificate.
-            Invoke-GraphDirectly -Commandlet Update-MgApplication -Body $params -M365Environment $M365Environment -id $app.Id
+            Invoke-GraphDirectly -Commandlet Update-MgApplication -Body $params -id $app.Id
 
             # Output the certificate information to AppInfo object
             $AppInfo = [PSCustomObject]@{
@@ -2521,14 +2424,13 @@ Creating new ScubaGear Service Principal with the following configuration:
                 ServicePrincipalName = $ServicePrincipalName
                 AppId = $app.AppId
                 ProductNames = $ProductNames
-                M365Environment = $M365Environment
                 CertName = $CertName
                 CertExpiresOn = $cert.NotAfter
                 CertThumbprint = $cert.Thumbprint
             }
 
             # Set default display properties
-            Update-TypeData -TypeName 'SCuBA.ServicePrincipal' -DefaultDisplayPropertySet 'ServicePrincipalName', 'AppId', 'ProductNames', 'M365Environment', 'CertName', 'CertExpiresOn', 'CertThumbprint' -Force
+            Update-TypeData -TypeName 'SCuBA.ServicePrincipal' -DefaultDisplayPropertySet 'ServicePrincipalName', 'AppId', 'ProductNames', 'CertName', 'CertExpiresOn', 'CertThumbprint' -Force
         }
         catch {
             Write-Warning "Failed to update application with certificate: $($_.Exception.Message)"
@@ -2542,7 +2444,7 @@ Creating new ScubaGear Service Principal with the following configuration:
                 $TenantID = ($SP).AppOwnerOrganizationID
 
                 Write-Verbose "Setting up Power Platform for the service principal"
-                Set-PowerPlatformAppRegistration -AppID $appId -TenantId $TenantID -M365Environment $M365Environment
+                Set-PowerPlatformAppRegistration -AppID $appId -TenantId $TenantID
                 Write-Verbose "Power Platform setup was successful"
                 $AppInfo | Add-Member -MemberType NoteProperty -Name "PowerPlatformRegistered" -Value $true -Force
             } catch {
@@ -2570,12 +2472,8 @@ function Get-ScubaGearAppCert {
     .PARAMETER AppID
         The Application (client) ID of the app registration.
 
-    .PARAMETER M365Environment
-        The Microsoft 365 environment where the app registration exists.
-        Valid values are: commercial, gcc, gcchigh, dod
-
     .EXAMPLE
-        Get-ScubaGearAppCert -AppID "00000000-0000-0000-0000-000000000000" -M365Environment "commercial"
+        Get-ScubaGearAppCert -AppID "00000000-0000-0000-0000-000000000000"
 
         Lists all certificates for the specified application in the commercial environment.
 
@@ -2583,7 +2481,6 @@ function Get-ScubaGearAppCert {
         PSCustomObject with PSTypeName 'SCuBA.AppCertificate' containing:
         - AppID: The application ID
         - ApplicationName: App display name
-        - M365Environment: The environment
         - CertificateCount: Number of certificates
         - Certificates: Array of certificate objects
         - HasCertificates: Boolean
@@ -2604,22 +2501,16 @@ function Get-ScubaGearAppCert {
             }
             throw "AppID must be a valid GUID format: $($_)"
         })]
-        [string]$AppID,
-
-        [Parameter(Mandatory = $true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod", IgnoreCase = $True)]
-        [string]$M365Environment
+        [string]$AppID
     )
 
     try {
-        $M365Environment = $M365Environment.ToLower()
-
         # Connect to Microsoft Graph with read-only permissions
-        $Null = Connect-GraphHelper -M365Environment $M365Environment -Scopes @("Application.Read.All")
+        $Null = Connect-GraphHelper -Scopes @("Application.Read.All")
         Write-Verbose "Successfully connected to Microsoft Graph"
 
         # Find the application by AppID
-        $app = (Invoke-GraphDirectly -Commandlet Get-MgBetaApplication -M365Environment $M365Environment -queryParams @{
+        $app = (Invoke-GraphDirectly -Commandlet Get-MgBetaApplication -queryParams @{
             '$filter' = "appId eq '$AppID'"
         }).Value
 
@@ -2636,7 +2527,6 @@ function Get-ScubaGearAppCert {
                 PSTypeName          = 'SCuBA.AppCertificate'
                 AppID               = $AppID
                 ApplicationName     = $app.displayName
-                M365Environment     = $M365Environment
                 CertificateCount    = 0
                 Certificates        = @()
                 CertificatesSummary = @()
@@ -2708,7 +2598,6 @@ function Get-ScubaGearAppCert {
             PSTypeName          = 'SCuBA.AppCertificate'
             AppID               = $AppID
             ApplicationName     = $app.displayName
-            M365Environment     = $M365Environment
             CertificateCount    = $certInfo.Count
             Certificates        = $certInfo
             CertificatesSummary = $summaryList
@@ -2744,22 +2633,18 @@ function Remove-ScubaGearAppCert {
     .PARAMETER CertThumbprint
         The thumbprint of the certificate to be removed.
 
-    .PARAMETER M365Environment
-        The Microsoft 365 environment where the app registration exists.
-        Valid values are: commercial, gcc, gcchigh, dod
-
     .EXAMPLE
-        Remove-ScubaGearAppCert -AppID "00000000-0000-0000-0000-000000000000" -CertThumbprint "1234567890ABCDEF1234567890ABCDEF12345678" -M365Environment "commercial"
+        Remove-ScubaGearAppCert -AppID "00000000-0000-0000-0000-000000000000" -CertThumbprint "1234567890ABCDEF1234567890ABCDEF12345678"
 
         Removes the certificate with the specified thumbprint from the application.
 
     .EXAMPLE
-        Remove-ScubaGearAppCert -AppID "00000000-0000-0000-0000-000000000000" -CertThumbprint "1234567890ABCDEF1234567890ABCDEF12345678" -M365Environment "commercial" -WhatIf
+        Remove-ScubaGearAppCert -AppID "00000000-0000-0000-0000-000000000000" -CertThumbprint "1234567890ABCDEF1234567890ABCDEF12345678" -WhatIf
 
         Shows what would happen if the command were to run without actually removing the certificate.
 
     .EXAMPLE
-        Remove-ScubaGearAppCert -AppID "00000000-0000-0000-0000-000000000000" -CertThumbprint "1234567890ABCDEF1234567890ABCDEF12345678" -M365Environment "commercial" -Confirm:$false
+        Remove-ScubaGearAppCert -AppID "00000000-0000-0000-0000-000000000000" -CertThumbprint "1234567890ABCDEF1234567890ABCDEF12345678" -Confirm:$false
 
         Removes the certificate without prompting for confirmation.
 
@@ -2783,22 +2668,16 @@ function Remove-ScubaGearAppCert {
 
         [Parameter(Mandatory = $true)]
         [ValidatePattern("^[0-9A-F]{40}$")]
-        [string]$CertThumbprint,
-
-        [Parameter(Mandatory = $true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod", IgnoreCase = $True)]
-        [string]$M365Environment
+        [string]$CertThumbprint
     )
 
     try {
-        $M365Environment = $M365Environment.ToLower()
-
         # Connect to Microsoft Graph with write permissions
-        $Null = Connect-GraphHelper -M365Environment $M365Environment -Scopes @("Application.ReadWrite.All")
+        $Null = Connect-GraphHelper -Scopes @("Application.ReadWrite.All")
         Write-Verbose "Successfully connected to Microsoft Graph"
 
         # Find the application by AppID
-        $app = (Invoke-GraphDirectly -Commandlet Get-MgBetaApplication -M365Environment $M365Environment -queryParams @{
+        $app = (Invoke-GraphDirectly -Commandlet Get-MgBetaApplication -queryParams @{
             '$filter' = "appId eq '$AppID'"
         }).Value
 
@@ -2839,7 +2718,7 @@ function Remove-ScubaGearAppCert {
                         keyCredentials = $updatedKeyCredentials
                     }
 
-                    Invoke-GraphDirectly -Commandlet Update-MgApplication -Body $params -M365Environment $M365Environment -id $app.Id
+                    Invoke-GraphDirectly -Commandlet Update-MgApplication -Body $params -id $app.Id
 
                     # Create result object
                     $result = [PSCustomObject]@{
@@ -2894,17 +2773,13 @@ function New-ScubaGearAppCert {
     .PARAMETER CertValidityMonths
         The number of months the certificate should be valid for. Default is 6, maximum is 12.
 
-    .PARAMETER M365Environment
-        The Microsoft 365 environment where the app registration exists.
-        Valid values are: commercial, gcc, gcchigh, dod
-
     .EXAMPLE
-        New-ScubaGearAppCert -AppID "00000000-0000-0000-0000-000000000000" -CertName "MyNewCert" -M365Environment "commercial"
+        New-ScubaGearAppCert -AppID "00000000-0000-0000-0000-000000000000" -CertName "MyNewCert"
 
         Creates a new certificate named "MyNewCert" valid for 6 months and adds it to the application.
 
     .EXAMPLE
-        New-ScubaGearAppCert -AppID "00000000-0000-0000-0000-000000000000" -CertValidityMonths 12 -M365Environment "gcchigh"
+        New-ScubaGearAppCert -AppID "00000000-0000-0000-0000-000000000000" -CertValidityMonths 12
 
         Creates a new certificate with an auto-generated name valid for 12 months and adds it to the application.
 
@@ -2935,22 +2810,16 @@ function New-ScubaGearAppCert {
 
         [Parameter(Mandatory = $false)]
         [ValidateRange(1, 12)]
-        [int]$CertValidityMonths = 6,
-
-        [Parameter(Mandatory = $true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod", IgnoreCase = $True)]
-        [string]$M365Environment
+        [int]$CertValidityMonths = 6
     )
 
     try {
-        $M365Environment = $M365Environment.ToLower()
-
         # Connect to Microsoft Graph with write permissions
-        $Null = Connect-GraphHelper -M365Environment $M365Environment -Scopes @("Application.ReadWrite.All")
+        $Null = Connect-GraphHelper -Scopes @("Application.ReadWrite.All")
         Write-Verbose "Successfully connected to Microsoft Graph"
 
         # Find the application by AppID
-        $app = (Invoke-GraphDirectly -Commandlet Get-MgBetaApplication -M365Environment $M365Environment -queryParams @{
+        $app = (Invoke-GraphDirectly -Commandlet Get-MgBetaApplication -queryParams @{
             '$filter' = "appId eq '$AppID'"
         }).Value
 
@@ -2997,7 +2866,7 @@ function New-ScubaGearAppCert {
                 keyCredentials = $updatedKeyCredentials
             }
 
-            Invoke-GraphDirectly -Commandlet Update-MgApplication -Body $payload -M365Environment $M365Environment -id $app.Id
+            Invoke-GraphDirectly -Commandlet Update-MgApplication -Body $payload -id $app.Id
 
             # Create result object with certificate information
             $certInfo = [PSCustomObject]@{

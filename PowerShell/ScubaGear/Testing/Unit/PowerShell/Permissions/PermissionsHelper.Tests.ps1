@@ -123,19 +123,10 @@ InModuleScope PermissionsHelper {
             }
         }
 
-        Context "Check service principal API permissions for securitysuite (gcchigh)" {
-            It "should return Exchange.ManageAsApp for securitysuite gcchigh" {
-                $result = Get-ScubaGearPermissions -Product securitysuite -ServicePrincipal -Environment gcchigh
+        Context "Check service principal API permissions for securitysuite" {
+            It "should return Exchange.ManageAsApp for securitysuite" {
+                $result = Get-ScubaGearPermissions -Product securitysuite -ServicePrincipal
                 $result | Should -Contain "Exchange.ManageAsApp"
-            }
-
-            It "should include both Exchange Online and EOP resource API IDs for securitysuite gcchigh" {
-                # gcchigh requires Exchange.ManageAsApp on BOTH
-                #   00000002-0000-0ff1-ce00-000000000000 (Exchange Online)
-                #   00000007-0000-0ff1-ce00-000000000000 (Exchange Online Protection)
-                $result = Get-ScubaGearResourceAppId -Product securitysuite -ServicePrincipal -Environment gcchigh
-                $result | Should -Contain "00000002-0000-0ff1-ce00-000000000000"
-                $result | Should -Contain "00000007-0000-0ff1-ce00-000000000000"
             }
         }
 

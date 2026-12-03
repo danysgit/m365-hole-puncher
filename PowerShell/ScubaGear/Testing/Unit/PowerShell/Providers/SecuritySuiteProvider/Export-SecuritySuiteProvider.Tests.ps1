@@ -6,12 +6,7 @@ $ProviderPath = '../../../../../Modules/Providers'
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath "$($ProviderPath)/ExportSecuritySuiteProvider.psm1") -Function Export-SecuritySuiteProvider -Force
 
 InModuleScope -ModuleName ExportSecuritySuiteProvider {
-    Describe -Tag 'ExportSecuritySuiteProvider' -Name 'Export-SecuritySuiteProvider' -ForEach @(
-        'commercial',
-        'gcc',
-        'gcchigh',
-        'dod'
-    ) {
+    Describe -Tag 'ExportSecuritySuiteProvider' -Name 'Export-SecuritySuiteProvider' {
         BeforeAll {
             class MockCommandTracker {
                 [string[]]$SuccessfulCommands = @()
@@ -100,14 +95,14 @@ InModuleScope -ModuleName ExportSecuritySuiteProvider {
             }
         }
 
-        It "When called with -M365Environment '<_>', returns valid JSON" {
-            $Json = Export-SecuritySuiteProvider -M365Environment $_ -AccessToken 'token' -ApiEndpoint 'https://example.test/adminapi/beta/tenant/InvokeCommand'
+        It "When called with, returns valid JSON" {
+            $Json = Export-SecuritySuiteProvider -AccessToken 'token' -ApiEndpoint 'https://example.test/adminapi/beta/tenant/InvokeCommand'
             $ValidJson = Test-SCuBAValidProviderJson -Json $Json | Select-Object -Last 1
             $ValidJson | Should -Be $true
         }
 
-        It "When called with -M365Environment '<_>', records expected command names" {
-            $Json = Export-SecuritySuiteProvider -M365Environment $_ -AccessToken 'token' -ApiEndpoint 'https://example.test/adminapi/beta/tenant/InvokeCommand'
+        It "When called with, records expected command names" {
+            $Json = Export-SecuritySuiteProvider -AccessToken 'token' -ApiEndpoint 'https://example.test/adminapi/beta/tenant/InvokeCommand'
             $Parsed = ('{' + $Json.TrimEnd(',') + '}') | ConvertFrom-Json
             $Parsed.securitysuite_successful_commands | Should -Contain 'Get-AdminAuditLogConfig'
             $Parsed.securitysuite_successful_commands | Should -Contain 'Get-EOPProtectionPolicyRule'
@@ -134,8 +129,8 @@ InModuleScope -ModuleName ExportSecuritySuiteProvider {
             $Parsed.securitysuite_successful_commands | Should -Contain 'Get-ProtectionAlert'
         }
 
-        It "When called with -M365Environment '<_>', orders policy tables by preset and priority" {
-            $Json = Export-SecuritySuiteProvider -M365Environment $_ -AccessToken 'token' -ApiEndpoint 'https://example.test/adminapi/beta/tenant/InvokeCommand'
+        It "When called with, orders policy tables by preset and priority" {
+            $Json = Export-SecuritySuiteProvider -AccessToken 'token' -ApiEndpoint 'https://example.test/adminapi/beta/tenant/InvokeCommand'
             $Parsed = ('{' + $Json.TrimEnd(',') + '}') | ConvertFrom-Json
 
             $Parsed.anti_phish_rules.Name | Should -Be @(

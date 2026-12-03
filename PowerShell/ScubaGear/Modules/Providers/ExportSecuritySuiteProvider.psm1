@@ -9,12 +9,6 @@ function Export-SecuritySuiteProvider {
     [CmdletBinding()]
     param (
         [Parameter(Mandatory = $true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod", IgnoreCase = $false)]
-        [ValidateNotNullOrEmpty()]
-        [string]
-        $M365Environment,
-
-        [Parameter(Mandatory = $true)]
         [ValidateNotNullOrEmpty()]
         [string]
         $AccessToken,
@@ -33,7 +27,6 @@ function Export-SecuritySuiteProvider {
         $ComplianceApiEndpoint
     )
 
-        Write-Verbose "Running SecuritySuite provider export for environment '$M365Environment'."
 
         if ([string]::IsNullOrWhiteSpace($AccessToken)) {
             throw "AccessToken is required for SecuritySuite provider export."
@@ -131,8 +124,7 @@ function Export-SecuritySuiteProvider {
         )
 
         # Try compliance endpoint first, then fall back to EXO endpoint.
-        # GCCHigh: compliance endpoint works (EXO returns 403 for IPPS cmdlets)
-        # Commercial/GCC: EXO endpoint works (compliance rejects EXO-scoped tokens)
+        # Commercial: the EXO endpoint works (the compliance endpoint rejects EXO-scoped tokens)
         $Endpoints = @()
         if ($HasComplianceEndpoint) {
             $Endpoints += @{ Token = $ComplianceAccessToken; Endpoint = $ComplianceApiEndpoint }

@@ -77,19 +77,18 @@ InModuleScope Connection {
             # flagging the deliberately-declared parameters as unused.
             function Get-MsalAccessToken {
                 [CmdletBinding()]
-                param($Scope, $CertificateThumbprint, $AppID, $ClientId, $Tenant, $M365Environment)
-                $null = $Scope, $CertificateThumbprint, $AppID, $ClientId, $Tenant, $M365Environment
+                param($Scope, $CertificateThumbprint, $AppID, $ClientId, $Tenant)
+                $null = $Scope, $CertificateThumbprint, $AppID, $ClientId, $Tenant
                 throw 'this will be mocked'
             }
 
             function Invoke-GraphDirectly {
                 [CmdletBinding()]
-                param($commandlet, $M365Environment, $queryParams, $ID, $Body, $Uri, $Method)
-                $null = $commandlet, $M365Environment, $queryParams, $ID, $Body, $Uri, $Method
+                param($commandlet, $queryParams, $ID, $Body, $Uri, $Method)
+                $null = $commandlet, $queryParams, $ID, $Body, $Uri, $Method
                 throw 'this will be mocked'
             }
 
-            function Get-M365EnvironmentByDomain { throw 'this will be mocked' }
 
             function Resolve-ScubaOrganization { throw 'this will be mocked' }
         }
@@ -98,14 +97,12 @@ InModuleScope Connection {
             $Global:ScubaGearState.Session = $null
             Mock Connect-GraphHelper {
                 $Global:ScubaGearState.Session = @{
-                    M365Environment = 'commercial'
                     TokenParameters = @{ Scope = @('Organization.Read.All') }
                 }
             }
             Mock -CommandName Write-Progress -MockWith {}
             Mock Get-MsalAccessToken -MockWith { return "mock-pbi-access-token" }
             Mock Initialize-Msal -MockWith {}
-            Mock Get-M365EnvironmentByDomain -MockWith { return 'commercial' }
             Mock Resolve-ScubaOrganization -MockWith { return ,@((New-OrgDetails).Value) }
 
             # Tenant has a Power BI plan, and the running user has one too. Individual tests
@@ -119,23 +116,23 @@ InModuleScope Connection {
 
         Context 'When the tenant has a Power BI license and the user is licensed' {
             It 'sets PBILicenseFound to true' {
-                $Result = Connect-Tenant -ProductNames @('powerbi') -M365Environment 'commercial'
+                $Result = Connect-Tenant -ProductNames @('powerbi')
                 $Result.PBILicenseFound | Should -BeTrue
             }
 
             It 'acquires a Power BI access token and base URL' {
-                $Result = Connect-Tenant -ProductNames @('powerbi') -M365Environment 'commercial'
+                $Result = Connect-Tenant -ProductNames @('powerbi')
                 $Result.PBIAccessToken | Should -Be 'mock-pbi-access-token'
                 $Result.PBIBaseUrl | Should -Be 'https://api.powerbi.com'
             }
 
             It 'leaves PBILicenseReason empty' {
-                $Result = Connect-Tenant -ProductNames @('powerbi') -M365Environment 'commercial'
+                $Result = Connect-Tenant -ProductNames @('powerbi')
                 $Result.PBILicenseReason | Should -BeNullOrEmpty
             }
 
             It 'does not report an auth failure' {
-                $Result = Connect-Tenant -ProductNames @('powerbi') -M365Environment 'commercial'
+                $Result = Connect-Tenant -ProductNames @('powerbi')
                 @($Result.ProdAuthFailed).Count | Should -Be 0
             }
 
@@ -145,7 +142,7 @@ InModuleScope Connection {
                     return New-OrgDetails
                 }
                 Mock Invoke-GraphDirectly -ParameterFilter { $Uri -eq '/v1.0/me/licenseDetails' } -MockWith { return New-UserLicense -PlanName 'FABRIC_FREE' }
-                $Result = Connect-Tenant -ProductNames @('powerbi') -M365Environment 'commercial'
+                $Result = Connect-Tenant -ProductNames @('powerbi')
                 $Result.PBILicenseFound | Should -BeTrue
             }
 
@@ -155,7 +152,7 @@ InModuleScope Connection {
                     return New-OrgDetails
                 }
                 Mock Invoke-GraphDirectly -ParameterFilter { $Uri -eq '/v1.0/me/licenseDetails' } -MockWith { return New-UserLicense -PlanName 'PBI_PREMIUM_PER_USER' }
-                $Result = Connect-Tenant -ProductNames @('powerbi') -M365Environment 'commercial'
+                $Result = Connect-Tenant -ProductNames @('powerbi')
                 $Result.PBILicenseFound | Should -BeTrue
             }
         }
@@ -171,30 +168,30 @@ InModuleScope Connection {
             }
 
             It 'sets PBILicenseFound to false' {
-                $Result = Connect-Tenant -ProductNames @('powerbi') -M365Environment 'commercial' -WarningAction SilentlyContinue
+                $Result = Connect-Tenant -ProductNames @('powerbi') -WarningAction SilentlyContinue
                 $Result.PBILicenseFound | Should -BeFalse
             }
 
             It 'reports the tenant as the reason' {
-                $Result = Connect-Tenant -ProductNames @('powerbi') -M365Environment 'commercial' -WarningAction SilentlyContinue
+                $Result = Connect-Tenant -ProductNames @('powerbi') -WarningAction SilentlyContinue
                 $Result.PBILicenseReason | Should -Match 'No Power BI or Fabric license found in the tenant'
             }
 
             # The whole point of the pre-check: never request the Power BI scope without a license,
             # because that triggers a consent/sign-in prompt that cannot succeed.
             It 'does not acquire a Power BI token' {
-                $Result = Connect-Tenant -ProductNames @('powerbi') -M365Environment 'commercial' -WarningAction SilentlyContinue
+                $Result = Connect-Tenant -ProductNames @('powerbi') -WarningAction SilentlyContinue
                 $Result.PBIAccessToken | Should -BeNullOrEmpty
                 Should -Invoke -CommandName Get-MsalAccessToken -Times 0 -Exactly
             }
 
             It 'does not check the per-user license once the tenant has none' {
-                Connect-Tenant -ProductNames @('powerbi') -M365Environment 'commercial' -WarningAction SilentlyContinue | Out-Null
+                Connect-Tenant -ProductNames @('powerbi') -WarningAction SilentlyContinue | Out-Null
                 Should -Invoke -CommandName Invoke-GraphDirectly -Times 0 -Exactly -ParameterFilter { $Uri -eq '/v1.0/me/licenseDetails' }
             }
 
             It 'does not report an auth failure' {
-                $Result = Connect-Tenant -ProductNames @('powerbi') -M365Environment 'commercial' -WarningAction SilentlyContinue
+                $Result = Connect-Tenant -ProductNames @('powerbi') -WarningAction SilentlyContinue
                 @($Result.ProdAuthFailed).Count | Should -Be 0
             }
 
@@ -206,7 +203,7 @@ InModuleScope Connection {
                     }
                     return New-OrgDetails
                 }
-                $Result = Connect-Tenant -ProductNames @('powerbi') -M365Environment 'commercial' -WarningAction SilentlyContinue
+                $Result = Connect-Tenant -ProductNames @('powerbi') -WarningAction SilentlyContinue
                 $Result.PBILicenseFound | Should -BeFalse
             }
         }
@@ -217,30 +214,30 @@ InModuleScope Connection {
             }
 
             It 'sets PBILicenseFound to false' {
-                $Result = Connect-Tenant -ProductNames @('powerbi') -M365Environment 'commercial' -WarningAction SilentlyContinue
+                $Result = Connect-Tenant -ProductNames @('powerbi') -WarningAction SilentlyContinue
                 $Result.PBILicenseFound | Should -BeFalse
             }
 
             It 'reports the running user as the reason, not the tenant' {
-                $Result = Connect-Tenant -ProductNames @('powerbi') -M365Environment 'commercial' -WarningAction SilentlyContinue
+                $Result = Connect-Tenant -ProductNames @('powerbi') -WarningAction SilentlyContinue
                 $Result.PBILicenseReason | Should -Match 'Current user does not have a Power BI or Fabric license assigned'
                 $Result.PBILicenseReason | Should -Not -Match 'found in the tenant'
             }
 
             It 'does not acquire a Power BI token' {
-                $Result = Connect-Tenant -ProductNames @('powerbi') -M365Environment 'commercial' -WarningAction SilentlyContinue
+                $Result = Connect-Tenant -ProductNames @('powerbi') -WarningAction SilentlyContinue
                 $Result.PBIAccessToken | Should -BeNullOrEmpty
             }
 
             It 'ignores user plans that are not provisioned successfully' {
                 Mock Invoke-GraphDirectly -ParameterFilter { $Uri -eq '/v1.0/me/licenseDetails' } -MockWith { return New-UserLicense -Status 'PendingActivation' }
-                $Result = Connect-Tenant -ProductNames @('powerbi') -M365Environment 'commercial' -WarningAction SilentlyContinue
+                $Result = Connect-Tenant -ProductNames @('powerbi') -WarningAction SilentlyContinue
                 $Result.PBILicenseFound | Should -BeFalse
             }
 
             It 'ignores user plans unrelated to Power BI' {
                 Mock Invoke-GraphDirectly -ParameterFilter { $Uri -eq '/v1.0/me/licenseDetails' } -MockWith { return New-UserLicense -PlanName 'EXCHANGE_S_STANDARD' }
-                $Result = Connect-Tenant -ProductNames @('powerbi') -M365Environment 'commercial' -WarningAction SilentlyContinue
+                $Result = Connect-Tenant -ProductNames @('powerbi') -WarningAction SilentlyContinue
                 $Result.PBILicenseFound | Should -BeFalse
             }
         }
@@ -249,12 +246,12 @@ InModuleScope Connection {
             # Service principals cannot hold a user license; access is granted through the Power BI
             # tenant setting plus a security group, so the per-user check must be skipped entirely.
             It 'does not perform the per-user license check' {
-                Connect-Tenant -ProductNames @('powerbi') -M365Environment 'commercial' -ServicePrincipalParams $script:ServicePrincipalParams | Out-Null
+                Connect-Tenant -ProductNames @('powerbi') -ServicePrincipalParams $script:ServicePrincipalParams | Out-Null
                 Should -Invoke -CommandName Invoke-GraphDirectly -Times 0 -Exactly -ParameterFilter { $Uri -eq '/v1.0/me/licenseDetails' }
             }
 
             It 'sets PBILicenseFound to true when the tenant is licensed' {
-                $Result = Connect-Tenant -ProductNames @('powerbi') -M365Environment 'commercial' -ServicePrincipalParams $script:ServicePrincipalParams
+                $Result = Connect-Tenant -ProductNames @('powerbi') -ServicePrincipalParams $script:ServicePrincipalParams
                 $Result.PBILicenseFound | Should -BeTrue
             }
 
@@ -265,27 +262,22 @@ InModuleScope Connection {
                     }
                     return New-OrgDetails
                 }
-                $Result = Connect-Tenant -ProductNames @('powerbi') -M365Environment 'commercial' -ServicePrincipalParams $script:ServicePrincipalParams -WarningAction SilentlyContinue
+                $Result = Connect-Tenant -ProductNames @('powerbi') -ServicePrincipalParams $script:ServicePrincipalParams -WarningAction SilentlyContinue
                 $Result.PBILicenseFound | Should -BeFalse
             }
 
             It 'acquires the token with the certificate thumbprint' {
-                Connect-Tenant -ProductNames @('powerbi') -M365Environment 'commercial' -ServicePrincipalParams $script:ServicePrincipalParams | Out-Null
+                Connect-Tenant -ProductNames @('powerbi') -ServicePrincipalParams $script:ServicePrincipalParams | Out-Null
                 Should -Invoke -CommandName Get-MsalAccessToken -ParameterFilter {
                     $CertificateThumbprint -eq '0000000000000000000000000000000000000000'
                 }
             }
         }
 
-        Context 'When resolving the Power BI base URL per environment' -ForEach @(
-            @{ Environment = 'commercial'; ExpectedUrl = 'https://api.powerbi.com' }
-            @{ Environment = 'gcc';        ExpectedUrl = 'https://api.powerbigov.us' }
-            @{ Environment = 'gcchigh';    ExpectedUrl = 'https://api.high.powerbigov.us' }
-            @{ Environment = 'dod';        ExpectedUrl = 'https://api.mil.powerbigov.us' }
-        ) {
-            It 'uses <ExpectedUrl> for <Environment>' {
-                $Result = Connect-Tenant -ProductNames @('powerbi') -M365Environment $Environment -ServicePrincipalParams $script:ServicePrincipalParams
-                $Result.PBIBaseUrl | Should -Be $ExpectedUrl
+        Context 'When resolving the Power BI base URL' {
+            It 'uses https://api.powerbi.com' {
+                $Result = Connect-Tenant -ProductNames @('powerbi') -ServicePrincipalParams $script:ServicePrincipalParams
+                $Result.PBIBaseUrl | Should -Be 'https://api.powerbi.com'
             }
         }
     }

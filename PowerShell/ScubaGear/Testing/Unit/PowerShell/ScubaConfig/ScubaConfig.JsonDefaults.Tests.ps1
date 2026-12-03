@@ -70,11 +70,6 @@ Describe "JSON-based Configuration System" {
             $opaVersion | Should -Be $expectedVersion
         }
 
-        It "Should read M365Environment default as commercial from JSON" {
-            $environment = [ScubaConfig]::ScubaDefault('DefaultM365Environment')
-            $environment | Should -Be "commercial"
-        }
-
         It "Should read ProductNames default from JSON" {
             $productNames = [ScubaConfig]::ScubaDefault('DefaultProductNames')
             $productNames | Should -Contain "aad"
@@ -93,12 +88,6 @@ Describe "JSON-based Configuration System" {
             $defaults = [ScubaConfig]::GetConfigDefaults()
             $defaults.defaults.AllProductNames | Should -Not -Be NullOrEmpty
             $defaults.defaults.AllProductNames.Count | Should -BeGreaterThan 0
-        }
-
-        It "Should have M365Environment default defined" {
-            $defaults = [ScubaConfig]::GetConfigDefaults()
-            $defaults.defaults.M365Environment | Should -Not -BeNullOrEmpty
-            $defaults.defaults.M365Environment | Should -Be "commercial"
         }
 
         It "Should have validation settings defined" {
@@ -127,11 +116,6 @@ Describe "JSON-based Configuration System" {
             $supportedProducts | Should -Contain "securitysuite"
         }
 
-        It "Should return supported environments list" {
-            $supportedEnvironments = [ScubaConfig]::GetSupportedEnvironments()
-            $supportedEnvironments | Should -Contain "commercial"
-            $supportedEnvironments | Should -Contain "gcc"
-        }
     }
 
     Context "No Hardcoded Values" {
@@ -148,7 +132,6 @@ Describe "JSON-based Configuration System" {
 
             # Test key values match between JSON and ScubaConfig
             [ScubaConfig]::ScubaDefault('DefaultLogIn') | Should -Be $jsonDefaults.defaults.LogIn
-            [ScubaConfig]::ScubaDefault('DefaultM365Environment') | Should -Be $jsonDefaults.defaults.M365Environment
             [ScubaConfig]::ScubaDefault('DefaultOPAVersion') | Should -Be $jsonDefaults.defaults.OPAVersion
         }
     }

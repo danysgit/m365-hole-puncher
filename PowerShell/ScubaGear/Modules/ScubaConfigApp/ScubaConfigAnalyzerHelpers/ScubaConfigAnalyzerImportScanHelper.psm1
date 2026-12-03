@@ -345,16 +345,14 @@ function Invoke-ScubaTenantScan {
     [CmdletBinding()]
     param(
         [string[]]$Product = @('aad'),
-        [string]$M365Environment = 'commercial',
         [string]$BaselineSchemaPath,
         [string]$AnalyzerControlPath,
         [string]$ConfigSchemaPath,
         [hashtable]$TenantData
     )
     # Initialize the scan by setting up paths, loading schemas, and preparing data structures.
-    # $M365Environment is recorded for context only; the Graph connection that actually uses
-    # it is established by the caller (on the UI thread) before this scan runs.
-    Write-Verbose "Invoke-ScubaTenantScan: products '$($Product -join ", ")' in environment '$M365Environment'."
+    # The Graph connection is established by the caller (on the UI thread) before this scan runs.
+    Write-Verbose "Invoke-ScubaTenantScan: products '$($Product -join ", ")'."
 
     # Resolve default paths for schemas if not provided by the caller.
     if (-not $BaselineSchemaPath) { $BaselineSchemaPath = Resolve-ScASchemaPath -FileName 'ScubaGearResultsBaselineSchema.json' }

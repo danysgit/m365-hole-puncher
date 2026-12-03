@@ -7,7 +7,7 @@ InModuleScope Orchestrator {
             Mock -ModuleName Orchestrator Invoke-Connection { @() }
             function Get-TenantDetail {
                 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', '', Justification = 'Mock signature must match the command parameters.')]
-                param($M365Environment)
+                param()
                 throw 'this will be mocked'
             }
             Mock -ModuleName Orchestrator Get-TenantDetail { '{"DisplayName": "displayName"}' }
@@ -66,27 +66,8 @@ InModuleScope Orchestrator {
                 & $scriptBlockToInvoke
             }
 
-            function Get-M365EnvironmentByDomain {throw 'this will be mocked'}
-            Mock -ModuleName Orchestrator Get-M365EnvironmentByDomain {}
-
             function Get-ServicePrincipalParams {throw 'this will be mocked'}
             Mock -ModuleName Orchestrator Get-ServicePrincipalParams { @{CertThumbprintParams = @{AppID="a"; CertificateThumbprint="b"; Organization="c"}} }
-        }
-        Context 'Interactive environment discovery' {
-            It 'uses the detected environment for tenant details and providers' {
-                Mock Invoke-Connection { @{ DetectedM365Environment = 'gcchigh'; ProdAuthFailed = @() } }
-                Invoke-SCuBA -ProductNames aad -Quiet -SilenceBODWarnings
-                Should -Invoke Invoke-Connection -Times 1 -Exactly
-                Should -Invoke Get-TenantDetail -Times 1 -Exactly -ParameterFilter { $M365Environment -eq 'gcchigh' }
-                Should -Invoke Invoke-ProviderList -Times 1 -Exactly -ParameterFilter { $ScubaConfig.M365Environment -eq 'gcchigh' }
-            }
-
-            It 'uses the discovered environment even when an environment was explicitly provided' {
-                Mock Invoke-Connection { @{ DetectedM365Environment = 'gcchigh'; ProdAuthFailed = @() } }
-                Invoke-SCuBA -ProductNames aad -M365Environment dod -Quiet -SilenceBODWarnings
-                Should -Invoke Get-TenantDetail -Times 1 -Exactly -ParameterFilter { $M365Environment -eq 'gcchigh' }
-                Should -Invoke Invoke-ProviderList -Times 1 -Exactly -ParameterFilter { $ScubaConfig.M365Environment -eq 'gcchigh' }
-            }
         }
         Context 'Disconnect on exit' {
             BeforeEach {
@@ -145,7 +126,7 @@ InModuleScope Orchestrator {
                 Mock Write-Information {}
                 Mock Write-Host {}
                 Mock Get-ScubaGearRunIdentity {
-                    [pscustomobject]@{ AuthType = 'Delegated'; Account = 'jane.doe@contoso.com'; AppId = '11111111-2222-3333-4444-555555555555'; Tenant = 'tenant-guid'; Environment = 'commercial' }
+                    [pscustomobject]@{ AuthType = 'Delegated'; Account = 'jane.doe@contoso.com'; AppId = '11111111-2222-3333-4444-555555555555'; Tenant = 'tenant-guid' }
                 }
             }
 
@@ -177,7 +158,6 @@ InModuleScope Orchestrator {
             BeforeAll {
                 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseDeclaredVarsMoreThanAssignments', 'SplatParams')]
                 $SplatParams = @{
-                    M365Environment = 'commercial';
                     KeepIndividualJSON = $true;
                 }
             }

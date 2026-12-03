@@ -91,29 +91,29 @@ InModuleScope -ModuleName ExportSharePointProvider {
             }
         }
         Context 'When Running Interactively with REST API' {
-            It "with -M365Environment 'commercial', returns valid JSON" {
+            It "with, returns valid JSON" {
                 $Json = Export-SharePointProvider -AccessToken 'mock-access-token' -AdminUrl 'https://contoso-admin.sharepoint.com'
                 $ValidJson = Test-SCuBAValidProviderJson -Json $Json | Select-Object -Last 1
                 $ValidJson | Should -Be $true
             }
-            It "with -M365Environment 'gcc', returns valid JSON" {
+            It "with, returns valid JSON" {
                 $Json = Export-SharePointProvider -AccessToken 'mock-access-token' -AdminUrl 'https://contoso-admin.sharepoint.com'
                 $ValidJson = Test-SCuBAValidProviderJson -Json $Json | Select-Object -Last 1
                 $ValidJson | Should -Be $true
             }
-            It "with -M365Environment 'gcchigh', returns valid JSON" {
+            It "with, returns valid JSON" {
                 $Json = Export-SharePointProvider -AccessToken 'mock-access-token' -AdminUrl 'https://contoso-admin.sharepoint.us'
                 $ValidJson = Test-SCuBAValidProviderJson -Json $Json | Select-Object -Last 1
                 $ValidJson | Should -Be $true
             }
-            It "with -M365Environment 'dod', returns valid JSON" {
+            It "with, returns valid JSON" {
                 $Json = Export-SharePointProvider -AccessToken 'mock-access-token' -AdminUrl 'https://contoso-admin.sharepoint-mil.us'
                 $ValidJson = Test-SCuBAValidProviderJson -Json $Json | Select-Object -Last 1
                 $ValidJson | Should -Be $true
             }
         }
         Context 'When running with Service Principals via REST API' {
-            It "with -M365Environment commercial, returns valid JSON" {
+            It "with, returns valid JSON" {
                 $Json = Export-SharePointProvider -AccessToken 'mock-access-token' -AdminUrl 'https://contoso-admin.sharepoint.com'
                 $ValidJson = Test-SCuBAValidProviderJson -Json $Json | Select-Object -Last 1
                 $ValidJson | Should -Be $true

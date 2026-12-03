@@ -17,7 +17,6 @@
   "localeContext": {
     "Title_TextBlock": "ScubaGear Config Analyzer",
     "Subtitle_TextBlock": "Scan your M365 tenant and see exactly what to change to pass ScubaGear",
-    "Environment_TextBlock": "Environment:",
     "Products_TextBlock": "Products:",
     "Search_TextBlock": "Search:",
     "Run_Button": "Connect & Scan Tenant",

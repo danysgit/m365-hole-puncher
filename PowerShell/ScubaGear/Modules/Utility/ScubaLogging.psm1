@@ -314,7 +314,7 @@ function Trace-ScubaFunction {
 
     .EXAMPLE
     $result = Trace-ScubaFunction -FunctionName "Get-MgBetaOrganization" -ScriptBlock {
-        Invoke-GraphDirectly -Commandlet "Get-MgBetaOrganization" -M365Environment $M365Environment
+        Invoke-GraphDirectly -Commandlet "Get-MgBetaOrganization"
     }
     #>
     [CmdletBinding()]

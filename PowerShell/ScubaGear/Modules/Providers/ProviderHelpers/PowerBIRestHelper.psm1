@@ -9,12 +9,9 @@ function Get-PowerBIBaseUrl {
     #>
     [CmdletBinding()]
     param(
-        [Parameter(Mandatory = $true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod")]
-        [string]$M365Environment
     )
 
-    return Get-ScubaGearServiceEndpoint -Product powerbi -Environment $M365Environment
+    return Get-ScubaGearServiceEndpoint -Product powerbi
 }
 
 function Get-PowerBIScope {
@@ -26,11 +23,8 @@ function Get-PowerBIScope {
     #>
     [CmdletBinding()]
     param(
-        [Parameter(Mandatory = $true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod")]
-        [string]$M365Environment
     )
-    return Get-ScubaGearOAuthScope -Product powerbi -Environment $M365Environment
+    return Get-ScubaGearOAuthScope -Product powerbi
 }
 
 function Get-PowerBITenantSettingsRest {

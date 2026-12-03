@@ -210,14 +210,14 @@ InModuleScope EXORestHelper {
             It 'Get-ExchangeOnlineApiEndpoint falls back to the default InvokeCommand endpoint' {
                 Mock -ModuleName EXORestHelper Get-ScubaGearServiceEndpoint { return 'https://httpbin.org' }
                 $Endpoint = Get-ExchangeOnlineApiEndpoint -TenantId 'tenant123' -TenantDomain 'contoso.onmicrosoft.com' `
-                    -M365Environment 'commercial' -AccessToken 'tok'
+ -AccessToken 'tok'
                 $Endpoint | Should -Be 'https://httpbin.org/adminapi/beta/tenant123/InvokeCommand'
             }
 
             It 'Get-ComplianceApiEndpoint falls back to the default InvokeCommand endpoint without throwing' {
                 Mock -ModuleName EXORestHelper Get-ScubaGearServiceEndpoint { return 'https://httpbin.org' }
                 $Endpoint = Get-ComplianceApiEndpoint -TenantId 'tenant123' -TenantDomain 'contoso.onmicrosoft.com' `
-                    -M365Environment 'commercial' -AccessToken 'tok'
+ -AccessToken 'tok'
                 $Endpoint | Should -Be 'https://httpbin.org/adminapi/beta/tenant123/InvokeCommand'
             }
         }
@@ -226,13 +226,13 @@ InModuleScope EXORestHelper {
             It 'Get-ExchangeOnlineApiEndpoint throws' {
                 Mock -ModuleName EXORestHelper Get-ScubaGearServiceEndpoint { return 'https://this-host-does-not-exist-scubagear-test.invalid' }
                 { Get-ExchangeOnlineApiEndpoint -TenantId 'tenant123' -TenantDomain 'contoso.onmicrosoft.com' `
-                        -M365Environment 'commercial' -AccessToken 'tok' } | Should -Throw
+ -AccessToken 'tok' } | Should -Throw
             }
 
             It 'Get-ComplianceApiEndpoint does not throw and falls back to the default endpoint' {
                 Mock -ModuleName EXORestHelper Get-ScubaGearServiceEndpoint { return 'https://this-host-does-not-exist-scubagear-test.invalid' }
                 $Endpoint = Get-ComplianceApiEndpoint -TenantId 'tenant123' -TenantDomain 'contoso.onmicrosoft.com' `
-                    -M365Environment 'commercial' -AccessToken 'tok' -WarningAction SilentlyContinue
+ -AccessToken 'tok' -WarningAction SilentlyContinue
                 $Endpoint | Should -Be 'https://this-host-does-not-exist-scubagear-test.invalid/adminapi/beta/tenant123/InvokeCommand'
             }
         }

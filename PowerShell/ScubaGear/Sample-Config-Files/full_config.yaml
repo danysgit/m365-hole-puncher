@@ -22,10 +22,6 @@ ProductNames:
   - sharepoint
   - powerplatform
 
-# This parameter is used to authenticate to the different commercial/government environments.
-# For a list of acceptable values, see https://github.com/cisagov/ScubaGear/blob/main/docs/configuration/parameters.md#m365environment
-M365Environment: commercial
-
 # LogIn prompts for credentials to establish a connection to the specified M365 products.
 LogIn: true
 

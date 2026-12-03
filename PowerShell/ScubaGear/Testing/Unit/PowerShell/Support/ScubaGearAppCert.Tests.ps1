@@ -55,7 +55,7 @@ InModuleScope ServicePrincipal {
 
         Context 'New-ScubaGearAppCert' {
             It 'Keeps the existing certificates, with their dates formatted for Graph, and adds the new one' {
-                $Result = New-ScubaGearAppCert -AppID $AppId -M365Environment commercial -CertName 'Repro' -CertValidityMonths 1
+                $Result = New-ScubaGearAppCert -AppID $AppId -CertName 'Repro' -CertValidityMonths 1
 
                 $Result.Thumbprint | Should -Be ('A' * 40)
                 Should -Invoke -CommandName Invoke-GraphDirectly -Times 1 -Exactly -ParameterFilter {
@@ -71,7 +71,7 @@ InModuleScope ServicePrincipal {
 
         Context 'Remove-ScubaGearAppCert' {
             It 'Sends back only the remaining certificates, with their dates formatted for Graph' {
-                Remove-ScubaGearAppCert -AppID $AppId -CertThumbprint $RemoveThumbprint -M365Environment commercial -Confirm:$false | Out-Null
+                Remove-ScubaGearAppCert -AppID $AppId -CertThumbprint $RemoveThumbprint -Confirm:$false | Out-Null
 
                 Should -Invoke -CommandName Invoke-GraphDirectly -Times 1 -Exactly -ParameterFilter {
                     $Commandlet -eq 'Update-MgApplication' -and

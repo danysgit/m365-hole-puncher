@@ -126,13 +126,6 @@
       "caseSensitive": false
     },
 
-    "M365Environment": {
-      "_comment": "Microsoft 365 environment type for authentication",
-      "type": "string",
-      "enum": ["commercial", "gcc", "gcchigh", "dod"],
-      "caseSensitive": false
-    },
-
     "LogIn": {
       "_comment": "Whether to prompt for credentials during execution",
       "type": "boolean",

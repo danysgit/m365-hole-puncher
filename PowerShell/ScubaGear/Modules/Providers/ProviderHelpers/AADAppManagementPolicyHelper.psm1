@@ -8,8 +8,6 @@ function Get-AppManagementPoliciesApplyTo {
     Used to support MS.AAD.5.5v1, MS.AAD.5.6v1, and MS.AAD.5.7v1 checks.
     .Parameter AppPolicies
     The raw policy objects returned from Get-MgBetaPolicyAppManagementPolicy.
-    .Parameter M365Environment
-    The M365 environment string (commercial, gcc, gcchigh, dod).
     .Functionality
     Internal
     #>
@@ -17,12 +15,7 @@ function Get-AppManagementPoliciesApplyTo {
         [Parameter(Mandatory = $true)]
         [AllowEmptyCollection()]
         [object[]]
-        $AppPolicies,
-
-        [Parameter(Mandatory = $true)]
-        [ValidateNotNullOrEmpty()]
-        [string]
-        $M365Environment
+        $AppPolicies
     )
 
     $RestrictedApps = [System.Collections.Generic.List[object]]::new()
@@ -32,7 +25,6 @@ function Get-AppManagementPoliciesApplyTo {
         try {
             $AppliesToResponse = (Invoke-GraphDirectly `
                 -Commandlet "Get-MgBetaPolicyAppManagementPolicyApplyTo" `
-                -M365Environment $M365Environment `
                 -Id $Policy.Id).Value
 
             if ($AppliesToResponse) {

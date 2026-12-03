@@ -28,7 +28,6 @@ InModuleScope Support {
                 OrgName = "Test Organization";
                 OrgUnitName = "Test Unit";
                 ProductNames = @("aad", "securitysuite", "exo", "sharepoint", "teams");
-                M365Environment = "commercial";
                 OPAPath = ".";
                 LogIn = $true;
                 DisconnectOnExit = $false;

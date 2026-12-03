@@ -369,28 +369,6 @@ covers migration lookup with no code changes required.
 
 ---
 
-## M365Environment
-
-The list of Microsoft 365 deployment environments the user can select on the Main tab.
-
-```json
-{
-  "id": "commercial",
-  "name": "commercial",
-  "displayName": "Commercial",
-  "rationale": "Production environment for public tenants."
-}
-```
-
-| Field | Purpose |
-|-------|---------|
-| `id` | Value written to the YAML `M365Environment` key |
-| `name` | Internal reference name |
-| `displayName` | Label shown in the environment dropdown |
-| `rationale` | Tooltip or help text describing when to use this environment |
-
----
-
 ## requiredFields
 
 Defines which fields are required for config validity and what validation pattern applies to each.
@@ -643,7 +621,7 @@ flowchart TD
         direction TB
 
         subgraph TABS [User configures tabs]
-            MAIN["Main Tab\nOrganization, Products,\nM365 Environment\nsyncHash.GeneralSettingsData"]
+            MAIN["Main Tab\nOrganization, Products\nsyncHash.GeneralSettingsData"]
             ADV["Advanced Tab\nApp auth, output paths,\nOPA path\nsyncHash.AdvancedSettingsData"]
             GLOBAL["Global Settings Tab\nDNS resolvers, DoH\nsyncHash.GlobalSettingsData"]
             EXCL["Exclusions Tab\nPer-product policy exclusions\nsyncHash.ExclusionData"]

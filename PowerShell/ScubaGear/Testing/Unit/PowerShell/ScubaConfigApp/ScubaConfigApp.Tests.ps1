@@ -142,7 +142,6 @@ InModuleScope ScubaConfigApp {
                     'ScubaRunConfig',
                     'Reports',
                     'products',
-                    'M365Environment',
                     'baselineControls',
                     'inputTypes',
                     'valueValidations',
@@ -218,26 +217,6 @@ InModuleScope ScubaConfigApp {
 
                     $product.id | Should -Not -BeNullOrEmpty
                     $product.supportsExclusions | Should -BeOfType [System.Boolean]
-                }
-            }
-        }
-
-        Context 'M365Environment Configuration Validation' {
-            It 'Should have M365Environment array with required properties' {
-                $uiConfigContent = Get-Content $uiConfigPath -Raw | ConvertFrom-Json
-                $uiConfigContent.M365Environment | Should -Not -BeNullOrEmpty
-
-                # Ensure M365Environment is treated as an array (handle single item case)
-                $environmentsArray = @($uiConfigContent.M365Environment)
-                $environmentsArray.Count | Should -BeGreaterThan 0 -Because "Should have at least one environment"
-
-                foreach ($env in $environmentsArray) {
-                    $env.PSObject.Properties.Name | Should -Contain 'id' -Because "Each environment should have an 'id' property"
-                    $env.PSObject.Properties.Name | Should -Contain 'name' -Because "Each environment should have a 'name' property"
-                    $env.PSObject.Properties.Name | Should -Contain 'displayName' -Because "Each environment should have a 'displayName' property"
-
-                    $env.id | Should -Not -BeNullOrEmpty
-                    $env.name | Should -Not -BeNullOrEmpty
                 }
             }
         }

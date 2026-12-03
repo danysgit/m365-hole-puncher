@@ -44,11 +44,6 @@ class CommandTracker {
             # Check if GraphDirect is set to true, if so set $isGraphDirect to true and remove the key. This will make a Graph API call using Invoke-GraphDirectly
             $isGraphDirect = $CommandArgs['GraphDirect'] -eq $true
             $CommandArgs.Remove("GraphDirect") # Remove GraphDirect as it is not needed for the command, its just a flag to indicate we want to use the Graph API directly
-
-            if (-not $isGraphDirect) {
-                # For standard PowerShell commands, remove M365Environment if present
-                $CommandArgs.Remove("M365Environment")
-            }
         }
 
         try {

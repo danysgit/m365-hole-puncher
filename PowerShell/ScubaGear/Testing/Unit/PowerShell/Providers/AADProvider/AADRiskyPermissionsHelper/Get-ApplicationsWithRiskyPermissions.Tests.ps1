@@ -41,7 +41,7 @@ InModuleScope AADRiskyPermissionsHelper {
         It "returns a list of applications with valid properties" {
             # Refer to $MockApplications in ./RiskyPermissionsSnippets,
             # we are comparing data stored there with the function's return value
-            $RiskyApps = Get-ApplicationsWithRiskyPermissions -M365Environment "gcc" -ResourcePermissionCache $MockResourcePermissionCache
+            $RiskyApps = Get-ApplicationsWithRiskyPermissions -ResourcePermissionCache $MockResourcePermissionCache
             $RiskyApps | Should -HaveCount 3
 
             $RiskyApps[0].DisplayName | Should -Match "Test App 1"
@@ -73,7 +73,7 @@ InModuleScope AADRiskyPermissionsHelper {
         }
 
         It "correctly formats federated credentials if they exist" {
-            $RiskyApps = Get-ApplicationsWithRiskyPermissions -M365Environment "gcc" -ResourcePermissionCache $MockResourcePermissionCache
+            $RiskyApps = Get-ApplicationsWithRiskyPermissions -ResourcePermissionCache $MockResourcePermissionCache
             $ExpectedKeys = @("Id", "Name", "Description", "Issuer", "Subject", "Audiences", "IsFromApplication")
             foreach ($Credential in $RiskyApps[0].FederatedCredentials) {
                 # Check for correct properties
@@ -90,7 +90,7 @@ InModuleScope AADRiskyPermissionsHelper {
                 }
             } -ParameterFilter { $commandlet -eq "Get-MgBetaApplicationFederatedIdentityCredential" -or $Uri -match "/federatedIdentityCredentials" } -ModuleName AADRiskyPermissionsHelper
 
-            $RiskyApps = Get-ApplicationsWithRiskyPermissions -M365Environment "gcc" -ResourcePermissionCache $MockResourcePermissionCache
+            $RiskyApps = Get-ApplicationsWithRiskyPermissions -ResourcePermissionCache $MockResourcePermissionCache
             $RiskyApps[0].FederatedCredentials | Should -BeNullOrEmpty
         }
 
@@ -106,7 +106,7 @@ InModuleScope AADRiskyPermissionsHelper {
             $MockApplications[1].RequiredResourceAccess[1].ResourceAccess = @()
 
             $RiskyApps = @()
-            foreach ($App in Get-ApplicationsWithRiskyPermissions -M365Environment "gcc" -ResourcePermissionCache $MockResourcePermissionCache) {
+            foreach ($App in Get-ApplicationsWithRiskyPermissions -ResourcePermissionCache $MockResourcePermissionCache) {
                 $RiskyPerms = $App.Permissions | Where-Object { $_.IsRisky }
                 if ($RiskyPerms.Count -gt 0) {
                     $RiskyApps += $App

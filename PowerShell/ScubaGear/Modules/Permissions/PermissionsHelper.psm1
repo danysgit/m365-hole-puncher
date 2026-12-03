@@ -24,9 +24,6 @@ Function Get-ScubaGearPermissions {
     .PARAMETER Product
         The product for which the permissions are to be retrieved. Options are 'aad', 'exo', 'securitysuite', 'teams', 'sharepoint', 'powerplatform'. Can be an array of products and used in pipeline. 'securitysuite' replaces 'defender'.
 
-    .PARAMETER Environment
-        The Environment for which the permissions are to be retrieved. Options are 'commercial', 'gcc', 'gcchigh', 'dod'. Default is 'commercial'.
-
     .EXAMPLE
         Get-ScubaGearPermissions -CmdletName Get-MgBetaDirectorySetting
 
@@ -71,11 +68,7 @@ Function Get-ScubaGearPermissions {
         [Parameter(Mandatory = $false)]
         [ValidateSet('least', 'higher')]
         [Alias('PermissionType')]
-        [string]$PermissionLevel = 'least',
-
-        [Parameter(Mandatory = $false)]
-        [ValidateSet('commercial', 'gcc', 'gcchigh', 'dod')]
-        [string]$Environment = 'commercial'
+        [string]$PermissionLevel = 'least'
     )
     Begin{
         $ErrorActionPreference = 'Stop'
@@ -156,11 +149,6 @@ Function Get-ScubaGearPermissions {
             }
         }
 
-        foreach ($EnvironmentItem in $Environment) {
-            $conditions += {$_.supportedEnv -contains $EnvironmentItem }
-            $conditionsmsg += '`$_.supportedEnv -contains "' + $EnvironmentItem + '"'
-        }
-
         #write a verbose statement where the values are expanded in the $conditions
         # the $_ causes the join to fail, so we need to replace it with another character
         $filterCondition = $conditionsmsg -join '' -replace '`', ' -and ' -replace '^\s+(-and)\s+', ''
@@ -204,24 +192,18 @@ Function Get-ScubaGearEntraMinimumPermissions{
     .DESCRIPTION
         This Function is used to retrieve the redundant permissions of the SCuBAGear module for aad only
 
-    .PARAMETER Environment
-        The Environment for which the permissions are to be retrieved. Options are 'commercial', 'gcc', 'gcchigh', 'dod'. Default is 'commercial'
-
     .EXAMPLE
         Get-ScubaGearEntraMinimumPermissions
     #>
 
     param(
-        [Parameter(Mandatory = $false)]
-        [ValidateSet('commercial', 'gcc', 'gcchigh', 'dod')]
-        [string]$Environment = 'commercial'
     )
 
     # Create a list to hold the filtered permissions
     $filteredPermissions = @()
 
     # get all modules with least and higher permissions
-    $allPermissions = Get-ScubaGearProductRecord -Product aad -Environment $Environment
+    $allPermissions = Get-ScubaGearProductRecord -Product aad
 
     # Compare the permissions to find the redundant ones
     $comparedPermissions = Compare-Object $allPermissions.leastPermissions $allPermissions.higherPermissions -IncludeEqual
@@ -258,19 +240,11 @@ Function Get-ServicePrincipalPermissions {
     .DESCRIPTION
         This Function is used to retrieve the permissions of the SCuBAGear module for service principals. It also accounts for the minimum permissions required for Entra roles which may overwrite least permissions.
 
-    .PARAMETER Environment
-
-        The Environment for which the permissions are to be retrieved. Options are 'commercial', 'gcc', 'gcchigh', 'dod'. Default is 'commercial'
-        Different environments may have different minimum permissions, I.E. GCCHigh
-
     .EXAMPLE
         Get-ServicePrincipalPermissions
     #>
 
     param(
-        [Parameter(Mandatory = $false)]
-        [ValidateSet('commercial', 'gcc', 'gcchigh', 'dod')]
-        [string]$Environment = 'commercial'
     )
 
     $ProductNames = "aad", "exo", "sharepoint", "securitysuite"
@@ -279,11 +253,11 @@ Function Get-ServicePrincipalPermissions {
     $filteredPermissions = @()
 
     # get all modules with least and higher permissions
-    $allPermissions = Get-ScubaGearProductRecord -Product $ProductNames -Environment $Environment
+    $allPermissions = Get-ScubaGearProductRecord -Product $ProductNames
 
     # Only get overwrite higher permissions if AAD is in the product list
     if ($ProductNames -contains 'aad') {
-        $OverwriteHigherPermissions = Get-ScubaGearEntraMinimumPermissions -Environment $Environment
+        $OverwriteHigherPermissions = Get-ScubaGearEntraMinimumPermissions
     } else {
         $OverwriteHigherPermissions = @()
     }
@@ -361,27 +335,22 @@ Export-ModuleMember -Function Get-ScubaGearPermissions, Get-ScubaGearEntraMinimu
 function Get-ScubaGearProductRecord {
     <#
     .SYNOPSIS
-        Returns the full catalog records for the given product(s) and environment.
+        Returns the full catalog records for the given product(s).
     .DESCRIPTION
         Replaces the former 'Get-ScubaGearPermissions -OutAs all' usage. restHelper path-only
-        records are excluded automatically because they carry no supportedEnv.
+        records are excluded automatically.
     .FUNCTIONALITY
         Internal
     #>
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)]
-        [string[]]$Product,
-
-        [Parameter(Mandatory = $false)]
-        [ValidateSet('commercial', 'gcc', 'gcchigh', 'dod')]
-        [string]$Environment = 'commercial'
+        [string[]]$Product
     )
     Get-ScubaGearCatalog | Where-Object {
         $item = $_
         ($item.entryType -ne 'restHelper') -and
-        ($Product | Where-Object { $item.scubaGearProduct -contains $_ }) -and
-        ($item.supportedEnv -contains $Environment)
+        ($Product | Where-Object { $item.scubaGearProduct -contains $_ })
     }
 }
 
@@ -397,18 +366,13 @@ function Get-ScubaGearServicePrincipalRole {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true, ValueFromPipeline = $true)]
-        [string[]]$Product,
-
-        [Parameter(Mandatory = $false)]
-        [ValidateSet('commercial', 'gcc', 'gcchigh', 'dod')]
-        [string]$Environment = 'commercial'
+        [string[]]$Product
     )
     process {
         Get-ScubaGearCatalog | Where-Object {
             $item = $_
             ($item.entryType -ne 'restHelper') -and
             ($Product | Where-Object { $item.scubaGearProduct -contains $_ }) -and
-            ($item.supportedEnv -contains $Environment) -and
             (@($item.spRolePermissions).Count -gt 0)
         } | Select-Object -ExpandProperty spRolePermissions -Unique
     }
@@ -417,7 +381,7 @@ function Get-ScubaGearServicePrincipalRole {
 function Get-ScubaGearResourceAppId {
     <#
     .SYNOPSIS
-        Returns the resource API application ID(s) for the given product(s)/environment.
+        Returns the resource API application ID(s) for the given product(s).
     .DESCRIPTION
         Replaces the former 'Get-ScubaGearPermissions -OutAs appId'.
     .FUNCTIONALITY
@@ -429,11 +393,7 @@ function Get-ScubaGearResourceAppId {
         [string[]]$Product,
 
         [Parameter(Mandatory = $false)]
-        [switch]$ServicePrincipal,
-
-        [Parameter(Mandatory = $false)]
-        [ValidateSet('commercial', 'gcc', 'gcchigh', 'dod')]
-        [string]$Environment = 'commercial'
+        [switch]$ServicePrincipal
     )
     process {
         # -ServicePrincipal is accepted so callers can pass it, but the app IDs do not depend on the auth mode.
@@ -441,8 +401,7 @@ function Get-ScubaGearResourceAppId {
         Get-ScubaGearCatalog | Where-Object {
             $item = $_
             ($item.entryType -ne 'restHelper') -and
-            ($Product | Where-Object { $item.scubaGearProduct -contains $_ }) -and
-            ($item.supportedEnv -contains $Environment)
+            ($Product | Where-Object { $item.scubaGearProduct -contains $_ })
         } | Select-Object -ExpandProperty resourceAPIAppId -Unique | ForEach-Object { ($_ -split '#')[0] }
     }
 }
@@ -467,9 +426,6 @@ function Get-ScubaGearEndpointRest {
         The products to include. Accepts the same values as Invoke-SCuBA. 'defender' has been replaced by
         'securitysuite', and '*' (the default) selects every product ScubaGear tests.
 
-    .PARAMETER M365Environment
-        The Microsoft 365 environment: 'commercial' (default), 'gcc', 'gcchigh' or 'dod'.
-
     .PARAMETER Domain
         The tenant name used in SharePoint admin host names, for example 'contoso' for contoso.onmicrosoft.com.
 
@@ -490,10 +446,10 @@ function Get-ScubaGearEndpointRest {
         Lists the hosts for all products in a commercial tenant.
 
     .EXAMPLE
-        Get-ScubaGearEndpointRest -ProductNames exo, teams -M365Environment gcchigh -Format Hosts
+        Get-ScubaGearEndpointRest -ProductNames exo, teams -Format Hosts
 
     .EXAMPLE
-        Get-ScubaGearEndpointRest -M365Environment gcc -Domain contoso -Format Markdown -OutFile .\scubagear-hosts.md
+        Get-ScubaGearEndpointRest -Domain contoso -Format Markdown -OutFile .\scubagear-hosts.md
 
     .FUNCTIONALITY
         Public
@@ -504,10 +460,6 @@ function Get-ScubaGearEndpointRest {
         [Parameter(Mandatory = $false)]
         [ValidateSet('teams', 'exo', 'securitysuite', 'aad', 'powerplatform', 'sharepoint', 'powerbi', '*', IgnoreCase = $false)]
         [string[]]$ProductNames = '*',
-
-        [Parameter(Mandatory = $false)]
-        [ValidateSet('commercial', 'gcc', 'gcchigh', 'dod')]
-        [string]$M365Environment = 'commercial',
 
         [Parameter(Mandatory = $false)]
         [ValidatePattern('^[A-Za-z0-9-]+$')]
@@ -534,16 +486,15 @@ function Get-ScubaGearEndpointRest {
     $Catalog = @(Get-ScubaGearCatalog)
 
     # Every product's data comes from Microsoft Graph, so its host is needed whenever the catalog
-    # has Graph resources for a selected product in this environment.
+    # has Graph resources for a selected product.
     $UsesGraph = [bool]($Catalog | Where-Object {
             $Item = $_
             $Item.entryType -eq 'graphResource' -and
-            $Item.supportedEnv -contains $M365Environment -and
             ($Products | Where-Object { $Item.scubaGearProduct -contains $_ })
         })
 
     $Inventory = foreach ($Entry in $Catalog) {
-        if ($Entry.entryType -notin 'graphConnect', 'restBase' -or $Entry.supportedEnv -notcontains $M365Environment) { continue }
+        if ($Entry.entryType -notin 'graphConnect', 'restBase') { continue }
 
         $EntryProducts = @($CatalogProducts | Where-Object { $Entry.scubaGearProduct -contains $_ })
         if ($Entry.entryType -eq 'graphConnect') {
@@ -569,7 +520,6 @@ function Get-ScubaGearEndpointRest {
             Port        = 443
             BaseUrl     = $BaseUrl
             Products    = ($EntryProducts | Sort-Object -Unique) -join ', '
-            Environment = $M365Environment
             Purpose     = $Label
             Note        = $(if ($Placeholder -and -not $Domain) { 'Replace <tenant> with your tenant name, or pass -Domain.' } else { '' })
         }

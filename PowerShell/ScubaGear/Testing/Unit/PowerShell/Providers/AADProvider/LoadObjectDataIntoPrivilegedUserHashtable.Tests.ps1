@@ -12,7 +12,6 @@ InModuleScope ExportAADProvider {
             $PrivilegedUsers = @{}  # Empty hashtable for privileged users
             $ObjectId = [Guid]::NewGuid().Guid  # Random GUID for ObjectId
             $TenantHasPremiumLicense = $true
-            $M365Environment = "commercial"
 
             # Simulate the "Request_ResourceNotFound" exception
             Mock Invoke-GraphDirectly {
@@ -23,7 +22,7 @@ InModuleScope ExportAADProvider {
             Mock Write-Warning { }
 
             # Call the function under test
-            LoadObjectDataIntoPrivilegedUserHashtable -RoleName $RoleName -PrivilegedUsers $PrivilegedUsers -ObjectId $ObjectId -TenantHasPremiumLicense $TenantHasPremiumLicense -M365Environment $M365Environment
+            LoadObjectDataIntoPrivilegedUserHashtable -RoleName $RoleName -PrivilegedUsers $PrivilegedUsers -ObjectId $ObjectId -TenantHasPremiumLicense $TenantHasPremiumLicense
 
             # Ensure the Write-Warning was called because Get-MgBetaDirectoryObject throws an exception
             Should -Invoke -CommandName Write-Warning -Times 1
@@ -42,7 +41,7 @@ InModuleScope ExportAADProvider {
 
             LoadObjectDataIntoPrivilegedUserHashtable -RoleName "Global Administrator" `
                 -PrivilegedUsers $PrivilegedUsers -ObjectId ([Guid]::NewGuid().Guid) `
-                -TenantHasPremiumLicense $true -M365Environment "gcc"
+                -TenantHasPremiumLicense $true
 
             Should -Invoke -CommandName Write-Warning -Times 1
             $PrivilegedUsers.Count | Should -Be 0
@@ -54,7 +53,6 @@ InModuleScope ExportAADProvider {
             $PrivilegedUsers = @{}  # Empty hashtable for privileged users
             $ObjectId = [Guid]::NewGuid().Guid  # Random GUID for ObjectId
             $TenantHasPremiumLicense = $true
-            $M365Environment = "commercial"
 
             Mock Invoke-GraphDirectly {
                 return [PSCustomObject]@{
@@ -78,7 +76,7 @@ InModuleScope ExportAADProvider {
             }
 
             # Test 1 - Do NOT pass ObjectType
-            LoadObjectDataIntoPrivilegedUserHashtable -RoleName $RoleName -PrivilegedUsers $PrivilegedUsers -ObjectId $ObjectId -TenantHasPremiumLicense $TenantHasPremiumLicense -M365Environment $M365Environment
+            LoadObjectDataIntoPrivilegedUserHashtable -RoleName $RoleName -PrivilegedUsers $PrivilegedUsers -ObjectId $ObjectId -TenantHasPremiumLicense $TenantHasPremiumLicense
             # Assertions to ensure the user was processed correctly
              $PrivilegedUsers[$ObjectId].id | Should -Be $ObjectId
              $PrivilegedUsers[$ObjectId].DisplayName | Should -Be "John Doe"
@@ -88,7 +86,7 @@ InModuleScope ExportAADProvider {
             # Test 2 - Pass ObjectType
             $PrivilegedUsers = @{}
             $Objecttype = "user"
-            LoadObjectDataIntoPrivilegedUserHashtable -Objecttype $Objecttype -RoleName $RoleName -PrivilegedUsers $PrivilegedUsers -ObjectId $ObjectId -TenantHasPremiumLicense $TenantHasPremiumLicense  -M365Environment $M365Environment
+            LoadObjectDataIntoPrivilegedUserHashtable -Objecttype $Objecttype -RoleName $RoleName -PrivilegedUsers $PrivilegedUsers -ObjectId $ObjectId -TenantHasPremiumLicense $TenantHasPremiumLicense
 
             # Assertions to ensure the user was processed correctly
             $PrivilegedUsers[$ObjectId].id | Should -Be $ObjectId
@@ -121,7 +119,7 @@ InModuleScope ExportAADProvider {
 
             LoadObjectDataIntoPrivilegedUserHashtable -Objecttype "group" -RoleName "Global Administrator" `
                 -PrivilegedUsers $PrivilegedUsers -ObjectId ([Guid]::NewGuid().Guid) `
-                -TenantHasPremiumLicense $true -M365Environment "gcc"
+                -TenantHasPremiumLicense $true
 
             $PrivilegedUsers.Count | Should -Be 1
             $PrivilegedUsers[$GroupMemberId].roles | Should -Contain "Global Administrator"
@@ -133,7 +131,6 @@ InModuleScope ExportAADProvider {
             $PrivilegedUsers = @{}  # Empty hashtable for privileged users
             $ObjectId = [Guid]::NewGuid().Guid  # Random GUID for ObjectId, simulating a group ID
             $TenantHasPremiumLicense = $true
-            $M365Environment = "commercial"
 
             Mock Invoke-GraphDirectly {
                 return [PSCustomObject]@{
@@ -185,7 +182,7 @@ InModuleScope ExportAADProvider {
             }
 
             ########## Test 1 - Do NOT pass ObjectType
-            LoadObjectDataIntoPrivilegedUserHashtable -RoleName $RoleName -PrivilegedUsers $PrivilegedUsers -ObjectId $ObjectId -TenantHasPremiumLicense $TenantHasPremiumLicense -M365Environment $M365Environment
+            LoadObjectDataIntoPrivilegedUserHashtable -RoleName $RoleName -PrivilegedUsers $PrivilegedUsers -ObjectId $ObjectId -TenantHasPremiumLicense $TenantHasPremiumLicense
 
             # Assertions to ensure the group members were processed correctly
             $PrivilegedUsers.Count | Should -Be 2  # Two users should have been added
@@ -201,7 +198,7 @@ InModuleScope ExportAADProvider {
             ########## Test 2 - Pass ObjectType
             $PrivilegedUsers = @{}
             $Objecttype = "group"
-            LoadObjectDataIntoPrivilegedUserHashtable -Objecttype $Objecttype -RoleName $RoleName -PrivilegedUsers $PrivilegedUsers -ObjectId $ObjectId -TenantHasPremiumLicense $TenantHasPremiumLicense -M365Environment $M365Environment
+            LoadObjectDataIntoPrivilegedUserHashtable -Objecttype $Objecttype -RoleName $RoleName -PrivilegedUsers $PrivilegedUsers -ObjectId $ObjectId -TenantHasPremiumLicense $TenantHasPremiumLicense
 
             # Assertions to ensure the group members were processed correctly
             $PrivilegedUsers.Count | Should -Be 2  # Two users should have been added
@@ -218,9 +215,9 @@ InModuleScope ExportAADProvider {
             $PrivilegedUsers = @{}
             $Objecttype = "group"
 
-            LoadObjectDataIntoPrivilegedUserHashtable -Objecttype $Objecttype -RoleName $RoleName -PrivilegedUsers $PrivilegedUsers -ObjectId $ObjectId -TenantHasPremiumLicense $TenantHasPremiumLicense -M365Environment $M365Environment
-            LoadObjectDataIntoPrivilegedUserHashtable -Objecttype $Objecttype -RoleName $RoleName -PrivilegedUsers $PrivilegedUsers -ObjectId $ObjectId -TenantHasPremiumLicense $TenantHasPremiumLicense -M365Environment $M365Environment
-            LoadObjectDataIntoPrivilegedUserHashtable -Objecttype $Objecttype -RoleName $RoleName -PrivilegedUsers $PrivilegedUsers -ObjectId $ObjectId -TenantHasPremiumLicense $TenantHasPremiumLicense -M365Environment $M365Environment
+            LoadObjectDataIntoPrivilegedUserHashtable -Objecttype $Objecttype -RoleName $RoleName -PrivilegedUsers $PrivilegedUsers -ObjectId $ObjectId -TenantHasPremiumLicense $TenantHasPremiumLicense
+            LoadObjectDataIntoPrivilegedUserHashtable -Objecttype $Objecttype -RoleName $RoleName -PrivilegedUsers $PrivilegedUsers -ObjectId $ObjectId -TenantHasPremiumLicense $TenantHasPremiumLicense
+            LoadObjectDataIntoPrivilegedUserHashtable -Objecttype $Objecttype -RoleName $RoleName -PrivilegedUsers $PrivilegedUsers -ObjectId $ObjectId -TenantHasPremiumLicense $TenantHasPremiumLicense
 
             # Two group members that each trigger the recursion 2 levels deep = 2 + 2 + 2 = 6
             $PrivilegedUsers.Count | Should -Be 6

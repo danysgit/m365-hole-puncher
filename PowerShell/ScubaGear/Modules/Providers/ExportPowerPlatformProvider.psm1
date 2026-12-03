@@ -11,12 +11,6 @@ function Export-PowerPlatformProvider {
     [CmdletBinding()]
     param (
         [Parameter(Mandatory = $true)]
-        [ValidateSet("commercial", "gcc", "gcchigh", "dod", IgnoreCase = $false)]
-        [ValidateNotNullOrEmpty()]
-        [string]
-        $M365Environment,
-
-        [Parameter(Mandatory = $true)]
         [string]
         $AccessToken,
 
@@ -30,11 +24,11 @@ function Export-PowerPlatformProvider {
     Import-Module (Join-Path -Path $HelperFolderPath -ChildPath "PowerPlatformRestHelper.psm1")
     $Tracker = Get-CommandTracker
 
-    $TenantDetails = Resolve-ScubaOrganization -M365Environment $M365Environment
+    $TenantDetails = Resolve-ScubaOrganization
     $TenantId = if ($TenantDetails.Id) { $TenantDetails.Id } else { "" }
 
-    $DomainInfo = Get-TenantDomainInfo -TenantDetails $TenantDetails -M365Environment $M365Environment
-    Test-M365EnvironmentConfiguration -TenantDomain $DomainInfo.TenantDomain -TLD $DomainInfo.TLD -M365Environment $M365Environment
+    $DomainInfo = Get-TenantDomainInfo -TenantDetails $TenantDetails
+    Test-CommercialTenantConfiguration -TenantDomain $DomainInfo.TenantDomain
 
     # MS.POWERPLATFORM.1.1v1, MS.POWERPLATFORM.1.2v1, MS.POWERPLATFORM.5.1v1, MS.POWERPLATFORM.6.1v1
     $TenantSettings = $Tracker.TryCommand("Get-PowerPlatformTenantSettingsRest", @{BaseUrl = $BaseUrl; AccessToken = $AccessToken})
@@ -80,24 +74,15 @@ function Get-TenantDomainInfo {
     param (
         [Parameter(Mandatory = $true)]
         [ValidateNotNullOrEmpty()]
-        [object]$TenantDetails,
-
-        [Parameter(Mandatory = $true)]
-        [ValidateNotNullOrEmpty()]
-        [string]
-        $M365Environment
+        [object]$TenantDetails
     )
 
     $TenantDomain = "Unretrievable"
-    $TLD = ".com"
-    if (($M365Environment -eq "gcchigh") -or ($M365Environment -eq "dod")) {
-        $TLD = ".us"
-    }
 
     foreach ($Domain in $TenantDetails.VerifiedDomains) {
         $Name = $Domain.Name
         $IsInitial = $Domain.IsInitial
-        $DomainChecker = $Name.EndsWith(".onmicrosoft$($TLD)") -and !$Name.EndsWith(".mail.onmicrosoft$($TLD)") -and $IsInitial
+        $DomainChecker = $Name.EndsWith(".onmicrosoft.com") -and !$Name.EndsWith(".mail.onmicrosoft.com") -and $IsInitial
         if ($DomainChecker){
             $TenantDomain = $Name
         }
@@ -105,43 +90,35 @@ function Get-TenantDomainInfo {
 
     return @{
         TenantDomain = $TenantDomain;
-        TLD = $TLD;
     }
 }
 
-function Test-M365EnvironmentConfiguration {
+function Test-CommercialTenantConfiguration {
+    <#
+    .Description
+    Fail-safe check that the tenant being scanned is a commercial cloud tenant. Only commercial
+    Microsoft 365 tenants are supported, so a tenant whose OpenID configuration reports a regional
+    sub scope (a sovereign or government cloud) is rejected rather than scanned with incorrect results.
+    #>
     param (
         [Parameter(Mandatory = $true)]
         [ValidateNotNullOrEmpty()]
-        [string]$TenantDomain,
-
-        [Parameter(Mandatory = $true)]
-        [ValidateNotNullOrEmpty()]
-        [string]$TLD,
-
-        [Parameter(Mandatory = $true)]
-        [ValidateNotNullOrEmpty()]
-        [string]
-        $M365Environment
+        [string]$TenantDomain
     )
 
     $TenantIdConfig = ""
     try {
-        $Uri = "https://login.microsoftonline$($TLD)/$($TenantDomain)/.well-known/openid-configuration"
+        $Uri = "https://login.microsoftonline.com/$($TenantDomain)/.well-known/openid-configuration"
         $TenantIdConfig = (Invoke-WebRequest -Uri $Uri -UseBasicParsing -ErrorAction "Stop").Content
     }
     catch {
-        $EnvCheckWarning = @"
-    Power Platform Provider Warning: $($_). Unable to check if M365Environment is set correctly in the Power Platform Provider. This MAY impact the output of the Power Platform Baseline report.
-    See https://github.com/cisagov/ScubaGear/blob/main/docs/troubleshooting/proxy.md for a possible solution to this warning.
+        $CloudCheckWarning = @"
+    Power Platform Provider Warning: $($_). Unable to check that the tenant is a commercial cloud tenant. This MAY impact the output of the Power Platform Baseline report.
 "@
-        Write-Warning $EnvCheckWarning
+        Write-Warning $CloudCheckWarning
     }
 
-    # Commercial: "tenant_region_scope":"NA"
-    # GCC: "tenant_region_scope":"NA","tenant_region_sub_scope":"GCC",
-    # GCCHigh: "tenant_region_scope":"USGov","tenant_region_sub_scope":"DODCON"
-    # DoD: "tenant_region_scope":"USGov","tenant_region_sub_scope":"DOD"
+    # Commercial: "tenant_region_scope":"NA" with no tenant_region_sub_scope
     try {
         if ($TenantIdConfig -ne "") {
             $TenantIdConfigJson = ConvertFrom-Json $TenantIdConfig
@@ -151,62 +128,12 @@ function Test-M365EnvironmentConfiguration {
                 $RegionSubScope = ""
             }
 
-            $CheckRScope = $true
-            $CheckRSubScope = $true
-            if ($RegionScope -eq "NA" -or $RegionScope -eq "USGov" -or $RegionScope -eq "USG") {
-                switch ($M365Environment) {
-                    "commercial" {
-                        $CheckRScope = $RegionScope -eq "NA"
-                        $CheckRSubScope = $RegionSubScope -eq ""
-                    }
-                    "gcc" {
-                        $CheckRScope = $RegionScope -eq "NA"
-                        $CheckRSubScope = $RegionSubScope -eq "GCC"
-                    }
-                    "gcchigh" {
-                        $CheckRScope = $RegionScope -eq "USGov" -or $RegionScope -eq "USG"
-                        $CheckRSubScope = $RegionSubScope -eq "DODCON"
-                    }
-                    "dod" {
-                        $CheckRScope = $RegionScope -eq "USGov" -or $RegionScope -eq "USG"
-                        $CheckRSubScope = $RegionSubScope -eq "DOD"
-                    }
-                    default {
-                        throw "Unsupported or invalid M365Environment argument"
-                    }
-                }
-            }
-
-            # spacing is intentional
-            $EnvErrorMessage = @"
-"Power Platform Provider ERROR: The M365Environment parameter value is not set correctly which WILL cause the Power Platform report to display incorrect values.
-            ---------------------------------------
-            M365Environment Parameter value: $($M365Environment)
-            Your tenant's OpenId-Configuration: tenant_region_scope: $($RegionScope), tenant_region_sub_scope: $($RegionSubScope)
-"@
-
-        if (-not ($CheckRScope -and $CheckRSubScope)) {
-                throw $EnvErrorMessage
+            if (($RegionScope -eq "USGov") -or ($RegionScope -eq "USG") -or ($RegionSubScope -ne "")) {
+                throw "Power Platform Provider ERROR: Only commercial cloud tenants are supported. Your tenant's OpenId-Configuration: tenant_region_scope: $($RegionScope), tenant_region_sub_scope: $($RegionSubScope)"
             }
         }
     }
     catch {
-
-        $FullEnvErrorMessage = @"
-$($_)
-        ---------------------------------------
-        Rerun ScubaGear with the correct M365Environment parameter value
-        by looking at your tenant's OpenId-Configuration displayed above and
-        contrast it with the mapped values in the table below
-        M365Enviroment => OpenId-Configuration
-        ---------------------------------------
-        commercial: tenant_region_scope:NA, tenant_region_sub_scope:
-        gcc: tenant_region_scope:NA, tenant_region_sub_scope: GCC
-        gcchigh : tenant_region_scope:USGov, tenant_region_sub_scope: DODCON
-        dod: tenant_region_scope:USGov, tenant_region_sub_scope: DOD
-        ---------------------------------------
-        Example Rerun for gcc tenants: Invoke-Scuba -M365Environment gcc
-"@
-        throw $FullEnvErrorMessage
+        throw $_
     }
 }

@@ -18,7 +18,7 @@ Access the mapping with [ScubaConfig]::ScubaDefault('AuthenticationClientIdHasht
 # The MSAL session is the cross-module singleton created in ConnectHelpers.psm1
 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidGlobalVars', '', Justification = 'Cross-module singleton required for MSAL session sharing')]
 param()
-Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'ConnectHelpers.psm1') -Function Connect-GraphHelper, Disconnect-ScubaGraph, Initialize-Msal, Get-MsalAccessToken, Invoke-ScubaGraphRequest, Get-ScubaGearContext, Get-ScubaGearRunIdentity, Get-M365EnvironmentByDomain
+Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'ConnectHelpers.psm1') -Function Connect-GraphHelper, Disconnect-ScubaGraph, Initialize-Msal, Get-MsalAccessToken, Invoke-ScubaGraphRequest, Get-ScubaGearContext, Get-ScubaGearRunIdentity
 
 function Connect-Tenant {
     <#
@@ -28,8 +28,6 @@ function Connect-Tenant {
    credentials
    .Functionality
    Internal
-   .Notes
-    The M365Environment default values are pulled from the ScubaConfig schema.
    #>
    [CmdletBinding(DefaultParameterSetName='Manual')]
    param (
@@ -42,14 +40,6 @@ function Connect-Tenant {
     [ValidateScript({ $_ -cin @([ScubaConfig]::GetAllValidProductNames() | Where-Object { $_ -ne '*' }) })]
    [string[]]
    $ProductNames,
-
-   [Parameter(ParameterSetName = 'Auto')]
-   [Parameter(ParameterSetName = 'Manual')]
-   [Parameter(Mandatory = $false)]
-   [ValidateNotNullOrEmpty()]
-    [ValidateScript({ $_ -cin [ScubaConfig]::GetSupportedEnvironments() })]
-   [string]
-   $M365Environment,
 
    [Parameter(ParameterSetName = 'Auto')]
    [Parameter(Mandatory = $false)]
@@ -81,26 +71,16 @@ function Connect-Tenant {
 
    # Download & load the MSAL libraries before the product loop. Let the user known up front if any errors.
    Initialize-Msal @AuthVerbose
-   $DetectedM365Environment = $null
 
-   # If interactive authentication, then discover the M365Environment automatically regardless if the user specified it or not.
+   # If interactive authentication, sign in once up front so the tenant is known and shared by every product.
    if (-not $ServicePrincipalParams.CertThumbprintParams) {
-       # If the user has already connected to a tenant in this session, no need to do M365Environment discovery again.
-       if ($Global:ScubaGearState.Session) {
-           $M365Environment = $Global:ScubaGearState.Session.M365Environment
-           $DetectedM365Environment = $M365Environment
-           Write-Information "Previously discovered M365Environment: $M365Environment" -InformationAction Continue
-       }
-       # There is no existing session, so we need to discover the M365Environment interactively.
-       else {
-           # We ask for all the necessary scopes during discovery as the user signs in, so that we don't have to prompt the user for consent in a separate tab.
+       # If the user has already connected to a tenant in this session, no need to sign in again.
+       if (-not $Global:ScubaGearState.Session) {
+           # We ask for all the necessary scopes as the user signs in, so that we don't have to prompt the user for consent in a separate tab.
            $GraphScopes = if ($ProductNames -contains 'aad') { Get-ScubaGearEntraMinimumPermissions } else { @('Organization.Read.All') }
-            # Discover the environment and establish the Graph session in one operation.
+           # Discover the tenant and establish the Graph session in one operation.
            Connect-GraphHelper @AuthVerbose -Discovery -Scopes $GraphScopes
-           $M365Environment = $Global:ScubaGearState.Session.M365Environment
-           $DetectedM365Environment = $M365Environment
            $AADAuthRequired = $false
-           Write-Information "Automatically discovered M365Environment: $M365Environment" -InformationAction Continue
        }
    }
 
@@ -147,7 +127,6 @@ function Connect-Tenant {
                    $GraphScopes = Get-ScubaGearEntraMinimumPermissions
                    if ($AADAuthRequired) {
                        $GraphParams = @{
-                           'M365Environment' = $M365Environment;
                            'Scopes' = $GraphScopes;
                        }
                        if ($ServicePrincipalParams) {
@@ -171,7 +150,6 @@ function Connect-Tenant {
                    if ($EXOAuthRequired) {
                        if ($AADAuthRequired) {
                            $LimitedGraphParams = @{
-                               'M365Environment' = $M365Environment;
                            }
                            if ($ServicePrincipalParams) {
                                $LimitedGraphParams += @{ServicePrincipalParams = $ServicePrincipalParams}
@@ -182,7 +160,7 @@ function Connect-Tenant {
 
                        # Resolve tenant info if not already cached
                        if ([string]::IsNullOrEmpty($TenantName)) {
-                           $OrgDetails = Resolve-ScubaOrganization -M365Environment $M365Environment
+                           $OrgDetails = Resolve-ScubaOrganization
                            $TenantId = $OrgDetails.Id
                            $InitialDomain = $OrgDetails.VerifiedDomains | Where-Object { $_.isInitial }
                            $TenantName = $InitialDomain.Name
@@ -190,15 +168,14 @@ function Connect-Tenant {
                        }
 
                        # Acquire Exchange Online access token
-                       $EXOScope = Get-ExchangeOnlineScope -M365Environment $M365Environment
+                       $EXOScope = Get-ExchangeOnlineScope
 
                        if ($ServicePrincipalParams.CertThumbprintParams) {
                            $TokenData.EXOAccessToken = Get-MsalAccessToken @AuthVerbose `
                                -Scope $EXOScope `
                                -CertificateThumbprint $ServicePrincipalParams.CertThumbprintParams.CertificateThumbprint `
                                -AppID $ServicePrincipalParams.CertThumbprintParams.AppID `
-                               -Tenant $ServicePrincipalParams.CertThumbprintParams.Organization `
-                               -M365Environment $M365Environment
+                               -Tenant $ServicePrincipalParams.CertThumbprintParams.Organization
                        }
                        else {
                            $EXOClientId = $ClientIdHash.exo
@@ -206,7 +183,6 @@ function Connect-Tenant {
                                Scope = $EXOScope
                                ClientId = $EXOClientId
                                Tenant = $TenantName
-                               M365Environment = $M365Environment
                            }
                            $TokenData.EXOAccessToken = Get-MsalAccessToken @AuthVerbose @EXOAuthParams
                        }
@@ -215,36 +191,32 @@ function Connect-Tenant {
                        $TokenData.EXOApiEndpoint = Get-ExchangeOnlineApiEndpoint `
                            -TenantId $TenantId `
                            -TenantDomain $TenantName `
-                           -M365Environment $M365Environment `
                            -AccessToken $TokenData.EXOAccessToken
 
                        Write-Verbose "Exchange Online token and endpoint acquired successfully"
 
                        # Acquire Security & Compliance token and resolve the
                        # tenant-specific regional compliance endpoint for all environments.
-                       $ComplianceScope = Get-ComplianceScope -M365Environment $M365Environment
+                       $ComplianceScope = Get-ComplianceScope
                        try {
                            if ($ServicePrincipalParams.CertThumbprintParams) {
                                $TokenData.ComplianceAccessToken = Get-MsalAccessToken @AuthVerbose `
                                    -Scope $ComplianceScope `
                                    -CertificateThumbprint $ServicePrincipalParams.CertThumbprintParams.CertificateThumbprint `
                                    -AppID $ServicePrincipalParams.CertThumbprintParams.AppID `
-                                   -Tenant $ServicePrincipalParams.CertThumbprintParams.Organization `
-                                   -M365Environment $M365Environment
+                                   -Tenant $ServicePrincipalParams.CertThumbprintParams.Organization
                            }
                            else {
                                $ComplianceAuthParams = @{
                                    Scope = $ComplianceScope
                                    ClientId = $ClientIdHash.securitysuite
                                    Tenant = $TenantName
-                                   M365Environment = $M365Environment
                                }
                                $TokenData.ComplianceAccessToken = Get-MsalAccessToken @AuthVerbose @ComplianceAuthParams
                            }
                            $TokenData.ComplianceApiEndpoint = Get-ComplianceApiEndpoint `
                                -TenantId $TenantId `
                                -TenantDomain $TenantName `
-                               -M365Environment $M365Environment `
                                -AccessToken $TokenData.ComplianceAccessToken
                            Write-Verbose "Compliance token acquired. Endpoint: $($TokenData.ComplianceApiEndpoint)"
                        }
@@ -258,7 +230,6 @@ function Connect-Tenant {
                "powerplatform" {
                    if ($AADAuthRequired) {
                        $LimitedGraphParams = @{
-                           'M365Environment' = $M365Environment;
                        }
                        if ($ServicePrincipalParams) {
                            $LimitedGraphParams += @{ServicePrincipalParams = $ServicePrincipalParams}
@@ -268,21 +239,20 @@ function Connect-Tenant {
                    }
 
                    # Acquire Power Platform access token
-                   $PPScope = Get-PowerPlatformScope -M365Environment $M365Environment
-                   $TokenData.PPBaseUrl = Get-PowerPlatformBaseUrl -M365Environment $M365Environment
+                   $PPScope = Get-PowerPlatformScope
+                   $TokenData.PPBaseUrl = Get-PowerPlatformBaseUrl
 
                    if ($ServicePrincipalParams.CertThumbprintParams) {
                        $TokenData.PPAccessToken = Get-MsalAccessToken @AuthVerbose `
                            -Scope $PPScope `
                            -CertificateThumbprint $ServicePrincipalParams.CertThumbprintParams.CertificateThumbprint `
                            -AppID $ServicePrincipalParams.CertThumbprintParams.AppID `
-                           -Tenant $ServicePrincipalParams.CertThumbprintParams.Organization `
-                           -M365Environment $M365Environment
+                           -Tenant $ServicePrincipalParams.CertThumbprintParams.Organization
                    }
                    else {
                        # Resolve tenant name if not already cached from a previous product
                        if ([string]::IsNullOrEmpty($TenantName)) {
-                           $OrgDetails = Resolve-ScubaOrganization -M365Environment $M365Environment
+                           $OrgDetails = Resolve-ScubaOrganization
                            $TenantId = $OrgDetails.Id
                            $InitialDomain = $OrgDetails.VerifiedDomains | Where-Object { $_.isInitial }
                            $TenantName = $InitialDomain.Name
@@ -295,7 +265,6 @@ function Connect-Tenant {
                            Scope = $PPScope
                            ClientId = $PPClientId
                            Tenant = $TenantName
-                           M365Environment = $M365Environment
                        }
                        $TokenData.PPAccessToken = Get-MsalAccessToken @AuthVerbose @PPAuthParams
                    }
@@ -304,7 +273,6 @@ function Connect-Tenant {
                "sharepoint" {
                    if ($AADAuthRequired) {
                        $LimitedGraphParams = @{
-                           'M365Environment' = $M365Environment;
                        }
                        if ($ServicePrincipalParams) {
                            $LimitedGraphParams += @{ServicePrincipalParams = $ServicePrincipalParams }
@@ -315,14 +283,14 @@ function Connect-Tenant {
                    if ($SPOAuthRequired) {
                        # Resolve tenant info if not already cached from a previous product
                        if ([string]::IsNullOrEmpty($TenantName)) {
-                           $OrgDetails = Resolve-ScubaOrganization -M365Environment $M365Environment
+                           $OrgDetails = Resolve-ScubaOrganization
                            $TenantId = $OrgDetails.Id
                            $InitialDomain = $OrgDetails.VerifiedDomains | Where-Object { $_.isInitial }
                            $TenantName = $InitialDomain.Name
                            $InitialDomainPrefix = $TenantName.split(".")[0]
                        }
 
-                       $TokenData.SPOAdminUrl = Get-ScubaGearServiceEndpoint -Product sharepoint -Environment $M365Environment -Domain $InitialDomainPrefix
+                       $TokenData.SPOAdminUrl = Get-ScubaGearServiceEndpoint -Product sharepoint -Domain $InitialDomainPrefix
                        $SPOScope = "$($TokenData.SPOAdminUrl)/.default"
 
                        if ($ServicePrincipalParams.CertThumbprintParams) {
@@ -330,8 +298,7 @@ function Connect-Tenant {
                                -Scope $SPOScope `
                                -CertificateThumbprint $ServicePrincipalParams.CertThumbprintParams.CertificateThumbprint `
                                -AppID $ServicePrincipalParams.CertThumbprintParams.AppID `
-                               -Tenant $ServicePrincipalParams.CertThumbprintParams.Organization `
-                               -M365Environment $M365Environment
+                               -Tenant $ServicePrincipalParams.CertThumbprintParams.Organization
                        }
                        else {
                            # SharePoint Online Management Shell app ID
@@ -340,7 +307,6 @@ function Connect-Tenant {
                                Scope = $SPOScope
                                ClientId = $SPOClientId
                                Tenant = $TenantName
-                               M365Environment = $M365Environment
                            }
                            $TokenData.SPOAccessToken = Get-MsalAccessToken @AuthVerbose @SPOAuthParams
                        }
@@ -351,7 +317,6 @@ function Connect-Tenant {
                "powerbi" {
                    if ($AADAuthRequired) {
                        $LimitedGraphParams = @{
-                           'M365Environment' = $M365Environment;
                            'Scopes' = @("Organization.Read.All");
                        }
                        if ($ServicePrincipalParams) {
@@ -365,7 +330,7 @@ function Connect-Tenant {
                    # This prevents triggering a second consent/browser window for the
                    # Power BI API scope when the tenant has no PBI license at all.
                    $TenantHasPBILicense = $false
-                   $SubscribedSku = (Invoke-GraphDirectly -Commandlet Get-MgBetaSubscribedSku -M365Environment $M365Environment).Value
+                   $SubscribedSku = (Invoke-GraphDirectly -Commandlet Get-MgBetaSubscribedSku).Value
                    $ServicePlans = $SubscribedSku.ServicePlans | Where-Object -Property ProvisioningStatus -eq -Value "Success"
                    if ($ServicePlans) {
                        $PBIServicePlans = $ServicePlans | Where-Object -Property ServicePlanName -Match -Value "(POWER_BI|BI_AZURE_P_?[0-9]|PBI_PREMIUM|FABRIC)"
@@ -423,20 +388,19 @@ function Connect-Tenant {
 
                        if ($PBILicenseFound) {
                            # Acquire Power BI access token
-                           $PBIScope = Get-PowerBIScope -M365Environment $M365Environment
-                           $TokenData.PBIBaseUrl = Get-PowerBIBaseUrl -M365Environment $M365Environment
+                           $PBIScope = Get-PowerBIScope
+                           $TokenData.PBIBaseUrl = Get-PowerBIBaseUrl
                            if ($ServicePrincipalParams.CertThumbprintParams) {
                                $TokenData.PBIAccessToken = Get-MsalAccessToken @AuthVerbose `
                                    -Scope $PBIScope `
                                    -CertificateThumbprint $ServicePrincipalParams.CertThumbprintParams.CertificateThumbprint `
                                    -AppID $ServicePrincipalParams.CertThumbprintParams.AppID `
-                                   -Tenant $ServicePrincipalParams.CertThumbprintParams.Organization `
-                                   -M365Environment $M365Environment
+                                   -Tenant $ServicePrincipalParams.CertThumbprintParams.Organization
                            }
                            else {
                                # Resolve tenant name if not already cached from a previous product
                                if ([string]::IsNullOrEmpty($TenantName)) {
-                                   $OrgDetails = Resolve-ScubaOrganization -M365Environment $M365Environment
+                                   $OrgDetails = Resolve-ScubaOrganization
                                    $TenantId = $OrgDetails.Id
                                    $InitialDomain = $OrgDetails.VerifiedDomains | Where-Object { $_.isInitial }
                                    $TenantName = $InitialDomain.Name
@@ -449,7 +413,6 @@ function Connect-Tenant {
                                    Scope = $PBIScope
                                    ClientId = $PBIClientId
                                    Tenant = $TenantName
-                                   M365Environment = $M365Environment
                                }
                                $TokenData.PBIAccessToken = Get-MsalAccessToken @AuthVerbose @PBIAuthParams
                            }
@@ -460,7 +423,6 @@ function Connect-Tenant {
                "teams" {
                    if ($AADAuthRequired) {
                        $LimitedGraphParams = @{
-                           'M365Environment' = $M365Environment;
                        }
                        if ($ServicePrincipalParams) {
                            $LimitedGraphParams += @{ServicePrincipalParams = $ServicePrincipalParams}
@@ -471,19 +433,11 @@ function Connect-Tenant {
 
                     # Get access tokens for Teams Admin API and Teams Unified settings API
                     # The Teams Unified settings API is used for some operations that are not available in the standard Teams Admin API
-                    $TeamsScope = Get-TeamsScope -M365Environment $M365Environment
-                    $TokenData.TeamsBaseUrl = Get-TeamsBaseUrl -M365Environment $M365Environment
+                    $TeamsScope = Get-TeamsScope
+                    $TokenData.TeamsBaseUrl = Get-TeamsBaseUrl
 
-                    # Teams unified settings API is only available in environments that are not gcc high and dod.
-                    if ($M365Environment -notin @('gcchigh', 'dod')) {
-                        $TeamsUnifiedScope = Get-TeamsUnifiedScope -M365Environment $M365Environment
-                        $TokenData.TeamsUnifiedBaseUrl = Get-TeamsUnifiedBaseUrl -M365Environment $M365Environment
-                    }
-                    else {
-                        # Set auth return values to empty strings since API is not available
-                        $TokenData.TeamsUnifiedBaseUrl = ""
-                        $TokenData.TeamsUnifiedAccessToken = ""
-                    }
+                    $TeamsUnifiedScope = Get-TeamsUnifiedScope
+                    $TokenData.TeamsUnifiedBaseUrl = Get-TeamsUnifiedBaseUrl
 
                     # MS Teams Powershell Cmdlets well-knodwn client ID used when authenticating interactively
                     $TeamsClientId = $ClientIdHash.teams
@@ -494,8 +448,7 @@ function Connect-Tenant {
                             -Scope $TeamsScope `
                             -CertificateThumbprint $ServicePrincipalParams.CertThumbprintParams.CertificateThumbprint `
                             -AppID $ServicePrincipalParams.CertThumbprintParams.AppID `
-                            -Tenant $ServicePrincipalParams.CertThumbprintParams.Organization `
-                            -M365Environment $M365Environment
+                            -Tenant $ServicePrincipalParams.CertThumbprintParams.Organization
 
                         # Set auth return values to empty strings since Teams unified setttings API is only available for interactive auth flows.
                         $TokenData.TeamsUnifiedBaseUrl = ""
@@ -504,7 +457,7 @@ function Connect-Tenant {
                     else {
                         # Resolve tenant domain name if not already cached from a previous product
                         if ([string]::IsNullOrEmpty($TenantName)) {
-                            $OrgDetails = Resolve-ScubaOrganization -M365Environment $M365Environment
+                            $OrgDetails = Resolve-ScubaOrganization
                             $TenantId = $OrgDetails.Id
                             $InitialDomain = $OrgDetails.VerifiedDomains | Where-Object { $_.isInitial }
                             $TenantName = $InitialDomain.Name
@@ -515,18 +468,13 @@ function Connect-Tenant {
                         $TokenData.TeamsAccessToken = Get-MsalAccessToken @AuthVerbose `
                             -Scope $TeamsScope `
                             -ClientId $TeamsClientId `
-                            -Tenant $TenantName `
-                            -M365Environment $M365Environment
+                            -Tenant $TenantName
 
-                        # Teams unified settings API is only available in environments that are not gcc high and dod.
-                        if ($M365Environment -notin @('gcchigh', 'dod')) {
-                            # Get the token for the Teams Unified settings API, which is used for some operations that are not available in the standard Teams Admin API
-                            $TokenData.TeamsUnifiedAccessToken = Get-MsalAccessToken @AuthVerbose `
-                                -Scope $TeamsUnifiedScope `
-                                -ClientId $TeamsClientId `
-                                -Tenant $TenantName `
-                                -M365Environment $M365Environment
-                        }
+                        # Get the token for the Teams Unified settings API, which is used for some operations that are not available in the standard Teams Admin API
+                        $TokenData.TeamsUnifiedAccessToken = Get-MsalAccessToken @AuthVerbose `
+                            -Scope $TeamsUnifiedScope `
+                            -ClientId $TeamsClientId `
+                            -Tenant $TenantName
                    }
                }
                "si" {
@@ -535,7 +483,6 @@ function Connect-Tenant {
                    # needs will be added here once the SI policies and their APIs are identified.
                    if ($AADAuthRequired) {
                        $LimitedGraphParams = @{
-                           'M365Environment' = $M365Environment;
                        }
                        if ($ServicePrincipalParams) {
                            $LimitedGraphParams += @{ServicePrincipalParams = $ServicePrincipalParams}
@@ -568,7 +515,6 @@ function Connect-Tenant {
    }
    Write-Progress -Activity "Authenticating to each service" -Status "Ready" -Completed
    @{
-       DetectedM365Environment = $DetectedM365Environment
        ProdAuthFailed   = $ProdAuthFailed
        PBILicenseFound  = $PBILicenseFound
        PBILicenseReason = $PBILicenseReason
@@ -660,7 +606,6 @@ Export-ModuleMember -Function @(
     'Connect-Tenant',
     'Disconnect-SCuBATenant',
     'Get-ServicePrincipalParams',
-    'Get-M365EnvironmentByDomain',
     'Get-ScubaGearContext',
     'Get-ScubaGearRunIdentity'
 )

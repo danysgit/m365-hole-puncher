@@ -11,7 +11,7 @@ InModuleScope Orchestrator {
             Mock -ModuleName Orchestrator Invoke-Connection { @() }
             function Get-TenantDetail {
                 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', '', Justification = 'Mock signature must match the command parameters.')]
-                param($M365Environment)
+                param()
             }
             Mock -ModuleName Orchestrator Get-TenantDetail { '{"DisplayName": "displayName"}' }
             function Invoke-ProviderList {
@@ -57,35 +57,6 @@ InModuleScope Orchestrator {
         Context 'When checking module version' {
             It 'Given -Version should not throw' {
                 {Invoke-SCuBACached -Version -SilenceBODWarnings} | Should -Not -Throw
-            }
-        }
-
-        Context 'Interactive environment discovery' {
-            BeforeEach {
-                Mock Repair-ScubaGearJson {
-                    @{
-                        JsonObject = @{
-                            report_uuid = '00000000-0000-0000-0000-000000000000'
-                            Raw = @{ report_uuid = '00000000-0000-0000-0000-000000000000' }
-                        }
-                        RepairedJson = $false
-                    }
-                }
-            }
-
-            It 'propagates the detected cloud before exporting provider data' {
-                Mock Invoke-Connection { @{ DetectedM365Environment = 'dod'; ProdAuthFailed = @() } }
-                Invoke-SCuBACached -ProductNames aad -ExportProvider $true -Quiet -SilenceBODWarnings
-                Should -Invoke Invoke-Connection -Times 1 -Exactly
-                Should -Invoke Get-TenantDetail -Times 1 -Exactly -ParameterFilter { $M365Environment -eq 'dod' }
-                Should -Invoke Invoke-ProviderList -Times 1 -Exactly -ParameterFilter { $ScubaConfig.M365Environment -eq 'dod' }
-            }
-
-            It 'uses the discovered environment even when an environment was explicitly provided' {
-                Mock Invoke-Connection { @{ DetectedM365Environment = 'dod'; ProdAuthFailed = @() } }
-                Invoke-SCuBACached -ProductNames aad -ExportProvider $true -M365Environment gcc -Quiet -SilenceBODWarnings
-                Should -Invoke Get-TenantDetail -Times 1 -Exactly -ParameterFilter { $M365Environment -eq 'dod' }
-                Should -Invoke Invoke-ProviderList -Times 1 -Exactly -ParameterFilter { $ScubaConfig.M365Environment -eq 'dod' }
             }
         }
 
@@ -141,7 +112,7 @@ InModuleScope Orchestrator {
                 Mock Write-Information {}
                 Mock Write-Host {}
                 Mock Get-ScubaGearRunIdentity {
-                    [pscustomobject]@{ AuthType = 'Delegated'; Account = 'jane.doe@contoso.com'; AppId = '11111111-2222-3333-4444-555555555555'; Tenant = 'tenant-guid'; Environment = 'commercial' }
+                    [pscustomobject]@{ AuthType = 'Delegated'; Account = 'jane.doe@contoso.com'; AppId = '11111111-2222-3333-4444-555555555555'; Tenant = 'tenant-guid' }
                 }
             }
 
@@ -171,7 +142,6 @@ InModuleScope Orchestrator {
             BeforeAll {
                 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseDeclaredVarsMoreThanAssignments', 'SplatParams')]
                 $SplatParams = @{
-                    M365Environment    = 'commercial'
                     SilenceBODWarnings = $true
                 }
             }

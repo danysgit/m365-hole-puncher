@@ -5,25 +5,18 @@ Import-Module (Join-Path -Path $PSScriptRoot -ChildPath "../../../../Modules/Con
 InModuleScope Connection {
     Import-Module (Join-Path -Path $PSScriptRoot -ChildPath "../../../../Modules/Permissions/PermissionsHelper.psm1") -Force
 
-    Describe -Tag 'Connection' -Name "Connect-Tenant as <Endpoint>" -ForEach @(
-        @{Endpoint = 'commercial'},
-        @{Endpoint = 'gcc'},
-        @{Endpoint = 'gcchigh'},
-        @{Endpoint = 'dod'}
-    ){
+    Describe -Tag 'Connection' -Name "Connect-Tenant" {
         BeforeAll {
             function Connect-GraphHelper {
                 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', '', Justification = 'Mock signature must match the command parameters.')]
-                param($ServicePrincipalParams, $M365Environment, $Scopes, $TenantId, [switch]$Discovery)
+                param($ServicePrincipalParams, $Scopes, $TenantId, [switch]$Discovery)
                 throw 'this will be mocked'
             }
             Mock Connect-GraphHelper -MockWith {
                 if ($Discovery) {
-                    $M365Environment = $script:ConnectionEnvironment
                     $TenantId = '305102d0-7ccc-4007-83bb-ac1f44f8d620'
                 }
                 $Global:ScubaGearState.Session = @{
-                    M365Environment = $M365Environment
                     TokenParameters = @{
                         Scope = if ($Scopes) { $Scopes } else { @('Organization.Read.All') }
                         Tenant = $TenantId
@@ -60,7 +53,7 @@ InModuleScope Connection {
             }
             function Get-MsalAccessToken {
                 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', '', Justification = 'Mock signature must match the command parameters.')]
-                param($Scope, $ClientId, $Tenant, $M365Environment, $CertificateThumbprint, $AppID)
+                param($Scope, $ClientId, $Tenant, $CertificateThumbprint, $AppID)
                 throw 'this will be mocked'
             }
             Mock Get-MsalAccessToken -MockWith { return "mock-access-token" }
@@ -70,9 +63,8 @@ InModuleScope Connection {
         }
         BeforeEach {
             $Global:ScubaGearState.Session = $null
-            $script:ConnectionEnvironment = $Endpoint
         }
-        Context 'With Endpoint:  <Endpoint>; ProductNames: <ProductNames>' -ForEach @(
+        Context 'With ProductNames: <ProductNames>' -ForEach @(
             @{ProductNames = "aad"; Services = @('Connect-GraphHelper'); EXOHelperCalls = 0}
             @{ProductNames = "securitysuite"; Services = @('Get-MsalAccessToken'); EXOHelperCalls = 0}
             @{ProductNames = "exo"; Services = @('Get-MsalAccessToken'); EXOHelperCalls = 1}
@@ -91,7 +83,7 @@ InModuleScope Connection {
         ){
 
             It "No Service Principal" {
-                $ConnectionResult = Connect-Tenant -ProductNames $ProductNames -M365Environment $Endpoint
+                $ConnectionResult = Connect-Tenant -ProductNames $ProductNames
                 $ConnectionResult.ProdAuthFailed.Count | Should -Be 0
             }
             It "With Service Principal" {
@@ -103,7 +95,7 @@ InModuleScope Connection {
                         Organization = "c"
                     }
                 }
-                Connect-Tenant -ProductNames $ProductNames -M365Environment $Endpoint -ServicePrincipalParams $ServicePrincipalParams
+                Connect-Tenant -ProductNames $ProductNames -ServicePrincipalParams $ServicePrincipalParams
                 foreach ($Service in $Services){
                     Should -Invoke -CommandName $Service -Times 1 -Because "only want to authenticate to needed service once"
                 }

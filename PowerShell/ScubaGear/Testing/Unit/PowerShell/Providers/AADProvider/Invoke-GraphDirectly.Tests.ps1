@@ -31,9 +31,6 @@ InModuleScope Utility {
 
     $environments = @(
         @{ Name = "commercial"; Url = "https://graph.microsoft.com/beta" }
-        @{ Name = "gcc";        Url = "https://graph.microsoft.com/beta" }
-        @{ Name = "gcchigh";    Url = "https://graph.microsoft.us/beta" }
-        @{ Name = "dod";        Url = "https://dod-graph.microsoft.us/beta" }
     )
 
     # Build the test cases dynamically for each environment
@@ -55,14 +52,14 @@ InModuleScope Utility {
     Describe -Tag 'Utility' -Name "Invoke-GraphDirectly" {
         BeforeAll {
             Mock -ModuleName Utility Invoke-GraphDirectly -MockWith {
-                param($Commandlet, $M365Environment, $ID)
+                param($Commandlet, $ID)
                 $Commandlet = ""
                 if(-not $ID){
                     # Mock Invoke-GraphDirectly to retrieve the Graph API URL to verify the configuration file hasn't been modified
-                    return (Get-ScubaGearGraphEndpoint -CmdletName $Cmdlet -Environment $M365Environment)
+                    return (Get-ScubaGearGraphEndpoint -CmdletName $Cmdlet)
                 }else{
                     # Mock Invoke-GraphDirectly to retrieve the Graph API URL and insert the ID to verify the configuration file hasn't been modified
-                    return (Get-ScubaGearGraphEndpoint -CmdletName $Cmdlet -Environment $M365Environment -Id $ID)
+                    return (Get-ScubaGearGraphEndpoint -CmdletName $Cmdlet -Id $ID)
                 }
             }
         }
@@ -74,9 +71,9 @@ InModuleScope Utility {
             $expected = "$EnvUrl/$Path"
 
             if ($NeedsID -and $IdValue) {
-                $result = Invoke-GraphDirectly -Commandlet $Cmdlet -M365Environment $EnvName -Id $IdValue
+                $result = Invoke-GraphDirectly -Commandlet $Cmdlet -Id $IdValue
             } else {
-                $result = Invoke-GraphDirectly -Commandlet $Cmdlet -M365Environment $EnvName
+                $result = Invoke-GraphDirectly -Commandlet $Cmdlet
             }
 
             $result | Should -Be $expected
@@ -168,7 +165,7 @@ InModuleScope Utility {
         # $uriBuilder used when building the query string. The prior collision coerced the
         # UriBuilder to a string and threw "The property 'Query' cannot be found on this object".
         It "does not throw and appends the query string when -queryParams is supplied" {
-            { Invoke-GraphDirectly -commandlet "Get-MgBetaApplication" -M365Environment "commercial" -queryParams @{ '$top' = '5' } } | Should -Not -Throw
+            { Invoke-GraphDirectly -commandlet "Get-MgBetaApplication" -queryParams @{ '$top' = '5' } } | Should -Not -Throw
             Should -Invoke Invoke-ScubaGraphRequest -Times 1 -Exactly -ParameterFilter {
                 $Uri -match 'applications' -and $Uri -match '(\$|%24)top=5'
             }

@@ -13,7 +13,7 @@ InModuleScope ConnectHelpers {
         BeforeAll {
             function Get-MsalAccessToken {
                 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', '', Justification = 'Mock signature must match the command parameters.')]
-                param($Scope, $ClientId, $Tenant, $M365Environment, $CertificateThumbprint, $AppID, [switch]$PassThru, [switch]$ForceRefresh)
+                param($Scope, $ClientId, $Tenant, $CertificateThumbprint, $AppID, [switch]$PassThru, [switch]$ForceRefresh)
                 throw 'this will be mocked'
             }
             Mock -ModuleName ConnectHelpers Get-MsalAccessToken {'plain-text-token'}
@@ -27,7 +27,7 @@ InModuleScope ConnectHelpers {
                     # The client ID table is cached in the shared state; clear it so this call reads the changed defaults.
                     $Global:ScubaGearState.ClientIds = $null
 
-                    Connect-GraphHelper -M365Environment 'commercial'
+                    Connect-GraphHelper
 
                     $Global:ScubaGearState.Session.TokenParameters.ClientId | Should -Be $ClientIds.aad
                     Should -Invoke Get-MsalAccessToken -Times 1 -Exactly -ParameterFilter {
@@ -40,40 +40,14 @@ InModuleScope ConnectHelpers {
                 }
             }
 
-            It 'Invalid M365Environment parameter' {
-                {Connect-GraphHelper -M365Environment 'invalid_parameter'} | Should -Throw
+            It 'connects to the commercial Graph endpoint and the organizations authority by default' {
+                Connect-GraphHelper
+                $Global:ScubaGearState.Session.GraphEndpoint | Should -Be 'https://graph.microsoft.com'
+                Should -Invoke Get-MsalAccessToken -Times 1 -Exactly -ParameterFilter { $Tenant -eq 'organizations' }
             }
-            It 'Invokes for commercial environment' {
-                Connect-GraphHelper -M365Environment 'commercial'
-                Should -Invoke -ModuleName ConnectHelpers -CommandName Get-MsalAccessToken -Times 1 -ParameterFilter {
-                    $M365Environment -eq 'commercial'
-                }
-            }
-            It 'Invokes for gcc environment' {
-                Connect-GraphHelper -M365Environment 'gcc'
-                Should -Invoke -ModuleName ConnectHelpers -CommandName Get-MsalAccessToken -Times 1 -ParameterFilter {
-                    $M365Environment -eq 'gcc'
-                }
-            }
-            It 'Invokes for gcchigh environment' {
-                Connect-GraphHelper -M365Environment 'gcchigh'
-                Should -Invoke -ModuleName ConnectHelpers -CommandName Get-MsalAccessToken -Times 1 -ParameterFilter {
-                    $M365Environment -eq 'gcchigh'
-                }
-            }
-            It 'Invokes for dod environment' {
-                Connect-GraphHelper -M365Environment 'dod'
-                Should -Invoke -ModuleName ConnectHelpers -CommandName Get-MsalAccessToken -Times 1 -ParameterFilter {
-                    $M365Environment -eq 'dod'
-                }
-            }
-            It 'pins the discovered tenant and uses <GraphEndpoint> for <Environment>' -TestCases @(
-                @{ Environment = 'gcchigh'; GraphEndpoint = 'https://graph.microsoft.us' },
-                @{ Environment = 'dod'; GraphEndpoint = 'https://dod-graph.microsoft.us' }
-            ) {
-                param($Environment, $GraphEndpoint)
-                Connect-GraphHelper -M365Environment $Environment -TenantId '305102d0-7ccc-4007-83bb-ac1f44f8d620'
-                $Global:ScubaGearState.Session.GraphEndpoint | Should -Be $GraphEndpoint
+
+            It 'pins an explicit tenant' {
+                Connect-GraphHelper -TenantId '305102d0-7ccc-4007-83bb-ac1f44f8d620'
                 $Global:ScubaGearState.Session.TokenParameters.Tenant | Should -Be '305102d0-7ccc-4007-83bb-ac1f44f8d620'
                 Should -Invoke Get-MsalAccessToken -Times 1 -Exactly -ParameterFilter {
                     $Tenant -eq '305102d0-7ccc-4007-83bb-ac1f44f8d620'
@@ -83,14 +57,13 @@ InModuleScope ConnectHelpers {
         context 'Session publication' {
             It 'uses the current tenant when another Graph caller requests additional scopes without TenantId' {
                 $Global:ScubaGearState.Session = @{
-                    M365Environment = 'gcc'
                     TokenParameters = @{
                         ClientId = '14d82eec-204b-4c2f-b7e8-296a70dab67e'
                         Tenant = 'discovered-tenant'
                     }
                 }
 
-                Connect-GraphHelper -M365Environment gcc -Scopes @('Application.Read.All')
+                Connect-GraphHelper -Scopes @('Application.Read.All')
 
                 Should -Invoke Get-MsalAccessToken -Times 1 -Exactly -ParameterFilter {
                     $Tenant -eq 'discovered-tenant' -and
@@ -107,29 +80,23 @@ InModuleScope ConnectHelpers {
                     }
                 }
 
-                Connect-GraphHelper -M365Environment 'gcc' -TenantId 'test-tenant'
+                Connect-GraphHelper -TenantId 'test-tenant'
 
-                $Global:ScubaGearState.Session.M365Environment | Should -Be 'gcc'
                 $Global:ScubaGearState.Session.GraphEndpoint | Should -Be 'https://graph.microsoft.com'
                 $Global:ScubaGearState.Session.TokenParameters.Tenant | Should -Be 'test-tenant'
                 $Global:ScubaGearState.Session.Account.Username | Should -Be 'user@example.com'
                 Should -Invoke Get-MsalAccessToken -Times 1 -Exactly -ParameterFilter { $PassThru }
             }
 
-            It 'uses <ExpectedTenant> when the requested tenant or environment differs from the existing session' -TestCases @(
-                @{ Environment = 'gcc'; RequestedTenant = 'explicit-tenant'; ExpectedTenant = 'explicit-tenant' },
-                @{ Environment = 'commercial'; RequestedTenant = $null; ExpectedTenant = 'organizations' }
-            ) {
-                param($Environment, $RequestedTenant, $ExpectedTenant)
+            It 'uses the explicitly requested tenant instead of the existing session tenant' {
                 $Global:ScubaGearState.Session = @{
-                    M365Environment = 'gcc'
                     TokenParameters = @{ Tenant = 'existing-tenant' }
                 }
 
-                Connect-GraphHelper -M365Environment $Environment -TenantId $RequestedTenant
+                Connect-GraphHelper -TenantId 'explicit-tenant'
 
-                $Global:ScubaGearState.Session.TokenParameters.Tenant | Should -Be $ExpectedTenant
-                Should -Invoke Get-MsalAccessToken -Times 1 -Exactly -ParameterFilter { $Tenant -eq $ExpectedTenant }
+                $Global:ScubaGearState.Session.TokenParameters.Tenant | Should -Be 'explicit-tenant'
+                Should -Invoke Get-MsalAccessToken -Times 1 -Exactly -ParameterFilter { $Tenant -eq 'explicit-tenant' }
             }
 
             It 'preserves the prior session after authentication fails (existing session: <ExistingSession>)' -TestCases @(
@@ -144,7 +111,7 @@ InModuleScope ConnectHelpers {
                     throw 'Authentication failed'
                 }
 
-                { Connect-GraphHelper -M365Environment 'commercial' } | Should -Throw '*Authentication failed*'
+                { Connect-GraphHelper } | Should -Throw '*Authentication failed*'
 
                 [object]::ReferenceEquals($Global:ScubaGearState.Session, $SavedSession) | Should -BeTrue
                 [object]::ReferenceEquals($Global:ScubaGearState.MsalAppCache, $SavedAppCache) | Should -BeTrue
@@ -159,24 +126,15 @@ InModuleScope ConnectHelpers {
                         Organization = 'My Organization';
                     }
                 }
-                Connect-GraphHelper -M365Environment 'commercial' -ServicePrincipalParams $sp
+                Connect-GraphHelper -ServicePrincipalParams $sp
                 Should -Invoke -ModuleName ConnectHelpers -CommandName Get-MsalAccessToken -Times 1 -ParameterFilter {
                     $CertificateThumbprint -eq 'A thumbprint' -and
                     $AppID -eq 'My Id' -and
-                    $Tenant -eq 'My Organization' -and
-                    $M365Environment -eq 'commercial'
+                    $Tenant -eq 'My Organization'
                 }
             }
 
-            # The Graph audience differs by cloud, and DoD has its own root, so its token scope must name it
-            # (https://dod-graph.microsoft.us) instead of the GCC High root.
-            It 'requests the <ExpectedScope> scope and publishes <ExpectedEndpoint> for <Environment>' -TestCases @(
-                @{ Environment = 'commercial'; ExpectedScope = 'https://graph.microsoft.com/.default'; ExpectedEndpoint = 'https://graph.microsoft.com' },
-                @{ Environment = 'gcc'; ExpectedScope = 'https://graph.microsoft.com/.default'; ExpectedEndpoint = 'https://graph.microsoft.com' },
-                @{ Environment = 'gcchigh'; ExpectedScope = 'https://graph.microsoft.us/.default'; ExpectedEndpoint = 'https://graph.microsoft.us' },
-                @{ Environment = 'dod'; ExpectedScope = 'https://dod-graph.microsoft.us/.default'; ExpectedEndpoint = 'https://dod-graph.microsoft.us' }
-            ) {
-                param($Environment, $ExpectedScope, $ExpectedEndpoint)
+            It 'requests the commercial Graph .default scope and publishes the commercial Graph endpoint' {
                 $sp = @{
                     CertThumbprintParams = @{
                         CertificateThumbprint = 'A thumbprint';
@@ -184,14 +142,12 @@ InModuleScope ConnectHelpers {
                         Organization = 'My Organization';
                     }
                 }
-                Connect-GraphHelper -M365Environment $Environment -ServicePrincipalParams $sp
+                Connect-GraphHelper -ServicePrincipalParams $sp
                 Should -Invoke -ModuleName ConnectHelpers -CommandName Get-MsalAccessToken -Times 1 -Exactly -ParameterFilter {
-                    $Scope -eq $ExpectedScope -and $M365Environment -eq $Environment
+                    $Scope -eq 'https://graph.microsoft.com/.default'
                 }
-                $Global:ScubaGearState.Session.TokenParameters.Scope | Should -Be $ExpectedScope
-                $Global:ScubaGearState.Session.GraphEndpoint | Should -Be $ExpectedEndpoint
-                # The scope's host must be the same Graph root the requests are sent to.
-                $ExpectedScope | Should -Be "$($Global:ScubaGearState.Session.GraphEndpoint)/.default"
+                $Global:ScubaGearState.Session.TokenParameters.Scope | Should -Be 'https://graph.microsoft.com/.default'
+                $Global:ScubaGearState.Session.GraphEndpoint | Should -Be 'https://graph.microsoft.com'
             }
         }
     }
@@ -199,14 +155,12 @@ InModuleScope ConnectHelpers {
     Describe -Tag 'Connection' -Name 'Invoke-ScubaGraphRequest' {
         BeforeEach {
             $Global:ScubaGearState.Session = @{
-                M365Environment = 'commercial'
                 GraphEndpoint = 'https://graph.microsoft.com'
                 TokenParameters = @{
                     Scope = @('Organization.Read.All')
                     ClientId = 'test-client'
                     Tenant = 'organizations'
-                    M365Environment = 'commercial'
-                }
+                    }
             }
             Mock Get-MsalAccessToken { 'test-token' }
         }

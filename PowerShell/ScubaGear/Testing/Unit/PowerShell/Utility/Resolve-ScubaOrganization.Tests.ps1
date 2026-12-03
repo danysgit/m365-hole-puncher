@@ -29,8 +29,8 @@ InModuleScope Utility {
         }
 
         It 'calls Microsoft Graph once and returns the cached record on later calls' {
-            $First = Resolve-ScubaOrganization -M365Environment 'commercial'
-            $Second = Resolve-ScubaOrganization -M365Environment 'commercial'
+            $First = Resolve-ScubaOrganization
+            $Second = Resolve-ScubaOrganization
 
             Should -Invoke Invoke-GraphDirectly -Times 1 -Exactly -ParameterFilter { $Commandlet -eq 'Get-MgBetaOrganization' }
             $First.Id | Should -Be '00000000-0000-0000-0000-000000000000'
@@ -39,8 +39,8 @@ InModuleScope Utility {
         }
 
         It 'returns the record as an array, matching the Graph response shape' {
-            $Organization = Resolve-ScubaOrganization -M365Environment 'commercial'
-            $Cached = Resolve-ScubaOrganization -M365Environment 'commercial'
+            $Organization = Resolve-ScubaOrganization
+            $Cached = Resolve-ScubaOrganization
 
             ,$Organization | Should -BeOfType [object[]]
             ,$Cached | Should -BeOfType [object[]]
@@ -48,9 +48,9 @@ InModuleScope Utility {
         }
 
         It 'fetches again after the session is replaced by a new sign-in' {
-            $null = Resolve-ScubaOrganization -M365Environment 'commercial'
+            $null = Resolve-ScubaOrganization
             $Global:ScubaGearState.Session = @{ M365Environment = 'commercial' }
-            $null = Resolve-ScubaOrganization -M365Environment 'commercial'
+            $null = Resolve-ScubaOrganization
 
             Should -Invoke Invoke-GraphDirectly -Times 2 -Exactly -ParameterFilter { $Commandlet -eq 'Get-MgBetaOrganization' }
         }
@@ -58,7 +58,7 @@ InModuleScope Utility {
         It 'throws before calling Microsoft Graph when there is no session' {
             $Global:ScubaGearState.Session = $null
 
-            { Resolve-ScubaOrganization -M365Environment 'commercial' } | Should -Throw '*Microsoft Graph is not connected*'
+            { Resolve-ScubaOrganization } | Should -Throw '*Microsoft Graph is not connected*'
 
             Should -Invoke Invoke-GraphDirectly -Times 0 -Exactly
         }
@@ -66,14 +66,14 @@ InModuleScope Utility {
         It 'throws without caching a null organization response' {
             Mock Invoke-GraphDirectly { return [pscustomobject]@{ Value = $null } } -ParameterFilter { $Commandlet -eq 'Get-MgBetaOrganization' }
 
-            { Resolve-ScubaOrganization -M365Environment 'commercial' } | Should -Throw '*returned no organization record*'
+            { Resolve-ScubaOrganization } | Should -Throw '*returned no organization record*'
             $Global:ScubaGearState.Session.Organization | Should -BeNullOrEmpty
         }
 
         It 'throws without caching an empty organization array' {
             Mock Invoke-GraphDirectly { return [pscustomobject]@{ Value = @() } } -ParameterFilter { $Commandlet -eq 'Get-MgBetaOrganization' }
 
-            { Resolve-ScubaOrganization -M365Environment 'commercial' } | Should -Throw '*returned no organization record*'
+            { Resolve-ScubaOrganization } | Should -Throw '*returned no organization record*'
             $Global:ScubaGearState.Session.Organization | Should -BeNullOrEmpty
         }
     }

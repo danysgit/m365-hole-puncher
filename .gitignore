@@ -54,3 +54,7 @@ Testing/Functional/Products/Debug-*.ps1
 
 # New-SCuBAConfig generated sample config
 **/SampleConfig.yaml
+
+# Installer build outputs (built by installer\Build-Vendor.ps1 / Build-Installer.ps1)
+/vendor/
+/installer/Output/

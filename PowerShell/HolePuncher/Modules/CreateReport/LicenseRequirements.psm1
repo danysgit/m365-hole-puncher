@@ -68,9 +68,9 @@ function Get-PlanSuggestion {
     switch ($script:LicenseRequirementDefs[$ReqKey].Tier) {
         "P1" {
             if ($Context.Users -gt 0 -and $Context.Users -le 300) {
-                return "Microsoft 365 Business Premium (up to 300 users), or Microsoft 365 E3/E5"
+                return "Microsoft 365 Business Premium (up to 300 users), E3 or E5"
             }
-            return "Microsoft 365 E3 or E5 (Business Premium is limited to 300 users)"
+            return "Microsoft 365 E3 or E5"
         }
         "E5" { return "Microsoft 365 E5 or E7" }
         "E7" { return "Microsoft 365 E7" }
@@ -96,7 +96,7 @@ function Get-LicenseCell {
     if (Test-LicenseRequirement -Context $Context -ReqKey $Rule.Req) {
         return "Licensed: $($Def.Name)$Note"
     }
-    "Missing $($Def.Name). Consider: $(Get-PlanSuggestion -Context $Context -ReqKey $Rule.Req)$Note"
+    "Not covered by current plans. Upgrade to $(Get-PlanSuggestion -Context $Context -ReqKey $Rule.Req)$Note"
 }
 
 function Get-LicenseRecommendationHtml {
@@ -115,7 +115,7 @@ function Get-LicenseRecommendationHtml {
         return "<h2>License Recommendation</h2><p>This tenant holds the licenses needed for all checks in this report.</p>"
     }
     $Lines = foreach ($K in $Missing.Keys) {
-        "<li>$($script:LicenseRequirementDefs[$K].Name): $($Missing[$K]) check(s) blocked</li>"
+        "<li>$($Missing[$K]) check(s) need a plan that includes $($script:LicenseRequirementDefs[$K].Name)</li>"
     }
     $Tiers = $Missing.Keys | ForEach-Object { $script:LicenseRequirementDefs[$_].Tier }
     $Best = if ($Tiers -contains "E7") { "Microsoft 365 E7 covers every gap found." }

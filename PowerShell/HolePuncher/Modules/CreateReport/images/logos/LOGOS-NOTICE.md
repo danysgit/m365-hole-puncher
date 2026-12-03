@@ -13,7 +13,7 @@ Always use the newest version folder/file. Source paths under `logos/`:
 
 | File | Source path | Newer versions available? |
 |---|---|---|
-| aad.svg | entra-id/microsoft-entra-id-color-icon.svg | No (older: entra-id/azure-active-directory/2013-2023; previously embedded an older Azure AD style icon, now replaced) |
+| aad.svg | entra/microsoft-entra-product-family.svg (colour SVG) | No (entra/ has only this colour SVG plus a b&w variant). Replaced the entra-id/ blue diamond icon, which the project owner considers the old look |
 | exo.png | exchange/2019-current-full-color/exchange-96x96.png | No (2013-2019 sets are older) |
 | securitysuite.png | defender/defender-512.png | No (single version) |
 | sharepoint.png | sharepoint/sharepoint-1024x1024-(2025-unofficial).png, downscaled to 256x256 (resize only) | Newest design; "unofficial" label accepted by project owner |

@@ -1,0 +1,223 @@
+ProductName: teams
+TestPlan:
+  - PolicyId: MS.TEAMS.1.1v1
+    TestDriver: RunScuba
+    Tests:
+      - TestDescription: MS.TEAMS.1.1v1 Non-compliant - Allows External Participant Give Request Control
+        Preconditions:
+          - Command: "Get-CsTeamsMeetingPolicyRest | Where-Object {$_.Identity -notin @('Tag:AllOn','Tag:AllOff','Tag:Kiosk','Tag:default','Tag:RestrictedAnonymousAccess','Tag:RestrictedAnonymousNoRecording')} | % {Set-CsTeamsMeetingPolicyRest -Identity $($_.Identity) -Settings @{ AllowExternalParticipantGiveRequestControl = $true }}"
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.TEAMS.1.1v1 Compliant - Does not Allows  External Participant Give Request Control
+        Preconditions:
+          - Command: "Get-CsTeamsMeetingPolicyRest | Where-Object {$_.Identity -notin @('Tag:AllOn','Tag:AllOff','Tag:Kiosk','Tag:default','Tag:RestrictedAnonymousAccess','Tag:RestrictedAnonymousNoRecording')} | % {Set-CsTeamsMeetingPolicyRest -Identity $($_.Identity) -Settings @{ AllowExternalParticipantGiveRequestControl = $false }}"
+        Postconditions: []
+        ExpectedResult: true
+
+  - PolicyId: MS.TEAMS.1.2v2
+    TestDriver: RunScuba
+    Tests:
+      - TestDescription: MS.TEAMS.1.2v2 Non-compliant - Allows External Participant Give Request Control
+        Preconditions:
+          - Command: "Get-CsTeamsMeetingPolicyRest | Where-Object {$_.Identity -notin @('Tag:AllOn','Tag:AllOff','Tag:Kiosk','Tag:default','Tag:RestrictedAnonymousAccess','Tag:RestrictedAnonymousNoRecording')} | % {Set-CsTeamsMeetingPolicyRest -Identity $($_.Identity) -Settings @{ AllowAnonymousUsersToStartMeeting = $true }}"
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.TEAMS.1.2v2 Compliant - Does not Allows  External Participant Give Request Control
+        Preconditions:
+          - Command: "Get-CsTeamsMeetingPolicyRest | Where-Object {$_.Identity -notin @('Tag:AllOn','Tag:AllOff','Tag:Kiosk','Tag:default','Tag:RestrictedAnonymousAccess','Tag:RestrictedAnonymousNoRecording')} | % {Set-CsTeamsMeetingPolicyRest -Identity $($_.Identity) -Settings @{ AllowAnonymousUsersToStartMeeting = $false }}"
+        Postconditions: []
+        ExpectedResult: true
+
+  - PolicyId: MS.TEAMS.1.4v1
+    TestDriver: RunScuba
+    Tests:
+      - TestDescription: MS.TEAMS.1.4v1 Non-compliant - AutoAdmittedUsers is Everyone
+        Preconditions:
+          - Command: Set-CsTeamsMeetingPolicyRest -Identity Global -Settings @{ AllowPSTNUsersToBypassLobby = $true }
+          - Command: Set-CsTeamsMeetingPolicyRest -Identity Global -Settings @{ AutoAdmittedUsers = "Everyone" }
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.TEAMS.1.4v1 Non-compliant - AutoAdmittedUsers = InvitedUsers
+        Preconditions:
+          - Command: Set-CsTeamsMeetingPolicyRest -Identity Global -Settings @{ AutoAdmittedUsers = "InvitedUsers" }
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.TEAMS.1.4v1 Non-compliant - AutoAdmittedUsers = OrganizerOnly
+        Preconditions:
+          - Command: Set-CsTeamsMeetingPolicyRest -Identity Global -Settings @{ AllowPSTNUsersToBypassLobby = $false }
+          - Command: Set-CsTeamsMeetingPolicyRest -Identity Global -Settings @{ AutoAdmittedUsers = "OrganizerOnly" }
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.TEAMS.1.4v1 Compliant - AutoAdmittedUsers = EveryoneInCompany
+        Preconditions:
+          - Command: Set-CsTeamsMeetingPolicyRest -Identity Global -Settings @{ AutoAdmittedUsers = "EveryoneInCompany" }
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.TEAMS.1.4v1 Compliant - AutoAdmittedUsers = EveryoneInSameAndFederatedCompany
+        Preconditions:
+          - Command: Set-CsTeamsMeetingPolicyRest -Identity Global -Settings @{ AutoAdmittedUsers = "EveryoneInSameAndFederatedCompany" }
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.TEAMS.1.4v1 Compliant - AutoAdmittedUsers = EveryoneInCompanyExcludingGuests
+        Preconditions:
+          - Command: Set-CsTeamsMeetingPolicyRest -Identity Global -Settings @{ AutoAdmittedUsers = "EveryoneInCompanyExcludingGuests" }
+        Postconditions: []
+        ExpectedResult: true
+
+  - PolicyId: MS.TEAMS.1.5v1
+    TestDriver: RunScuba
+    Tests:
+      - TestDescription: MS.TEAMS.1.5v1 Non-compliant - AutoAdmittedUsers = InvitedUsers
+        Preconditions:
+          - Command: "Get-CsTeamsMeetingPolicyRest | Where-Object {$_.Identity -notin @('Tag:AllOn','Tag:AllOff','Tag:Kiosk','Tag:default','Tag:RestrictedAnonymousAccess','Tag:RestrictedAnonymousNoRecording')} | % {Set-CsTeamsMeetingPolicyRest -Identity $($_.Identity) -Settings @{ AutoAdmittedUsers = 'InvitedUsers' }}"
+          - Command: "Get-CsTeamsMeetingPolicyRest | Where-Object {$_.Identity -notin @('Tag:AllOn','Tag:AllOff','Tag:Kiosk','Tag:default','Tag:RestrictedAnonymousAccess','Tag:RestrictedAnonymousNoRecording')} | % {Set-CsTeamsMeetingPolicyRest -Identity $($_.Identity) -Settings @{ AllowPSTNUsersToBypassLobby = $true }}"
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.TEAMS.1.5v1 Non-compliant - AutoAdmittedUsers = Everyone
+        Preconditions:
+          - Command: "Get-CsTeamsMeetingPolicyRest | Where-Object {$_.Identity -notin @('Tag:AllOn','Tag:AllOff','Tag:Kiosk','Tag:default','Tag:RestrictedAnonymousAccess','Tag:RestrictedAnonymousNoRecording')} | % {Set-CsTeamsMeetingPolicyRest -Identity $($_.Identity) -Settings @{ AutoAdmittedUsers = 'Everyone' }}"
+          - Command: "Get-CsTeamsMeetingPolicyRest | Where-Object {$_.Identity -notin @('Tag:AllOn','Tag:AllOff','Tag:Kiosk','Tag:default','Tag:RestrictedAnonymousAccess','Tag:RestrictedAnonymousNoRecording')} | % {Set-CsTeamsMeetingPolicyRest -Identity $($_.Identity) -Settings @{ AllowPSTNUsersToBypassLobby = $true }}"
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.TEAMS.1.5v1 Non-compliant - AutoAdmittedUsers = EveryoneInCompany
+        Preconditions:
+          - Command: "Get-CsTeamsMeetingPolicyRest | Where-Object {$_.Identity -notin @('Tag:AllOn','Tag:AllOff','Tag:Kiosk','Tag:default','Tag:RestrictedAnonymousAccess','Tag:RestrictedAnonymousNoRecording')} | % {Set-CsTeamsMeetingPolicyRest -Identity $($_.Identity) -Settings @{ AutoAdmittedUsers = 'EveryoneInCompany' }}"
+          - Command: "Get-CsTeamsMeetingPolicyRest | Where-Object {$_.Identity -notin @('Tag:AllOn','Tag:AllOff','Tag:Kiosk','Tag:default','Tag:RestrictedAnonymousAccess','Tag:RestrictedAnonymousNoRecording')} | % {Set-CsTeamsMeetingPolicyRest -Identity $($_.Identity) -Settings @{ AllowPSTNUsersToBypassLobby = $true }}"
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.TEAMS.1.5v1 Non-compliant - AutoAdmittedUsers = EveryoneInSameAndFederatedCompany
+        Preconditions:
+          - Command: "Get-CsTeamsMeetingPolicyRest | Where-Object {$_.Identity -notin @('Tag:AllOn','Tag:AllOff','Tag:Kiosk','Tag:default','Tag:RestrictedAnonymousAccess','Tag:RestrictedAnonymousNoRecording')} | % {Set-CsTeamsMeetingPolicyRest -Identity $($_.Identity) -Settings @{ AutoAdmittedUsers = 'EveryoneInSameAndFederatedCompany' }}"
+          - Command: "Get-CsTeamsMeetingPolicyRest | Where-Object {$_.Identity -notin @('Tag:AllOn','Tag:AllOff','Tag:Kiosk','Tag:default','Tag:RestrictedAnonymousAccess','Tag:RestrictedAnonymousNoRecording')} | % {Set-CsTeamsMeetingPolicyRest -Identity $($_.Identity) -Settings @{ AllowPSTNUsersToBypassLobby = $true }}"
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.TEAMS.1.5v1 Non-compliant - AutoAdmittedUsers = EveryoneInCompanyExcludingGuests
+        Preconditions:
+          - Command: "Get-CsTeamsMeetingPolicyRest | Where-Object {$_.Identity -notin @('Tag:AllOn','Tag:AllOff','Tag:Kiosk','Tag:default','Tag:RestrictedAnonymousAccess','Tag:RestrictedAnonymousNoRecording')} | % {Set-CsTeamsMeetingPolicyRest -Identity $($_.Identity) -Settings @{ AutoAdmittedUsers = 'EveryoneInCompanyExcludingGuests' }}"
+          - Command: "Get-CsTeamsMeetingPolicyRest | Where-Object {$_.Identity -notin @('Tag:AllOn','Tag:AllOff','Tag:Kiosk','Tag:default','Tag:RestrictedAnonymousAccess','Tag:RestrictedAnonymousNoRecording')} | % {Set-CsTeamsMeetingPolicyRest -Identity $($_.Identity) -Settings @{ AllowPSTNUsersToBypassLobby = $true }}"
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.TEAMS.1.5v2 Compliant - AutoAdmittedUsers = InvitedUsers
+        Preconditions:
+          - Command: "Get-CsTeamsMeetingPolicyRest | Where-Object {$_.Identity -notin @('Tag:AllOn','Tag:AllOff','Tag:Kiosk','Tag:default','Tag:RestrictedAnonymousAccess','Tag:RestrictedAnonymousNoRecording')} | % {Set-CsTeamsMeetingPolicyRest -Identity $($_.Identity) -Settings @{ AutoAdmittedUsers = 'InvitedUsers' }}"
+          - Command: "Get-CsTeamsMeetingPolicyRest | Where-Object {$_.Identity -notin @('Tag:AllOn','Tag:AllOff','Tag:Kiosk','Tag:default','Tag:RestrictedAnonymousAccess','Tag:RestrictedAnonymousNoRecording')} | % {Set-CsTeamsMeetingPolicyRest -Identity $($_.Identity) -Settings @{ AllowPSTNUsersToBypassLobby = $false }}"
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.TEAMS.1.5v1 Compliant - AutoAdmittedUsers = OrganizerOnly
+        Preconditions:
+          - Command: "Get-CsTeamsMeetingPolicyRest | Where-Object {$_.Identity -notin @('Tag:AllOn','Tag:AllOff','Tag:Kiosk','Tag:default','Tag:RestrictedAnonymousAccess','Tag:RestrictedAnonymousNoRecording')} | % {Set-CsTeamsMeetingPolicyRest -Identity $($_.Identity) -Settings @{ AutoAdmittedUsers = 'OrganizerOnly' }}"
+          - Command: "Get-CsTeamsMeetingPolicyRest | Where-Object {$_.Identity -notin @('Tag:AllOn','Tag:AllOff','Tag:Kiosk','Tag:default','Tag:RestrictedAnonymousAccess','Tag:RestrictedAnonymousNoRecording')} | % {Set-CsTeamsMeetingPolicyRest -Identity $($_.Identity) -Settings @{ AllowPSTNUsersToBypassLobby = $false }}"
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.TEAMS.1.5v1 Compliant - AutoAdmittedUsers = EveryoneInCompany
+        Preconditions:
+          - Command: "Get-CsTeamsMeetingPolicyRest | Where-Object {$_.Identity -notin @('Tag:AllOn','Tag:AllOff','Tag:Kiosk','Tag:default','Tag:RestrictedAnonymousAccess','Tag:RestrictedAnonymousNoRecording')} | % {Set-CsTeamsMeetingPolicyRest -Identity $($_.Identity) -Settings @{ AutoAdmittedUsers = 'EveryoneInCompany' }}"
+          - Command: "Get-CsTeamsMeetingPolicyRest | Where-Object {$_.Identity -notin @('Tag:AllOn','Tag:AllOff','Tag:Kiosk','Tag:default','Tag:RestrictedAnonymousAccess','Tag:RestrictedAnonymousNoRecording')} | % {Set-CsTeamsMeetingPolicyRest -Identity $($_.Identity) -Settings @{ AllowPSTNUsersToBypassLobby = $false }}"
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.TEAMS.1.5v1 Compliant - AutoAdmittedUsers = EveryoneInSameAndFederatedCompany
+        Preconditions:
+          - Command: "Get-CsTeamsMeetingPolicyRest | Where-Object {$_.Identity -notin @('Tag:AllOn','Tag:AllOff','Tag:Kiosk','Tag:default','Tag:RestrictedAnonymousAccess','Tag:RestrictedAnonymousNoRecording')} | % {Set-CsTeamsMeetingPolicyRest -Identity $($_.Identity) -Settings @{ AutoAdmittedUsers = 'EveryoneInSameAndFederatedCompany' }}"
+          - Command: "Get-CsTeamsMeetingPolicyRest | Where-Object {$_.Identity -notin @('Tag:AllOn','Tag:AllOff','Tag:Kiosk','Tag:default','Tag:RestrictedAnonymousAccess','Tag:RestrictedAnonymousNoRecording')} | % {Set-CsTeamsMeetingPolicyRest -Identity $($_.Identity) -Settings @{ AllowPSTNUsersToBypassLobby = $false }}"
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.TEAMS.1.5v1 Compliant - AutoAdmittedUsers = EveryoneInCompanyExcludingGuests
+        Preconditions:
+          - Command: "Get-CsTeamsMeetingPolicyRest | Where-Object {$_.Identity -notin @('Tag:AllOn','Tag:AllOff','Tag:Kiosk','Tag:default','Tag:RestrictedAnonymousAccess','Tag:RestrictedAnonymousNoRecording')} | % {Set-CsTeamsMeetingPolicyRest -Identity $($_.Identity) -Settings @{ AutoAdmittedUsers = 'EveryoneInCompanyExcludingGuests' }}"
+          - Command: "Get-CsTeamsMeetingPolicyRest | Where-Object {$_.Identity -notin @('Tag:AllOn','Tag:AllOff','Tag:Kiosk','Tag:default','Tag:RestrictedAnonymousAccess','Tag:RestrictedAnonymousNoRecording')} | % {Set-CsTeamsMeetingPolicyRest -Identity $($_.Identity) -Settings @{ AllowPSTNUsersToBypassLobby = $false }}"
+        Postconditions: []
+        ExpectedResult: true
+
+  - PolicyId: MS.TEAMS.1.6v1
+    TestDriver: RunScuba
+    Tests:
+      - TestDescription: MS.TEAMS.1.6v1 Non-compliant - AllowCloudRecording = true
+        Preconditions:
+          - Command: Set-CsTeamsMeetingPolicyRest -Identity Global -Settings @{ AllowCloudRecording = $true }
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.TEAMS.1.6v1 Compliant - AllowCloudRecording = false
+        Preconditions:
+          - Command: Set-CsTeamsMeetingPolicyRest -Identity Global -Settings @{ AllowCloudRecording = $false }
+        Postconditions: []
+        ExpectedResult: true
+
+  - PolicyId: MS.TEAMS.1.7v2
+    TestDriver: RunScuba
+    Tests:
+      - TestDescription: MS.TEAMS.1.7v2 Non-compliant - BroadcastRecordingMode = AlwaysEnabled
+        Preconditions:
+          - Command: Set-CsTeamsMeetingBroadcastPolicyRest -Identity Global -Settings @{ BroadcastRecordingMode = "AlwaysEnabled" }
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.TEAMS.1.7v2 Compliant - BroadcastRecordingMode = AlwaysDisabled
+        Preconditions:
+          - Command: Set-CsTeamsMeetingBroadcastPolicyRest -Identity Global -Settings @{ BroadcastRecordingMode = "AlwaysDisabled" }
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.TEAMS.1.7v2 Compliant - BroadcastRecordingMode = UserOverride
+        Preconditions:
+          - Command: Set-CsTeamsMeetingBroadcastPolicyRest -Identity Global -Settings @{ BroadcastRecordingMode = "UserOverride" }
+        Postconditions: []
+        ExpectedResult: true
+
+  - PolicyId: MS.TEAMS.2.1v2
+    TestDriver: RunScuba
+    Tests:
+      - TestDescription: MS.TEAMS.2.1v2 Non-compliant - Allow all known domains
+        Preconditions:
+          - Command: "Set-CsTenantFederationConfigurationRest -Identity Global -Settings @{ AllowFederatedUsers = $true; AllowedDomains = @('AllowAllKnownDomains') }"
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.TEAMS.2.1v2 Compliant - Allow specific domain
+        Preconditions:
+          - Command: "Set-CsTenantFederationConfigurationRest -Identity Global -Settings @{ AllowFederatedUsers = $true; AllowedDomains = @('domains.r.us') }"
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.TEAMS.2.1v2 Compliant - Do not allow federated users
+        Preconditions:
+          - Command: "Set-CsTenantFederationConfigurationRest -Identity Global -Settings @{ AllowFederatedUsers = $false }"
+        Postconditions: []
+        ExpectedResult: true
+
+  - PolicyId: MS.TEAMS.5.1v2
+    TestDriver: RunScuba
+    Tests:
+      - TestDescription: MS.TEAMS.5.1v2 Non-compliant - BlockedAppList
+        Preconditions:
+          - Command: "Get-CsTeamsAppPermissionPolicyRest | % {Set-CsTeamsAppPermissionPolicyRest -Identity ($_.Identity) -Settings @{ DefaultCatalogAppsType = 'BlockedAppList'; DefaultCatalogApps = @() }}"
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.TEAMS.5.1v2 Compliant - AllowedAppList
+        Preconditions:
+          - Command: "Get-CsTeamsAppPermissionPolicyRest | % {Set-CsTeamsAppPermissionPolicyRest -Identity ($_.Identity) -Settings @{ DefaultCatalogAppsType = 'AllowedAppList'; DefaultCatalogApps = @() }}"
+        Postconditions: []
+        ExpectedResult: true
+
+  - PolicyId: MS.TEAMS.5.2v2
+    TestDriver: RunScuba
+    Tests:
+      - TestDescription: MS.TEAMS.5.2v2 Non-compliant - BlockedAppList
+        Preconditions:
+          - Command: "Get-CsTeamsAppPermissionPolicyRest | % {Set-CsTeamsAppPermissionPolicyRest -Identity ($_.Identity) -Settings @{ GlobalCatalogAppsType = 'BlockedAppList'; GlobalCatalogApps = @() }}"
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.TEAMS.5.2v2 Compliant - AllowedAppList
+        Preconditions:
+          - Command: "Get-CsTeamsAppPermissionPolicyRest | % {Set-CsTeamsAppPermissionPolicyRest -Identity ($_.Identity) -Settings @{ GlobalCatalogAppsType = 'AllowedAppList'; GlobalCatalogApps = @() }}"
+        Postconditions: []
+        ExpectedResult: true
+
+  - PolicyId: MS.TEAMS.5.3v2
+    TestDriver: RunScuba
+    Tests:
+      - TestDescription: MS.TEAMS.5.3v2 Non-compliant - BlockedAppList
+        Preconditions:
+          - Command: "Get-CsTeamsAppPermissionPolicyRest | % {Set-CsTeamsAppPermissionPolicyRest -Identity ($_.Identity) -Settings @{ PrivateCatalogAppsType = 'BlockedAppList'; PrivateCatalogApps = @() }}"
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.TEAMS.5.3v2 Compliant - AllowedAppList
+        Preconditions:
+          - Command: "Get-CsTeamsAppPermissionPolicyRest | % {Set-CsTeamsAppPermissionPolicyRest -Identity ($_.Identity) -Settings @{ PrivateCatalogAppsType = 'AllowedAppList'; PrivateCatalogApps = @() }}"
+        Postconditions: []
+        ExpectedResult: true

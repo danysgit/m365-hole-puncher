@@ -1,0 +1,3406 @@
+ProductName: securitysuite
+TestPlan:
+  - PolicyId: MS.SECURITYSUITE.1.1v1
+    TestDriver: ScubaCached
+    Tests:
+      - TestDescription: MS.SECURITYSUITE.1.1v1 Compliant case - Strict preset active and covers all recipients
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                protection_policy_rules:
+                  - Identity: Strict Preset Security Policy
+                    State: Enabled
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                anti_malware_policies:
+                  - Identity: Strict Preset Security Policy
+                    EnableFileFilter: true
+                    FileTypes: [exe, cmd, vbe]
+                    ZapEnabled: true
+                anti_malware_rules: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.1.1v1 Compliant case - Standard preset active, Strict disabled, covers all recipients
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                protection_policy_rules:
+                  - Identity: Strict Preset Security Policy
+                    State: Disabled
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: Standard Preset Security Policy
+                    State: Enabled
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                anti_malware_policies:
+                  - Identity: Standard Preset Security Policy
+                    EnableFileFilter: true
+                    FileTypes: [exe, cmd, vbe]
+                    ZapEnabled: true
+                anti_malware_rules: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.1.1v1 Non-Compliant case - No presets or custom policies, Default policy has the common attachments filter disabled
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                protection_policy_rules: []
+                anti_malware_rules: []
+                anti_malware_policies:
+                  - Identity: Default
+                    EnableFileFilter: false
+                    FileTypes: []
+                    ZapEnabled: false
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.1.1v1 Non-Compliant case - Default policy filter enabled but does not block all required file types
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                protection_policy_rules: []
+                anti_malware_rules: []
+                anti_malware_policies:
+                  - Identity: Default
+                    EnableFileFilter: true
+                    FileTypes: [cmd, vbe]
+                    ZapEnabled: true
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.1.1v1 Compliant case - No presets, single enabled custom policy targeted at all accepted domains covers all recipients and is compliant
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                # A malware filter rule cannot be created without a target (user, group,
+                # or domain), so "covers all recipients" is exercised here the way an
+                # admin would realistically achieve it: scoping RecipientDomainIs to
+                # every domain in accepted_domains.
+                accepted_domains:
+                  - DomainName: contoso.com
+                protection_policy_rules: []
+                anti_malware_rules:
+                  - State: Enabled
+                    Priority: 0
+                    MalwareFilterPolicy: FunctionalTest MalwarePolicy
+                    SentTo: []
+                    SentToMemberOf: []
+                    ExceptIfSentTo: []
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+                    RecipientDomainIs: [contoso.com]
+                anti_malware_policies:
+                  - Identity: FunctionalTest MalwarePolicy
+                    EnableFileFilter: true
+                    FileTypes: [exe, cmd, vbe]
+                    ZapEnabled: true
+                  - Identity: Default
+                    EnableFileFilter: false
+                    FileTypes: []
+                    ZapEnabled: false
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.1.1v1 Non-Compliant case - No presets, single enabled custom policy targeted at all accepted domains covers all recipients but is not compliant
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                accepted_domains:
+                  - DomainName: contoso.com
+                protection_policy_rules: []
+                anti_malware_rules:
+                  - State: Enabled
+                    Priority: 0
+                    MalwareFilterPolicy: FunctionalTest MalwarePolicy
+                    SentTo: []
+                    SentToMemberOf: []
+                    ExceptIfSentTo: []
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+                    RecipientDomainIs: [contoso.com]
+                anti_malware_policies:
+                  - Identity: FunctionalTest MalwarePolicy
+                    EnableFileFilter: true
+                    FileTypes: [cmd, vbe]
+                    ZapEnabled: true
+                  - Identity: Default
+                    EnableFileFilter: true
+                    FileTypes: [exe, cmd, vbe]
+                    ZapEnabled: true
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.1.1v1 Non-Compliant case - Higher priority enabled custom policy targeted at all accepted domains covers all recipients and is not compliant, despite a lower priority compliant policy also existing
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                accepted_domains:
+                  - DomainName: contoso.com
+                protection_policy_rules: []
+                anti_malware_rules:
+                  - State: Enabled
+                    Priority: 0
+                    MalwareFilterPolicy: FunctionalTest HighPriorityPolicy
+                    SentTo: []
+                    SentToMemberOf: []
+                    ExceptIfSentTo: []
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+                    RecipientDomainIs: [contoso.com]
+                  - State: Enabled
+                    Priority: 1
+                    MalwareFilterPolicy: FunctionalTest LowPriorityPolicy
+                    SentTo: []
+                    SentToMemberOf: []
+                    ExceptIfSentTo: []
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+                    RecipientDomainIs: [contoso.com]
+                anti_malware_policies:
+                  - Identity: FunctionalTest HighPriorityPolicy
+                    EnableFileFilter: false
+                    FileTypes: []
+                    ZapEnabled: false
+                  - Identity: FunctionalTest LowPriorityPolicy
+                    EnableFileFilter: true
+                    FileTypes: [exe, cmd, vbe]
+                    ZapEnabled: true
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.1.1v1 Compliant case - Higher priority non-compliant policy is disabled, so the lower priority compliant policy targeted at all accepted domains is used instead
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                accepted_domains:
+                  - DomainName: contoso.com
+                protection_policy_rules: []
+                anti_malware_rules:
+                  - State: Disabled
+                    Priority: 0
+                    MalwareFilterPolicy: FunctionalTest HighPriorityPolicy
+                    SentTo: []
+                    SentToMemberOf: []
+                    ExceptIfSentTo: []
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+                    RecipientDomainIs: [contoso.com]
+                  - State: Enabled
+                    Priority: 1
+                    MalwareFilterPolicy: FunctionalTest LowPriorityPolicy
+                    SentTo: []
+                    SentToMemberOf: []
+                    ExceptIfSentTo: []
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+                    RecipientDomainIs: [contoso.com]
+                anti_malware_policies:
+                  - Identity: FunctionalTest HighPriorityPolicy
+                    EnableFileFilter: false
+                    FileTypes: []
+                    ZapEnabled: false
+                  - Identity: FunctionalTest LowPriorityPolicy
+                    EnableFileFilter: true
+                    FileTypes: [exe, cmd, vbe]
+                    ZapEnabled: true
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.1.1v1 Compliant case - Strict preset active and compliant even though a non-compliant custom policy targeted at all accepted domains also exists
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                accepted_domains:
+                  - DomainName: contoso.com
+                protection_policy_rules:
+                  - Identity: Strict Preset Security Policy
+                    State: Enabled
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                anti_malware_rules:
+                  - State: Enabled
+                    Priority: 0
+                    MalwareFilterPolicy: FunctionalTest NonCompliantPolicy
+                    SentTo: []
+                    SentToMemberOf: []
+                    ExceptIfSentTo: []
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+                    RecipientDomainIs: [contoso.com]
+                anti_malware_policies:
+                  - Identity: Strict Preset Security Policy
+                    EnableFileFilter: true
+                    FileTypes: [exe, cmd, vbe]
+                    ZapEnabled: true
+                  - Identity: FunctionalTest NonCompliantPolicy
+                    EnableFileFilter: false
+                    FileTypes: []
+                    ZapEnabled: false
+        Postconditions: []
+        ExpectedResult: true
+
+  - PolicyId: MS.SECURITYSUITE.1.2v1
+    TestDriver: ScubaCached
+    Tests:
+      - TestDescription: MS.SECURITYSUITE.1.2v1 Compliant case - Strict preset active and covers all recipients
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                protection_policy_rules:
+                  - Identity: Strict Preset Security Policy
+                    State: Enabled
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                anti_malware_policies:
+                  - Identity: Strict Preset Security Policy
+                    EnableFileFilter: true
+                    FileTypes: [exe, cmd, vbe]
+                    ZapEnabled: true
+                anti_malware_rules: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.1.2v1 Compliant case - Standard preset active, Strict disabled, covers all recipients
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                protection_policy_rules:
+                  - Identity: Strict Preset Security Policy
+                    State: Disabled
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: Standard Preset Security Policy
+                    State: Enabled
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                anti_malware_policies:
+                  - Identity: Standard Preset Security Policy
+                    EnableFileFilter: true
+                    FileTypes: [exe, cmd, vbe]
+                    ZapEnabled: true
+                anti_malware_rules: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.1.2v1 Non-Compliant case - No presets or custom policies, Default policy has zero-hour auto purge disabled
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                protection_policy_rules: []
+                anti_malware_rules: []
+                anti_malware_policies:
+                  - Identity: Default
+                    EnableFileFilter: true
+                    FileTypes: [exe, cmd, vbe]
+                    ZapEnabled: false
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.1.2v1 Compliant case - No presets, single enabled custom policy targeted at all accepted domains covers all recipients with ZAP enabled
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                # A malware filter rule cannot be created without a target (user, group,
+                # or domain), so "covers all recipients" is exercised here the way an
+                # admin would realistically achieve it: scoping RecipientDomainIs to
+                # every domain in accepted_domains.
+                accepted_domains:
+                  - DomainName: contoso.com
+                protection_policy_rules: []
+                anti_malware_rules:
+                  - State: Enabled
+                    Priority: 0
+                    MalwareFilterPolicy: FunctionalTest MalwarePolicy
+                    SentTo: []
+                    SentToMemberOf: []
+                    ExceptIfSentTo: []
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+                    RecipientDomainIs: [contoso.com]
+                anti_malware_policies:
+                  - Identity: FunctionalTest MalwarePolicy
+                    EnableFileFilter: true
+                    FileTypes: [exe, cmd, vbe]
+                    ZapEnabled: true
+                  - Identity: Default
+                    EnableFileFilter: true
+                    FileTypes: [exe, cmd, vbe]
+                    ZapEnabled: false
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.1.2v1 Non-Compliant case - No presets, single enabled custom policy targeted at all accepted domains covers all recipients with ZAP disabled
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                accepted_domains:
+                  - DomainName: contoso.com
+                protection_policy_rules: []
+                anti_malware_rules:
+                  - State: Enabled
+                    Priority: 0
+                    MalwareFilterPolicy: FunctionalTest MalwarePolicy
+                    SentTo: []
+                    SentToMemberOf: []
+                    ExceptIfSentTo: []
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+                    RecipientDomainIs: [contoso.com]
+                anti_malware_policies:
+                  - Identity: FunctionalTest MalwarePolicy
+                    EnableFileFilter: true
+                    FileTypes: [exe, cmd, vbe]
+                    ZapEnabled: false
+                  - Identity: Default
+                    EnableFileFilter: true
+                    FileTypes: [exe, cmd, vbe]
+                    ZapEnabled: true
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.1.2v1 Non-Compliant case - Higher priority enabled custom policy targeted at all accepted domains covers all recipients with ZAP disabled, despite a lower priority policy having ZAP enabled
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                accepted_domains:
+                  - DomainName: contoso.com
+                protection_policy_rules: []
+                anti_malware_rules:
+                  - State: Enabled
+                    Priority: 0
+                    MalwareFilterPolicy: FunctionalTest HighPriorityPolicy
+                    SentTo: []
+                    SentToMemberOf: []
+                    ExceptIfSentTo: []
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+                    RecipientDomainIs: [contoso.com]
+                  - State: Enabled
+                    Priority: 1
+                    MalwareFilterPolicy: FunctionalTest LowPriorityPolicy
+                    SentTo: []
+                    SentToMemberOf: []
+                    ExceptIfSentTo: []
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+                    RecipientDomainIs: [contoso.com]
+                anti_malware_policies:
+                  - Identity: FunctionalTest HighPriorityPolicy
+                    EnableFileFilter: true
+                    FileTypes: [exe, cmd, vbe]
+                    ZapEnabled: false
+                  - Identity: FunctionalTest LowPriorityPolicy
+                    EnableFileFilter: true
+                    FileTypes: [exe, cmd, vbe]
+                    ZapEnabled: true
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.1.2v1 Compliant case - Higher priority policy with ZAP disabled is itself disabled, so the lower priority policy targeted at all accepted domains with ZAP enabled is used instead
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                accepted_domains:
+                  - DomainName: contoso.com
+                protection_policy_rules: []
+                anti_malware_rules:
+                  - State: Disabled
+                    Priority: 0
+                    MalwareFilterPolicy: FunctionalTest HighPriorityPolicy
+                    SentTo: []
+                    SentToMemberOf: []
+                    ExceptIfSentTo: []
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+                    RecipientDomainIs: [contoso.com]
+                  - State: Enabled
+                    Priority: 1
+                    MalwareFilterPolicy: FunctionalTest LowPriorityPolicy
+                    SentTo: []
+                    SentToMemberOf: []
+                    ExceptIfSentTo: []
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+                    RecipientDomainIs: [contoso.com]
+                anti_malware_policies:
+                  - Identity: FunctionalTest HighPriorityPolicy
+                    EnableFileFilter: true
+                    FileTypes: [exe, cmd, vbe]
+                    ZapEnabled: false
+                  - Identity: FunctionalTest LowPriorityPolicy
+                    EnableFileFilter: true
+                    FileTypes: [exe, cmd, vbe]
+                    ZapEnabled: true
+        Postconditions: []
+        ExpectedResult: true
+
+  - PolicyId: MS.SECURITYSUITE.1.3v1
+    TestDriver: ScubaCached
+    Tests:
+      - TestDescription: MS.SECURITYSUITE.1.3v1 Compliant case - Strict preset active for safe attachments and covers all recipients
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                atp_policy_rules:
+                  - Identity: Strict Preset Security Policy
+                    State: Enabled
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                safe_attachment_rules: []
+                safe_attachment_policies:
+                  - Identity: Strict Preset Security Policy
+                    Action: Block
+                  - Identity: Built-In Protection Policy
+                    Action: Block
+                built_in_protection_rules:
+                  - ExceptIfSentTo: []
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.1.3v1 Compliant case - Standard preset active for safe attachments and covers all recipients
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                atp_policy_rules:
+                  - Identity: Standard Preset Security Policy
+                    State: Enabled
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                safe_attachment_rules: []
+                safe_attachment_policies:
+                  - Identity: Standard Preset Security Policy
+                    Action: DynamicDelivery
+                  - Identity: Built-In Protection Policy
+                    Action: Block
+                built_in_protection_rules:
+                  - ExceptIfSentTo: []
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.1.3v1 Non-Compliant case - No preset or custom safe attachments policy applies to all recipients, and at least one user is excluded from Built-In Protection
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                atp_policy_rules: []
+                safe_attachment_rules: []
+                safe_attachment_policies:
+                  - Identity: Built-In Protection Policy
+                    Action: Block
+                built_in_protection_rules:
+                  - ExceptIfSentTo: [user@example.com]
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.1.3v1 Compliant case - No preset or custom safe attachments policy applies to all recipients, but no users are excluded from Built-In Protection
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                atp_policy_rules: []
+                safe_attachment_rules: []
+                safe_attachment_policies:
+                  - Identity: Built-In Protection Policy
+                    Action: Block
+                built_in_protection_rules:
+                  - ExceptIfSentTo: []
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.1.3v1 Compliant case - Custom safe attachments policy targeted at all accepted domains covers all recipients with a compliant malware response action
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                # A safe attachment rule cannot be created without a target (user, group,
+                # or domain), so "covers all recipients" is exercised here the way an
+                # admin would realistically achieve it: scoping RecipientDomainIs to
+                # every domain in accepted_domains.
+                accepted_domains:
+                  - DomainName: contoso.com
+                atp_policy_rules: []
+                safe_attachment_rules:
+                  - State: Enabled
+                    Priority: 0
+                    SafeAttachmentPolicy: FunctionalTest SafeAttachmentPolicy
+                    SentTo: []
+                    SentToMemberOf: []
+                    ExceptIfSentTo: []
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+                    RecipientDomainIs: [contoso.com]
+                safe_attachment_policies:
+                  - Identity: FunctionalTest SafeAttachmentPolicy
+                    Action: Block
+                  - Identity: Built-In Protection Policy
+                    Action: Block
+                built_in_protection_rules:
+                  - ExceptIfSentTo: []
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.1.3v1 Non-Compliant case - Custom safe attachments policy targeted at all accepted domains covers all recipients but has a non-compliant malware response action
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                accepted_domains:
+                  - DomainName: contoso.com
+                atp_policy_rules: []
+                safe_attachment_rules:
+                  - State: Enabled
+                    Priority: 0
+                    SafeAttachmentPolicy: FunctionalTest SafeAttachmentPolicy
+                    SentTo: []
+                    SentToMemberOf: []
+                    ExceptIfSentTo: []
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+                    RecipientDomainIs: [contoso.com]
+                safe_attachment_policies:
+                  - Identity: FunctionalTest SafeAttachmentPolicy
+                    Action: Allow
+                  - Identity: Built-In Protection Policy
+                    Action: Block
+                built_in_protection_rules:
+                  - ExceptIfSentTo: []
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: false
+
+  - PolicyId: MS.SECURITYSUITE.1.4v1
+    TestDriver: ScubaCached
+    Tests:
+      - TestDescription: MS.SECURITYSUITE.1.4v1 Compliant case - Safe Attachments for SharePoint, OneDrive, and Microsoft Teams is enabled
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                atp_policy_for_o365:
+                  - Identity: Default
+                    EnableATPForSPOTeamsODB: true
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.1.4v1 Non-Compliant case - Safe Attachments for SharePoint, OneDrive, and Microsoft Teams is disabled
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                atp_policy_for_o365:
+                  - Identity: Default
+                    EnableATPForSPOTeamsODB: false
+        Postconditions: []
+        ExpectedResult: false
+
+  - PolicyId: MS.SECURITYSUITE.2.1v1
+    TestDriver: ScubaCached
+    Tests:
+      - TestDescription: MS.SECURITYSUITE.2.1v1 Compliant case - sensitive user matches tenant policy
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                scuba_config.SecuritySuite:
+                  MS.SECURITYSUITE.2.1v1:
+                    SensitiveUsers:
+                      - AgencyUserGlobalReader;agencyuserglobalreader@tqhjy.onmicrosoft.com
+          - Command: Set-DefaultAntiPhishSensitiveUsers
+            Splat:
+              SensitiveUsers:
+                - AgencyUserGlobalReader;agencyuserglobalreader@tqhjy.onmicrosoft.com
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.2.1v1 Compliant case - sensitive user specified as email only
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                scuba_config.SecuritySuite:
+                  MS.SECURITYSUITE.2.1v1:
+                    SensitiveUsers:
+                      - agencyuserglobalreader@tqhjy.onmicrosoft.com
+          - Command: Set-DefaultAntiPhishSensitiveUsers
+            Splat:
+              SensitiveUsers:
+                - agencyuserglobalreader@tqhjy.onmicrosoft.com
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.2.1v1 Non-Compliant case - sensitive user not in tenant policy
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                scuba_config.SecuritySuite:
+                  MS.SECURITYSUITE.2.1v1:
+                    SensitiveUsers:
+                      - Mismatched User;mmuser@someemail.com
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.2.1v1 Non-Compliant case - no sensitive users in config file
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                scuba_config.SecuritySuite:
+                  MS.SECURITYSUITE.2.1v1: {}
+        Postconditions: []
+        ExpectedResult: false
+  - PolicyId: MS.SECURITYSUITE.2.2v1
+    TestDriver: ScubaCached
+    Tests:
+      - TestDescription: MS.SECURITYSUITE.2.2v1 Non-Compliant case - include domains I own is disabled
+        Preconditions:
+          - Command: Set-AllAntiPhishPolicyProperty
+            Splat:
+              PropertyName: EnableOrganizationDomainsProtection
+              Value: false
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.2.2v1 Compliant case - include domains I own is enabled
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                anti_phish_policies[0].EnableOrganizationDomainsProtection: true
+        Postconditions: []
+        ExpectedResult: true
+  - PolicyId: MS.SECURITYSUITE.2.3v1
+    TestDriver: ScubaCached
+    Tests:
+      - TestDescription: MS.SECURITYSUITE.2.3v1 Non-Compliant case - partner domain not in tenant policy
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                scuba_config:
+                  SecuritySuite:
+                    MS.SECURITYSUITE.2.3v1:
+                      PartnerDomains:
+                        - not-in-tenant.example.com
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.2.3v1 Non-Compliant case - no partner domains in config file
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                scuba_config:
+                  SecuritySuite:
+                    MS.SECURITYSUITE.2.3v1: {}
+        Postconditions: []
+        ExpectedResult: false
+  - PolicyId: MS.SECURITYSUITE.2.3v1
+    TestDriver: ScubaCached
+    Tests:
+      - TestDescription: MS.SECURITYSUITE.2.3v1 Non-Compliant case - partner domains removed from anti-phish policy
+        Preconditions:
+          - Command: Set-AllAntiPhishPolicyProperty
+            Splat:
+              PropertyName: TargetedDomainsToProtect
+              Value: []
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.2.3v1 Non-Compliant case - preset policy does not apply to all recipients
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                protection_policy_rules[0].SentTo: ["user@example.com"]
+                protection_policy_rules[1].SentTo: ["user@example.com"]
+        Postconditions: []
+        ExpectedResult: false
+  - PolicyId: MS.SECURITYSUITE.2.4v1
+    TestDriver: ScubaCached
+    Tests:
+      - TestDescription: MS.SECURITYSUITE.2.4v1 Compliant case - default policy has all safety tips enabled
+        Preconditions:
+          - Command: Set-DefaultAntiPhishSafetyTips
+            Splat:
+              Enabled: true
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.2.4v1 Non-Compliant case - safety tips disabled on default policy
+        Preconditions:
+          - Command: Set-DefaultAntiPhishSafetyTips
+            Splat:
+              Enabled: false
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                protection_policy_rules[0].SentTo: ["user@example.com"]
+                protection_policy_rules[1].SentTo: ["user@example.com"]
+        Postconditions: []
+        ExpectedResult: false
+
+  - PolicyId: MS.SECURITYSUITE.3.1v1
+    TestDriver: ScubaCached
+    Tests:
+      - TestDescription: MS.SECURITYSUITE.3.1v1 Compliant case - DLP policy covers all three required sensitive info types
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                defender_dlp_license: true
+                defender_license: true
+                dlp_compliance_policies:
+                  - ExchangeLocation:
+                      - All
+                    SharePointLocation:
+                      - All
+                    TeamsLocation:
+                      - All
+                    EndpointDlpLocation:
+                      - All
+                    OneDriveLocation:
+                      - All
+                    Workload: "Exchange, SharePoint, OneDriveForBusiness, Teams, EndpointDevices"
+                    Name: "SCUBA Test DLP Policy"
+                    Mode: "Enable"
+                    Enabled: true
+                dlp_compliance_rules:
+                  - ContentContainsSensitiveInformation:
+                      - name: "U.S. Social Security Number (SSN)"
+                      - name: "U.S. Individual Taxpayer Identification Number (ITIN)"
+                      - name: "Credit Card Number"
+                    Name: "SCUBA Test DLP Rule"
+                    Disabled: false
+                    ParentPolicyName: "SCUBA Test DLP Policy"
+                    BlockAccess: true
+                    BlockAccessScope: "All"
+                    NotifyUser:
+                      - SiteAdmin
+                    NotifyUserType: "NotSet"
+                    IsAdvancedRule: false
+                    EndpointDlpRestrictions:
+                      - setting: "UnallowedApps"
+                        value: "Block"
+                      - setting: "UnallowedBluetoothTransferApps"
+                        value: "Block"
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.3.1v1 Non-Compliant case - DLP rule is missing Credit Card Number protection
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                defender_dlp_license: true
+                defender_license: true
+                dlp_compliance_policies:
+                  - ExchangeLocation:
+                      - All
+                    SharePointLocation:
+                      - All
+                    TeamsLocation:
+                      - All
+                    EndpointDlpLocation:
+                      - All
+                    OneDriveLocation:
+                      - All
+                    Workload: "Exchange, SharePoint, OneDriveForBusiness, Teams, EndpointDevices"
+                    Name: "SCUBA Test DLP Policy"
+                    Mode: "Enable"
+                    Enabled: true
+                dlp_compliance_rules:
+                  - ContentContainsSensitiveInformation:
+                      - name: "U.S. Social Security Number (SSN)"
+                      - name: "U.S. Individual Taxpayer Identification Number (ITIN)"
+                    Name: "SCUBA Test DLP Rule"
+                    Disabled: false
+                    ParentPolicyName: "SCUBA Test DLP Policy"
+                    BlockAccess: true
+                    BlockAccessScope: "All"
+                    NotifyUser:
+                      - SiteAdmin
+                    NotifyUserType: "NotSet"
+                    IsAdvancedRule: false
+                    EndpointDlpRestrictions: []
+        Postconditions: []
+        ExpectedResult: false
+  - PolicyId: MS.SECURITYSUITE.3.2v1
+    TestDriver: ScubaCached
+    Tests:
+      - TestDescription: MS.SECURITYSUITE.3.2v1 Compliant case - DLP policy applied to all five required locations
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                defender_dlp_license: true
+                defender_license: true
+                dlp_compliance_policies:
+                  - ExchangeLocation:
+                      - All
+                    SharePointLocation:
+                      - All
+                    TeamsLocation:
+                      - All
+                    EndpointDlpLocation:
+                      - All
+                    OneDriveLocation:
+                      - All
+                    Workload: "Exchange, SharePoint, OneDriveForBusiness, Teams, EndpointDevices"
+                    Name: "SCUBA Test DLP Policy"
+                    Mode: "Enable"
+                    Enabled: true
+                dlp_compliance_rules:
+                  - ContentContainsSensitiveInformation:
+                      - name: "U.S. Social Security Number (SSN)"
+                      - name: "U.S. Individual Taxpayer Identification Number (ITIN)"
+                      - name: "Credit Card Number"
+                    Name: "SCUBA Test DLP Rule"
+                    Disabled: false
+                    ParentPolicyName: "SCUBA Test DLP Policy"
+                    BlockAccess: true
+                    BlockAccessScope: "All"
+                    NotifyUser:
+                      - SiteAdmin
+                    NotifyUserType: "NotSet"
+                    IsAdvancedRule: false
+                    EndpointDlpRestrictions:
+                      - setting: "UnallowedApps"
+                        value: "Block"
+                      - setting: "UnallowedBluetoothTransferApps"
+                        value: "Block"
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.3.2v1 Non-Compliant case - DLP policy missing Exchange location
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                defender_dlp_license: true
+                defender_license: true
+                dlp_compliance_policies:
+                  - ExchangeLocation:
+                      - ""
+                    SharePointLocation:
+                      - All
+                    TeamsLocation:
+                      - All
+                    EndpointDlpLocation:
+                      - All
+                    OneDriveLocation:
+                      - All
+                    Workload: "Exchange, SharePoint, OneDriveForBusiness, Teams, EndpointDevices"
+                    Name: "SCUBA Test DLP Policy"
+                    Mode: "Enable"
+                    Enabled: true
+                dlp_compliance_rules:
+                  - ContentContainsSensitiveInformation:
+                      - name: "U.S. Social Security Number (SSN)"
+                      - name: "U.S. Individual Taxpayer Identification Number (ITIN)"
+                      - name: "Credit Card Number"
+                    Name: "SCUBA Test DLP Rule"
+                    Disabled: false
+                    ParentPolicyName: "SCUBA Test DLP Policy"
+                    BlockAccess: true
+                    BlockAccessScope: "All"
+                    NotifyUser:
+                      - SiteAdmin
+                    NotifyUserType: "NotSet"
+                    IsAdvancedRule: false
+                    EndpointDlpRestrictions: []
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.3.2v1 Non-Compliant case - DLP policy missing Devices location
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                defender_dlp_license: true
+                defender_license: true
+                dlp_compliance_policies:
+                  - ExchangeLocation:
+                      - All
+                    SharePointLocation:
+                      - All
+                    TeamsLocation:
+                      - All
+                    EndpointDlpLocation:
+                      - ""
+                    OneDriveLocation:
+                      - All
+                    Workload: "Exchange, SharePoint, OneDriveForBusiness, Teams, EndpointDevices"
+                    Name: "SCUBA Test DLP Policy"
+                    Mode: "Enable"
+                    Enabled: true
+                dlp_compliance_rules:
+                  - ContentContainsSensitiveInformation:
+                      - name: "U.S. Social Security Number (SSN)"
+                      - name: "U.S. Individual Taxpayer Identification Number (ITIN)"
+                      - name: "Credit Card Number"
+                    Name: "SCUBA Test DLP Rule"
+                    Disabled: false
+                    ParentPolicyName: "SCUBA Test DLP Policy"
+                    BlockAccess: true
+                    BlockAccessScope: "All"
+                    NotifyUser:
+                      - SiteAdmin
+                    NotifyUserType: "NotSet"
+                    IsAdvancedRule: false
+                    EndpointDlpRestrictions: []
+        Postconditions: []
+        ExpectedResult: false
+  - PolicyId: MS.SECURITYSUITE.3.3v1
+    TestDriver: ScubaCached
+    Tests:
+      - TestDescription: MS.SECURITYSUITE.3.3v1 Compliant case - DLP rule blocks access to everyone
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                defender_dlp_license: true
+                defender_license: true
+                dlp_compliance_policies:
+                  - ExchangeLocation:
+                      - All
+                    SharePointLocation:
+                      - All
+                    TeamsLocation:
+                      - All
+                    EndpointDlpLocation:
+                      - All
+                    OneDriveLocation:
+                      - All
+                    Workload: "Exchange, SharePoint, OneDriveForBusiness, Teams, EndpointDevices"
+                    Name: "SCUBA Test DLP Policy"
+                    Mode: "Enable"
+                    Enabled: true
+                dlp_compliance_rules:
+                  - ContentContainsSensitiveInformation:
+                      - name: "U.S. Social Security Number (SSN)"
+                      - name: "U.S. Individual Taxpayer Identification Number (ITIN)"
+                      - name: "Credit Card Number"
+                    Name: "SCUBA Test DLP Rule"
+                    Disabled: false
+                    ParentPolicyName: "SCUBA Test DLP Policy"
+                    BlockAccess: true
+                    BlockAccessScope: "All"
+                    NotifyUser:
+                      - SiteAdmin
+                    NotifyUserType: "NotSet"
+                    IsAdvancedRule: false
+                    EndpointDlpRestrictions:
+                      - setting: "UnallowedApps"
+                        value: "Block"
+                      - setting: "UnallowedBluetoothTransferApps"
+                        value: "Block"
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.3.3v1 Non-Compliant case - DLP rule does not block access
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                defender_dlp_license: true
+                defender_license: true
+                dlp_compliance_policies:
+                  - ExchangeLocation:
+                      - All
+                    SharePointLocation:
+                      - All
+                    TeamsLocation:
+                      - All
+                    EndpointDlpLocation:
+                      - All
+                    OneDriveLocation:
+                      - All
+                    Workload: "Exchange, SharePoint, OneDriveForBusiness, Teams, EndpointDevices"
+                    Name: "SCUBA Test DLP Policy"
+                    Mode: "Enable"
+                    Enabled: true
+                dlp_compliance_rules:
+                  - ContentContainsSensitiveInformation:
+                      - name: "U.S. Social Security Number (SSN)"
+                      - name: "U.S. Individual Taxpayer Identification Number (ITIN)"
+                      - name: "Credit Card Number"
+                    Name: "SCUBA Test DLP Rule"
+                    Disabled: false
+                    ParentPolicyName: "SCUBA Test DLP Policy"
+                    BlockAccess: false
+                    BlockAccessScope: "All"
+                    NotifyUser:
+                      - SiteAdmin
+                    NotifyUserType: "NotSet"
+                    IsAdvancedRule: false
+                    EndpointDlpRestrictions: []
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.3.3v1 Non-Compliant case - DLP rule blocks only external users, not everyone
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                defender_dlp_license: true
+                defender_license: true
+                dlp_compliance_policies:
+                  - ExchangeLocation:
+                      - All
+                    SharePointLocation:
+                      - All
+                    TeamsLocation:
+                      - All
+                    EndpointDlpLocation:
+                      - All
+                    OneDriveLocation:
+                      - All
+                    Workload: "Exchange, SharePoint, OneDriveForBusiness, Teams, EndpointDevices"
+                    Name: "SCUBA Test DLP Policy"
+                    Mode: "Enable"
+                    Enabled: true
+                dlp_compliance_rules:
+                  - ContentContainsSensitiveInformation:
+                      - name: "U.S. Social Security Number (SSN)"
+                      - name: "U.S. Individual Taxpayer Identification Number (ITIN)"
+                      - name: "Credit Card Number"
+                    Name: "SCUBA Test DLP Rule"
+                    Disabled: false
+                    ParentPolicyName: "SCUBA Test DLP Policy"
+                    BlockAccess: true
+                    BlockAccessScope: "PerUser"
+                    NotifyUser:
+                      - SiteAdmin
+                    NotifyUserType: "NotSet"
+                    IsAdvancedRule: false
+                    EndpointDlpRestrictions: []
+        Postconditions: []
+        ExpectedResult: false
+  - PolicyId: MS.SECURITYSUITE.3.4v1
+    TestDriver: ScubaCached
+    Tests:
+      - TestDescription: MS.SECURITYSUITE.3.4v1 Compliant case - DLP rule notifies at least one user
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                defender_dlp_license: true
+                defender_license: true
+                dlp_compliance_policies:
+                  - ExchangeLocation:
+                      - All
+                    SharePointLocation:
+                      - All
+                    TeamsLocation:
+                      - All
+                    EndpointDlpLocation:
+                      - All
+                    OneDriveLocation:
+                      - All
+                    Workload: "Exchange, SharePoint, OneDriveForBusiness, Teams, EndpointDevices"
+                    Name: "SCUBA Test DLP Policy"
+                    Mode: "Enable"
+                    Enabled: true
+                dlp_compliance_rules:
+                  - ContentContainsSensitiveInformation:
+                      - name: "U.S. Social Security Number (SSN)"
+                      - name: "U.S. Individual Taxpayer Identification Number (ITIN)"
+                      - name: "Credit Card Number"
+                    Name: "SCUBA Test DLP Rule"
+                    Disabled: false
+                    ParentPolicyName: "SCUBA Test DLP Policy"
+                    BlockAccess: true
+                    BlockAccessScope: "All"
+                    NotifyUser:
+                      - SiteAdmin
+                    NotifyUserType: "NotSet"
+                    IsAdvancedRule: false
+                    EndpointDlpRestrictions:
+                      - setting: "UnallowedApps"
+                        value: "Block"
+                      - setting: "UnallowedBluetoothTransferApps"
+                        value: "Block"
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.3.4v1 Non-Compliant case - DLP rule has no user notifications configured
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                defender_dlp_license: true
+                defender_license: true
+                dlp_compliance_policies:
+                  - ExchangeLocation:
+                      - All
+                    SharePointLocation:
+                      - All
+                    TeamsLocation:
+                      - All
+                    EndpointDlpLocation:
+                      - All
+                    OneDriveLocation:
+                      - All
+                    Workload: "Exchange, SharePoint, OneDriveForBusiness, Teams, EndpointDevices"
+                    Name: "SCUBA Test DLP Policy"
+                    Mode: "Enable"
+                    Enabled: true
+                dlp_compliance_rules:
+                  - ContentContainsSensitiveInformation:
+                      - name: "U.S. Social Security Number (SSN)"
+                      - name: "U.S. Individual Taxpayer Identification Number (ITIN)"
+                      - name: "Credit Card Number"
+                    Name: "SCUBA Test DLP Rule"
+                    Disabled: false
+                    ParentPolicyName: "SCUBA Test DLP Policy"
+                    BlockAccess: true
+                    BlockAccessScope: "All"
+                    NotifyUser: []
+                    NotifyUserType: "NotSet"
+                    IsAdvancedRule: false
+                    EndpointDlpRestrictions: []
+        Postconditions: []
+        ExpectedResult: false
+  - PolicyId: MS.SECURITYSUITE.3.5v1
+    TestDriver: ScubaCached
+    Tests:
+      - TestDescription: MS.SECURITYSUITE.3.5v1 Compliant case - DLP rule blocks both unallowed apps and Bluetooth, and Bluetooth recommended apps is enabled
+        IsNotChecked: true
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                defender_dlp_license: true
+                defender_license: true
+                endpoint_dlp_global_settings:
+                  - value: true
+                dlp_compliance_policies:
+                  - ExchangeLocation:
+                      - All
+                    SharePointLocation:
+                      - All
+                    TeamsLocation:
+                      - All
+                    EndpointDlpLocation:
+                      - All
+                    OneDriveLocation:
+                      - All
+                    Workload: "Exchange, SharePoint, OneDriveForBusiness, Teams, EndpointDevices"
+                    Name: "SCUBA Test DLP Policy"
+                    Mode: "Enable"
+                    Enabled: true
+                dlp_compliance_rules:
+                  - ContentContainsSensitiveInformation:
+                      - name: "U.S. Social Security Number (SSN)"
+                      - name: "U.S. Individual Taxpayer Identification Number (ITIN)"
+                      - name: "Credit Card Number"
+                    Name: "SCUBA Test DLP Rule"
+                    Disabled: false
+                    ParentPolicyName: "SCUBA Test DLP Policy"
+                    BlockAccess: true
+                    BlockAccessScope: "All"
+                    NotifyUser:
+                      - SiteAdmin
+                    NotifyUserType: "NotSet"
+                    IsAdvancedRule: false
+                    EndpointDlpRestrictions:
+                      - setting: "UnallowedApps"
+                        value: "Block"
+                      - setting: "UnallowedBluetoothTransferApps"
+                        value: "Block"
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.3.5v1 Non-Compliant case - DLP rule audits instead of blocks unallowed apps
+        IsNotChecked: true
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                defender_dlp_license: true
+                defender_license: true
+                endpoint_dlp_global_settings:
+                  - value: true
+                dlp_compliance_policies:
+                  - ExchangeLocation:
+                      - All
+                    SharePointLocation:
+                      - All
+                    TeamsLocation:
+                      - All
+                    EndpointDlpLocation:
+                      - All
+                    OneDriveLocation:
+                      - All
+                    Workload: "Exchange, SharePoint, OneDriveForBusiness, Teams, EndpointDevices"
+                    Name: "SCUBA Test DLP Policy"
+                    Mode: "Enable"
+                    Enabled: true
+                dlp_compliance_rules:
+                  - ContentContainsSensitiveInformation:
+                      - name: "U.S. Social Security Number (SSN)"
+                      - name: "U.S. Individual Taxpayer Identification Number (ITIN)"
+                      - name: "Credit Card Number"
+                    Name: "SCUBA Test DLP Rule"
+                    Disabled: false
+                    ParentPolicyName: "SCUBA Test DLP Policy"
+                    BlockAccess: true
+                    BlockAccessScope: "All"
+                    NotifyUser:
+                      - SiteAdmin
+                    NotifyUserType: "NotSet"
+                    IsAdvancedRule: false
+                    EndpointDlpRestrictions:
+                      - setting: "UnallowedApps"
+                        value: "Audit"
+                      - setting: "UnallowedBluetoothTransferApps"
+                        value: "Block"
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.3.5v1 Non-Compliant case - Bluetooth recommended apps not enabled in tenant DLP settings
+        IsNotChecked: true
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                defender_dlp_license: true
+                defender_license: true
+                endpoint_dlp_global_settings: []
+                dlp_compliance_policies:
+                  - ExchangeLocation:
+                      - All
+                    SharePointLocation:
+                      - All
+                    TeamsLocation:
+                      - All
+                    EndpointDlpLocation:
+                      - All
+                    OneDriveLocation:
+                      - All
+                    Workload: "Exchange, SharePoint, OneDriveForBusiness, Teams, EndpointDevices"
+                    Name: "SCUBA Test DLP Policy"
+                    Mode: "Enable"
+                    Enabled: true
+                dlp_compliance_rules:
+                  - ContentContainsSensitiveInformation:
+                      - name: "U.S. Social Security Number (SSN)"
+                      - name: "U.S. Individual Taxpayer Identification Number (ITIN)"
+                      - name: "Credit Card Number"
+                    Name: "SCUBA Test DLP Rule"
+                    Disabled: false
+                    ParentPolicyName: "SCUBA Test DLP Policy"
+                    BlockAccess: true
+                    BlockAccessScope: "All"
+                    NotifyUser:
+                      - SiteAdmin
+                    NotifyUserType: "NotSet"
+                    IsAdvancedRule: false
+                    EndpointDlpRestrictions:
+                      - setting: "UnallowedApps"
+                        value: "Block"
+                      - setting: "UnallowedBluetoothTransferApps"
+                        value: "Block"
+        Postconditions: []
+        ExpectedResult: false
+
+  - PolicyId: MS.SECURITYSUITE.4.1v1
+    TestDriver: ScubaCached
+    Tests:
+      - TestDescription: MS.SECURITYSUITE.4.1v1 Non-Compliant case - Required alert is disabled
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                protection_alerts:
+                  - Name: Suspicious email sending patterns detected
+                    Disabled: true
+                  - Name: Suspicious connector activity
+                    Disabled: false
+                  - Name: Suspicious Email Forwarding Activity
+                    Disabled: false
+                  - Name: Messages have been delayed
+                    Disabled: false
+                  - Name: Tenant restricted from sending unprovisioned email
+                    Disabled: false
+                  - Name: Tenant restricted from sending email
+                    Disabled: false
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.4.1v1 Compliant case - Required alerts are enabled
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                protection_alerts:
+                  - Name: Suspicious email sending patterns detected
+                    Disabled: false
+                  - Name: Suspicious connector activity
+                    Disabled: false
+                  - Name: Suspicious Email Forwarding Activity
+                    Disabled: false
+                  - Name: Messages have been delayed
+                    Disabled: false
+                  - Name: Tenant restricted from sending unprovisioned email
+                    Disabled: false
+                  - Name: Tenant restricted from sending email
+                    Disabled: false
+        Postconditions: []
+        ExpectedResult: true
+  - PolicyId: MS.SECURITYSUITE.4.2v1
+    TestDriver: ScubaCached
+    Tests:
+      - TestDescription: MS.SECURITYSUITE.4.2v1 Not Checked
+        Preconditions: []
+        Postconditions: []
+        IsNotChecked: true
+        ExpectedResult: false
+
+  - PolicyId: MS.SECURITYSUITE.5.1v1
+    TestDriver: ScubaCached
+    Tests:
+      - TestDescription: MS.SECURITYSUITE.5.1v1 Non-Compliant case - Unified Audit logging is disabled
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                admin_audit_log_config[0].UnifiedAuditLogIngestionEnabled: false
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.5.1v1 Compliant case - Unified Audit logging is enabled
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                admin_audit_log_config[0].UnifiedAuditLogIngestionEnabled: true
+        Postconditions: []
+        ExpectedResult: true
+  - PolicyId: MS.SECURITYSUITE.5.2v1
+    TestDriver: ScubaCached
+    Tests:
+      - TestDescription: MS.SECURITYSUITE.5.2v1 Not Checked
+        Preconditions: []
+        Postconditions: []
+        IsNotChecked: true
+        ExpectedResult: false
+
+  - PolicyId: MS.SECURITYSUITE.6.1v1
+    TestDriver: ScubaCached
+    Tests:
+      - TestDescription: MS.SECURITYSUITE.6.1v1 Non-Compliant case - Default policy SpamAction set to AddXHeader
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                hosted_content_filter_policies:
+                  - Identity: "Default"
+                    IsDefault: true
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "AddXHeader"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                hosted_content_filter_rules: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    HostedContentFilterPolicy: "Standard Preset Security Policy1659535429826"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    HostedContentFilterPolicy: "Strict Preset Security Policy1659535429827"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.6.1v1 Non-Compliant case - Default policy HighConfidenceSpamAction set to AddXHeader
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                hosted_content_filter_policies:
+                  - Identity: "Default"
+                    IsDefault: true
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "AddXHeader"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                hosted_content_filter_rules: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    HostedContentFilterPolicy: "Standard Preset Security Policy1659535429826"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    HostedContentFilterPolicy: "Strict Preset Security Policy1659535429827"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.6.1v1 Non-Compliant case - Default policy PhishSpamAction set to AddXHeader
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                hosted_content_filter_policies:
+                  - Identity: "Default"
+                    IsDefault: true
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "AddXHeader"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                hosted_content_filter_rules: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    HostedContentFilterPolicy: "Standard Preset Security Policy1659535429826"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    HostedContentFilterPolicy: "Strict Preset Security Policy1659535429827"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.6.1v1 Non-Compliant case - Default SpamAction=AddXHeader, Strict preset scoped to single recipient (not covering all)
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                hosted_content_filter_policies:
+                  - Identity: "Default"
+                    IsDefault: true
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "AddXHeader"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                  - Identity: "Strict Preset Security Policy1659535429827"
+                    IsDefault: false
+                    RecommendedPolicyType: "Strict"
+                    SpamAction: "Quarantine"
+                    HighConfidenceSpamAction: "Quarantine"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                hosted_content_filter_rules: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    HostedContentFilterPolicy: "Standard Preset Security Policy1659535429826"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    HostedContentFilterPolicy: "Strict Preset Security Policy1659535429827"
+                    State: "Enabled"
+                    SentTo:
+                      - "user@example.com"
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.6.1v1 Compliant case - Default SpamAction non-compliant, Strict scoped, Standard preset active and compliant (covers all)
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                hosted_content_filter_policies:
+                  - Identity: "Default"
+                    IsDefault: true
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "AddXHeader"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                  - Identity: "Standard Preset Security Policy1659535429826"
+                    IsDefault: false
+                    RecommendedPolicyType: "Standard"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                  - Identity: "Strict Preset Security Policy1659535429827"
+                    IsDefault: false
+                    RecommendedPolicyType: "Strict"
+                    SpamAction: "Quarantine"
+                    HighConfidenceSpamAction: "Quarantine"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                hosted_content_filter_rules: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    HostedContentFilterPolicy: "Standard Preset Security Policy1659535429826"
+                    State: "Enabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    HostedContentFilterPolicy: "Strict Preset Security Policy1659535429827"
+                    State: "Enabled"
+                    SentTo:
+                      - "user@example.com"
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.6.1v1 Non-Compliant case - Default SpamAction=AddXHeader, Standard preset scoped to single recipient
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                hosted_content_filter_policies:
+                  - Identity: "Default"
+                    IsDefault: true
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "AddXHeader"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                  - Identity: "Standard Preset Security Policy1659535429826"
+                    IsDefault: false
+                    RecommendedPolicyType: "Standard"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                hosted_content_filter_rules: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    HostedContentFilterPolicy: "Standard Preset Security Policy1659535429826"
+                    State: "Enabled"
+                    SentTo:
+                      - "user@example.com"
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    HostedContentFilterPolicy: "Strict Preset Security Policy1659535429827"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.6.1v1 Compliant case - Default SpamAction non-compliant, Standard scoped, custom policy active and compliant (covers all domain)
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                accepted_domains:
+                  - DomainName: "example.com"
+                hosted_content_filter_policies:
+                  - Identity: "Default"
+                    IsDefault: true
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "AddXHeader"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                  - Identity: "Standard Preset Security Policy1659535429826"
+                    IsDefault: false
+                    RecommendedPolicyType: "Standard"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                  - Identity: "FunctionalTest SpamPolicy"
+                    IsDefault: false
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                hosted_content_filter_rules:
+                  - Identity: "FunctionalTest SpamRule"
+                    HostedContentFilterPolicy: "FunctionalTest SpamPolicy"
+                    State: "Enabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs:
+                      - "example.com"
+                      - "example.mail.onmicrosoft.com"
+                    ExceptIfSentTo: []
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    HostedContentFilterPolicy: "Standard Preset Security Policy1659535429826"
+                    State: "Enabled"
+                    SentTo:
+                      - "user@example.com"
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    HostedContentFilterPolicy: "Strict Preset Security Policy1659535429827"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.6.1v1 Non-Compliant case - Default SpamAction=AddXHeader, custom policy scoped to single recipient
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                hosted_content_filter_policies:
+                  - Identity: "Default"
+                    IsDefault: true
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "AddXHeader"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                  - Identity: "FunctionalTest SpamPolicy"
+                    IsDefault: false
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                hosted_content_filter_rules:
+                  - Identity: "FunctionalTest SpamRule"
+                    HostedContentFilterPolicy: "FunctionalTest SpamPolicy"
+                    State: "Enabled"
+                    SentTo:
+                      - "user@example.com"
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                    ExceptIfSentTo: []
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    HostedContentFilterPolicy: "Standard Preset Security Policy1659535429826"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    HostedContentFilterPolicy: "Strict Preset Security Policy1659535429827"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.6.1v1 Compliant case - Default SpamAction non-compliant, Standard preset active and compliant
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                hosted_content_filter_policies:
+                  - Identity: "Default"
+                    IsDefault: true
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "AddXHeader"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                  - Identity: "Standard Preset Security Policy1659535429826"
+                    IsDefault: false
+                    RecommendedPolicyType: "Standard"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                hosted_content_filter_rules: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    HostedContentFilterPolicy: "Standard Preset Security Policy1659535429826"
+                    State: "Enabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    HostedContentFilterPolicy: "Strict Preset Security Policy1659535429827"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.6.1v1 Compliant case - Default SpamAction non-compliant, Strict preset active and compliant
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                hosted_content_filter_policies:
+                  - Identity: "Default"
+                    IsDefault: true
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "AddXHeader"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                  - Identity: "Strict Preset Security Policy1659535429827"
+                    IsDefault: false
+                    RecommendedPolicyType: "Strict"
+                    SpamAction: "Quarantine"
+                    HighConfidenceSpamAction: "Quarantine"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                hosted_content_filter_rules: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    HostedContentFilterPolicy: "Standard Preset Security Policy1659535429826"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    HostedContentFilterPolicy: "Strict Preset Security Policy1659535429827"
+                    State: "Enabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.6.1v1 Compliant case - Default SpamAction non-compliant, custom policy active and compliant
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                accepted_domains:
+                  - DomainName: "example.com"
+                hosted_content_filter_policies:
+                  - Identity: "Default"
+                    IsDefault: true
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "AddXHeader"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                  - Identity: "FunctionalTest SpamPolicy"
+                    IsDefault: false
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                hosted_content_filter_rules:
+                  - Identity: "FunctionalTest SpamRule"
+                    HostedContentFilterPolicy: "FunctionalTest SpamPolicy"
+                    State: "Enabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs:
+                      - "example.com"
+                      - "example.mail.onmicrosoft.com"
+                    ExceptIfSentTo: []
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    HostedContentFilterPolicy: "Standard Preset Security Policy1659535429826"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    HostedContentFilterPolicy: "Strict Preset Security Policy1659535429827"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.6.1v1 Compliant case - Default policy spam actions all compliant
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                hosted_content_filter_policies:
+                  - Identity: "Default"
+                    IsDefault: true
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                hosted_content_filter_rules: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    HostedContentFilterPolicy: "Standard Preset Security Policy1659535429826"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    HostedContentFilterPolicy: "Strict Preset Security Policy1659535429827"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.6.1v1 Compliant case - Default compliant, Standard preset active and compliant
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                hosted_content_filter_policies:
+                  - Identity: "Default"
+                    IsDefault: true
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                  - Identity: "Standard Preset Security Policy1659535429826"
+                    IsDefault: false
+                    RecommendedPolicyType: "Standard"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                hosted_content_filter_rules: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    HostedContentFilterPolicy: "Standard Preset Security Policy1659535429826"
+                    State: "Enabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    HostedContentFilterPolicy: "Strict Preset Security Policy1659535429827"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.6.1v1 Compliant case - Default compliant, custom policy active and compliant
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                accepted_domains:
+                  - DomainName: "example.com"
+                hosted_content_filter_policies:
+                  - Identity: "Default"
+                    IsDefault: true
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                  - Identity: "FunctionalTest SpamPolicy"
+                    IsDefault: false
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                hosted_content_filter_rules:
+                  - Identity: "FunctionalTest SpamRule"
+                    HostedContentFilterPolicy: "FunctionalTest SpamPolicy"
+                    State: "Enabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs:
+                      - "example.com"
+                      - "example.mail.onmicrosoft.com"
+                    ExceptIfSentTo: []
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    HostedContentFilterPolicy: "Standard Preset Security Policy1659535429826"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    HostedContentFilterPolicy: "Strict Preset Security Policy1659535429827"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+  - PolicyId: MS.SECURITYSUITE.6.2v1
+    TestDriver: ScubaCached
+    Tests:
+      - TestDescription: MS.SECURITYSUITE.6.2v1 Non-Compliant case - Default policy has AllowedSenderDomains (presets disabled, no custom)
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                hosted_content_filter_policies:
+                  - Identity: "Default"
+                    IsDefault: true
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains:
+                      - "example.com"
+                hosted_content_filter_rules: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    HostedContentFilterPolicy: "Standard Preset Security Policy1659535429826"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    HostedContentFilterPolicy: "Strict Preset Security Policy1659535429827"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.6.2v1 Non-Compliant case - Default has domains, Strict scoped (not covering all)
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                hosted_content_filter_policies:
+                  - Identity: "Default"
+                    IsDefault: true
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains:
+                      - "example.com"
+                  - Identity: "Strict Preset Security Policy1659535429827"
+                    IsDefault: false
+                    RecommendedPolicyType: "Strict"
+                    SpamAction: "Quarantine"
+                    HighConfidenceSpamAction: "Quarantine"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                hosted_content_filter_rules: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    HostedContentFilterPolicy: "Standard Preset Security Policy1659535429826"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    HostedContentFilterPolicy: "Strict Preset Security Policy1659535429827"
+                    State: "Enabled"
+                    SentTo:
+                      - "user@example.com"
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.6.2v1 Compliant case - Default has domains, Strict scoped, Standard active with none
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                hosted_content_filter_policies:
+                  - Identity: "Default"
+                    IsDefault: true
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains:
+                      - "example.com"
+                  - Identity: "Standard Preset Security Policy1659535429826"
+                    IsDefault: false
+                    RecommendedPolicyType: "Standard"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                  - Identity: "Strict Preset Security Policy1659535429827"
+                    IsDefault: false
+                    RecommendedPolicyType: "Strict"
+                    SpamAction: "Quarantine"
+                    HighConfidenceSpamAction: "Quarantine"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                hosted_content_filter_rules: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    HostedContentFilterPolicy: "Standard Preset Security Policy1659535429826"
+                    State: "Enabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    HostedContentFilterPolicy: "Strict Preset Security Policy1659535429827"
+                    State: "Enabled"
+                    SentTo:
+                      - "user@example.com"
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.6.2v1 Non-Compliant case - Default has domains, Standard scoped
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                hosted_content_filter_policies:
+                  - Identity: "Default"
+                    IsDefault: true
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains:
+                      - "example.com"
+                  - Identity: "Standard Preset Security Policy1659535429826"
+                    IsDefault: false
+                    RecommendedPolicyType: "Standard"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                hosted_content_filter_rules: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    HostedContentFilterPolicy: "Standard Preset Security Policy1659535429826"
+                    State: "Enabled"
+                    SentTo:
+                      - "user@example.com"
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    HostedContentFilterPolicy: "Strict Preset Security Policy1659535429827"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.6.2v1 Compliant case - Default has domains, Standard scoped, custom active with none
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                accepted_domains:
+                  - DomainName: "example.com"
+                hosted_content_filter_policies:
+                  - Identity: "Default"
+                    IsDefault: true
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains:
+                      - "example.com"
+                  - Identity: "Standard Preset Security Policy1659535429826"
+                    IsDefault: false
+                    RecommendedPolicyType: "Standard"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                  - Identity: "FunctionalTest SpamPolicy"
+                    IsDefault: false
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                hosted_content_filter_rules:
+                  - Identity: "FunctionalTest SpamRule"
+                    HostedContentFilterPolicy: "FunctionalTest SpamPolicy"
+                    State: "Enabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs:
+                      - "example.com"
+                      - "example.mail.onmicrosoft.com"
+                    ExceptIfSentTo: []
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    HostedContentFilterPolicy: "Standard Preset Security Policy1659535429826"
+                    State: "Enabled"
+                    SentTo:
+                      - "user@example.com"
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    HostedContentFilterPolicy: "Strict Preset Security Policy1659535429827"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.6.2v1 Non-Compliant case - Default has domains, custom scoped
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                hosted_content_filter_policies:
+                  - Identity: "Default"
+                    IsDefault: true
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains:
+                      - "example.com"
+                  - Identity: "FunctionalTest SpamPolicy"
+                    IsDefault: false
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                hosted_content_filter_rules:
+                  - Identity: "FunctionalTest SpamRule"
+                    HostedContentFilterPolicy: "FunctionalTest SpamPolicy"
+                    State: "Enabled"
+                    SentTo:
+                      - "user@example.com"
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                    ExceptIfSentTo: []
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    HostedContentFilterPolicy: "Standard Preset Security Policy1659535429826"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    HostedContentFilterPolicy: "Strict Preset Security Policy1659535429827"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.6.2v1 Compliant case - Default has domains, Standard active with none
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                hosted_content_filter_policies:
+                  - Identity: "Default"
+                    IsDefault: true
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains:
+                      - "example.com"
+                  - Identity: "Standard Preset Security Policy1659535429826"
+                    IsDefault: false
+                    RecommendedPolicyType: "Standard"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                hosted_content_filter_rules: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    HostedContentFilterPolicy: "Standard Preset Security Policy1659535429826"
+                    State: "Enabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    HostedContentFilterPolicy: "Strict Preset Security Policy1659535429827"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.6.2v1 Compliant case - Default has domains, Strict active with none
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                hosted_content_filter_policies:
+                  - Identity: "Default"
+                    IsDefault: true
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains:
+                      - "example.com"
+                  - Identity: "Strict Preset Security Policy1659535429827"
+                    IsDefault: false
+                    RecommendedPolicyType: "Strict"
+                    SpamAction: "Quarantine"
+                    HighConfidenceSpamAction: "Quarantine"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                hosted_content_filter_rules: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    HostedContentFilterPolicy: "Standard Preset Security Policy1659535429826"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    HostedContentFilterPolicy: "Strict Preset Security Policy1659535429827"
+                    State: "Enabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.6.2v1 Compliant case - Default has domains, custom active with none
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                accepted_domains:
+                  - DomainName: "example.com"
+                hosted_content_filter_policies:
+                  - Identity: "Default"
+                    IsDefault: true
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains:
+                      - "example.com"
+                  - Identity: "FunctionalTest SpamPolicy"
+                    IsDefault: false
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                hosted_content_filter_rules:
+                  - Identity: "FunctionalTest SpamRule"
+                    HostedContentFilterPolicy: "FunctionalTest SpamPolicy"
+                    State: "Enabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs:
+                      - "example.com"
+                      - "example.mail.onmicrosoft.com"
+                    ExceptIfSentTo: []
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    HostedContentFilterPolicy: "Standard Preset Security Policy1659535429826"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    HostedContentFilterPolicy: "Strict Preset Security Policy1659535429827"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.6.2v1 Compliant case - Default has no domains
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                hosted_content_filter_policies:
+                  - Identity: "Default"
+                    IsDefault: true
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                hosted_content_filter_rules: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    HostedContentFilterPolicy: "Standard Preset Security Policy1659535429826"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    HostedContentFilterPolicy: "Strict Preset Security Policy1659535429827"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.6.2v1 Compliant case - Default and custom both have no domains
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                accepted_domains:
+                  - DomainName: "example.com"
+                hosted_content_filter_policies:
+                  - Identity: "Default"
+                    IsDefault: true
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                  - Identity: "FunctionalTest SpamPolicy"
+                    IsDefault: false
+                    RecommendedPolicyType: "Custom"
+                    SpamAction: "MoveToJmf"
+                    HighConfidenceSpamAction: "MoveToJmf"
+                    PhishSpamAction: "Quarantine"
+                    HighConfidencePhishAction: "Quarantine"
+                    AllowedSenderDomains: []
+                hosted_content_filter_rules:
+                  - Identity: "FunctionalTest SpamRule"
+                    HostedContentFilterPolicy: "FunctionalTest SpamPolicy"
+                    State: "Enabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs:
+                      - "example.com"
+                      - "example.mail.onmicrosoft.com"
+                    ExceptIfSentTo: []
+                    ExceptIfSentToMemberOf: []
+                    ExceptIfRecipientDomainIs: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    HostedContentFilterPolicy: "Standard Preset Security Policy1659535429826"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    HostedContentFilterPolicy: "Strict Preset Security Policy1659535429827"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+  - PolicyId: MS.SECURITYSUITE.7.1v1
+    TestDriver: ScubaCached
+    Tests:
+      - TestDescription: MS.SECURITYSUITE.7.1v1 Compliant case - Standard Preset active
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                safe_links_policies:
+                  - Identity: "Built-In Protection Policy"
+                    EnableSafeLinksForEmail: true
+                    EnableSafeLinksForTeams: true
+                    EnableSafeLinksForOffice: true
+                    EnableForInternalSenders: false
+                    ScanUrls: true
+                    DeliverMessageAfterScan: true
+                    TrackClicks: true
+                safe_links_rules: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    State: "Enabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.7.1v1 Compliant case - Strict Preset active
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                safe_links_policies:
+                  - Identity: "Built-In Protection Policy"
+                    EnableSafeLinksForEmail: true
+                    EnableSafeLinksForTeams: true
+                    EnableSafeLinksForOffice: true
+                    EnableForInternalSenders: false
+                    ScanUrls: true
+                    DeliverMessageAfterScan: true
+                    TrackClicks: true
+                safe_links_rules: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    State: "Enabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.7.1v1 Compliant case - Custom policy with all settings true
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                safe_links_policies:
+                  - Identity: "FunctionalTest SafeLinks Policy"
+                    EnableSafeLinksForEmail: true
+                    EnableSafeLinksForTeams: true
+                    EnableSafeLinksForOffice: true
+                    EnableForInternalSenders: true
+                    ScanUrls: true
+                    DeliverMessageAfterScan: true
+                    TrackClicks: true
+                  - Identity: "Built-In Protection Policy"
+                    EnableSafeLinksForEmail: true
+                    EnableSafeLinksForTeams: true
+                    EnableSafeLinksForOffice: true
+                    EnableForInternalSenders: false
+                    ScanUrls: true
+                    DeliverMessageAfterScan: true
+                    TrackClicks: true
+                safe_links_rules:
+                  - Identity: "FunctionalTest SafeLinks Rule"
+                    SafeLinksPolicy: "FunctionalTest SafeLinks Policy"
+                    State: "Enabled"
+                    Priority: 0
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.7.1v1 Non-Compliant case - Custom policy EnableSafeLinksForEmail=false
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                safe_links_policies:
+                  - Identity: "FunctionalTest SafeLinks Policy"
+                    EnableSafeLinksForEmail: false
+                    EnableSafeLinksForTeams: true
+                    EnableSafeLinksForOffice: true
+                    EnableForInternalSenders: true
+                    ScanUrls: true
+                    DeliverMessageAfterScan: true
+                    TrackClicks: true
+                  - Identity: "Built-In Protection Policy"
+                    EnableSafeLinksForEmail: true
+                    EnableSafeLinksForTeams: true
+                    EnableSafeLinksForOffice: true
+                    EnableForInternalSenders: false
+                    ScanUrls: true
+                    DeliverMessageAfterScan: true
+                    TrackClicks: true
+                safe_links_rules:
+                  - Identity: "FunctionalTest SafeLinks Rule"
+                    SafeLinksPolicy: "FunctionalTest SafeLinks Policy"
+                    State: "Enabled"
+                    Priority: 0
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.7.1v1 Non-Compliant case - Custom policy EnableSafeLinksForTeams=false
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                safe_links_policies:
+                  - Identity: "FunctionalTest SafeLinks Policy"
+                    EnableSafeLinksForEmail: true
+                    EnableSafeLinksForTeams: false
+                    EnableSafeLinksForOffice: true
+                    EnableForInternalSenders: true
+                    ScanUrls: true
+                    DeliverMessageAfterScan: true
+                    TrackClicks: true
+                  - Identity: "Built-In Protection Policy"
+                    EnableSafeLinksForEmail: true
+                    EnableSafeLinksForTeams: true
+                    EnableSafeLinksForOffice: true
+                    EnableForInternalSenders: false
+                    ScanUrls: true
+                    DeliverMessageAfterScan: true
+                    TrackClicks: true
+                safe_links_rules:
+                  - Identity: "FunctionalTest SafeLinks Rule"
+                    SafeLinksPolicy: "FunctionalTest SafeLinks Policy"
+                    State: "Enabled"
+                    Priority: 0
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.7.1v1 Non-Compliant case - Custom policy EnableSafeLinksForOffice=false
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                safe_links_policies:
+                  - Identity: "FunctionalTest SafeLinks Policy"
+                    EnableSafeLinksForEmail: true
+                    EnableSafeLinksForTeams: true
+                    EnableSafeLinksForOffice: false
+                    EnableForInternalSenders: true
+                    ScanUrls: true
+                    DeliverMessageAfterScan: true
+                    TrackClicks: true
+                  - Identity: "Built-In Protection Policy"
+                    EnableSafeLinksForEmail: true
+                    EnableSafeLinksForTeams: true
+                    EnableSafeLinksForOffice: true
+                    EnableForInternalSenders: false
+                    ScanUrls: true
+                    DeliverMessageAfterScan: true
+                    TrackClicks: true
+                safe_links_rules:
+                  - Identity: "FunctionalTest SafeLinks Rule"
+                    SafeLinksPolicy: "FunctionalTest SafeLinks Policy"
+                    State: "Enabled"
+                    Priority: 0
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.7.1v1 Non-Compliant case - Custom policy EnableForInternalSenders=false
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                safe_links_policies:
+                  - Identity: "FunctionalTest SafeLinks Policy"
+                    EnableSafeLinksForEmail: true
+                    EnableSafeLinksForTeams: true
+                    EnableSafeLinksForOffice: true
+                    EnableForInternalSenders: false
+                    ScanUrls: true
+                    DeliverMessageAfterScan: true
+                    TrackClicks: true
+                  - Identity: "Built-In Protection Policy"
+                    EnableSafeLinksForEmail: true
+                    EnableSafeLinksForTeams: true
+                    EnableSafeLinksForOffice: true
+                    EnableForInternalSenders: false
+                    ScanUrls: true
+                    DeliverMessageAfterScan: true
+                    TrackClicks: true
+                safe_links_rules:
+                  - Identity: "FunctionalTest SafeLinks Rule"
+                    SafeLinksPolicy: "FunctionalTest SafeLinks Policy"
+                    State: "Enabled"
+                    Priority: 0
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.7.1v1 Non-Compliant case - Built-in Protection (no presets, no custom rules covering all)
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                safe_links_policies:
+                  - Identity: "Built-In Protection Policy"
+                    EnableSafeLinksForEmail: true
+                    EnableSafeLinksForTeams: true
+                    EnableSafeLinksForOffice: true
+                    EnableForInternalSenders: false
+                    ScanUrls: true
+                    DeliverMessageAfterScan: true
+                    TrackClicks: true
+                safe_links_rules: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: false
+  - PolicyId: MS.SECURITYSUITE.7.2v1
+    TestDriver: ScubaCached
+    Tests:
+      - TestDescription: MS.SECURITYSUITE.7.2v1 Compliant case - Standard Preset active
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                safe_links_policies:
+                  - Identity: "Built-In Protection Policy"
+                    EnableSafeLinksForEmail: true
+                    EnableSafeLinksForTeams: true
+                    EnableSafeLinksForOffice: true
+                    EnableForInternalSenders: false
+                    ScanUrls: true
+                    DeliverMessageAfterScan: true
+                    TrackClicks: true
+                safe_links_rules: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    State: "Enabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.7.2v1 Compliant case - Strict Preset active
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                safe_links_policies:
+                  - Identity: "Built-In Protection Policy"
+                    EnableSafeLinksForEmail: true
+                    EnableSafeLinksForTeams: true
+                    EnableSafeLinksForOffice: true
+                    EnableForInternalSenders: false
+                    ScanUrls: true
+                    DeliverMessageAfterScan: true
+                    TrackClicks: true
+                safe_links_rules: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    State: "Enabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.7.2v1 Compliant case - Custom policy ScanUrls=true, DeliverMessageAfterScan=true
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                safe_links_policies:
+                  - Identity: "FunctionalTest SafeLinks Policy"
+                    EnableSafeLinksForEmail: true
+                    EnableSafeLinksForTeams: true
+                    EnableSafeLinksForOffice: true
+                    EnableForInternalSenders: true
+                    ScanUrls: true
+                    DeliverMessageAfterScan: true
+                    TrackClicks: true
+                  - Identity: "Built-In Protection Policy"
+                    EnableSafeLinksForEmail: true
+                    EnableSafeLinksForTeams: true
+                    EnableSafeLinksForOffice: true
+                    EnableForInternalSenders: false
+                    ScanUrls: true
+                    DeliverMessageAfterScan: true
+                    TrackClicks: true
+                safe_links_rules:
+                  - Identity: "FunctionalTest SafeLinks Rule"
+                    SafeLinksPolicy: "FunctionalTest SafeLinks Policy"
+                    State: "Enabled"
+                    Priority: 0
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.7.2v1 Non-Compliant case - Custom policy ScanUrls=false
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                safe_links_policies:
+                  - Identity: "FunctionalTest SafeLinks Policy"
+                    EnableSafeLinksForEmail: true
+                    EnableSafeLinksForTeams: true
+                    EnableSafeLinksForOffice: true
+                    EnableForInternalSenders: true
+                    ScanUrls: false
+                    DeliverMessageAfterScan: true
+                    TrackClicks: true
+                  - Identity: "Built-In Protection Policy"
+                    EnableSafeLinksForEmail: true
+                    EnableSafeLinksForTeams: true
+                    EnableSafeLinksForOffice: true
+                    EnableForInternalSenders: false
+                    ScanUrls: true
+                    DeliverMessageAfterScan: true
+                    TrackClicks: true
+                safe_links_rules:
+                  - Identity: "FunctionalTest SafeLinks Rule"
+                    SafeLinksPolicy: "FunctionalTest SafeLinks Policy"
+                    State: "Enabled"
+                    Priority: 0
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.7.2v1 Non-Compliant case - Custom policy DeliverMessageAfterScan=false
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                safe_links_policies:
+                  - Identity: "FunctionalTest SafeLinks Policy"
+                    EnableSafeLinksForEmail: true
+                    EnableSafeLinksForTeams: true
+                    EnableSafeLinksForOffice: true
+                    EnableForInternalSenders: true
+                    ScanUrls: true
+                    DeliverMessageAfterScan: false
+                    TrackClicks: true
+                  - Identity: "Built-In Protection Policy"
+                    EnableSafeLinksForEmail: true
+                    EnableSafeLinksForTeams: true
+                    EnableSafeLinksForOffice: true
+                    EnableForInternalSenders: false
+                    ScanUrls: true
+                    DeliverMessageAfterScan: true
+                    TrackClicks: true
+                safe_links_rules:
+                  - Identity: "FunctionalTest SafeLinks Rule"
+                    SafeLinksPolicy: "FunctionalTest SafeLinks Policy"
+                    State: "Enabled"
+                    Priority: 0
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.7.2v1 Compliant case - Built-in Protection (no rules, falls to built-in)
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                safe_links_policies:
+                  - Identity: "Built-In Protection Policy"
+                    EnableSafeLinksForEmail: true
+                    EnableSafeLinksForTeams: true
+                    EnableSafeLinksForOffice: true
+                    EnableForInternalSenders: false
+                    ScanUrls: true
+                    DeliverMessageAfterScan: true
+                    TrackClicks: true
+                safe_links_rules: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+  - PolicyId: MS.SECURITYSUITE.7.3v1
+    TestDriver: ScubaCached
+    Tests:
+      - TestDescription: MS.SECURITYSUITE.7.3v1 Compliant case - Standard Preset active
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                safe_links_policies:
+                  - Identity: "Built-In Protection Policy"
+                    EnableSafeLinksForEmail: true
+                    EnableSafeLinksForTeams: true
+                    EnableSafeLinksForOffice: true
+                    EnableForInternalSenders: false
+                    ScanUrls: true
+                    DeliverMessageAfterScan: true
+                    TrackClicks: true
+                safe_links_rules: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    State: "Enabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.7.3v1 Compliant case - Strict Preset active
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                safe_links_policies:
+                  - Identity: "Built-In Protection Policy"
+                    EnableSafeLinksForEmail: true
+                    EnableSafeLinksForTeams: true
+                    EnableSafeLinksForOffice: true
+                    EnableForInternalSenders: false
+                    ScanUrls: true
+                    DeliverMessageAfterScan: true
+                    TrackClicks: true
+                safe_links_rules: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    State: "Enabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.7.3v1 Compliant case - Custom policy TrackClicks=true
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                safe_links_policies:
+                  - Identity: "FunctionalTest SafeLinks Policy"
+                    EnableSafeLinksForEmail: true
+                    EnableSafeLinksForTeams: true
+                    EnableSafeLinksForOffice: true
+                    EnableForInternalSenders: true
+                    ScanUrls: true
+                    DeliverMessageAfterScan: true
+                    TrackClicks: true
+                  - Identity: "Built-In Protection Policy"
+                    EnableSafeLinksForEmail: true
+                    EnableSafeLinksForTeams: true
+                    EnableSafeLinksForOffice: true
+                    EnableForInternalSenders: false
+                    ScanUrls: true
+                    DeliverMessageAfterScan: true
+                    TrackClicks: true
+                safe_links_rules:
+                  - Identity: "FunctionalTest SafeLinks Rule"
+                    SafeLinksPolicy: "FunctionalTest SafeLinks Policy"
+                    State: "Enabled"
+                    Priority: 0
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.7.3v1 Non-Compliant case - Custom policy TrackClicks=false
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                safe_links_policies:
+                  - Identity: "FunctionalTest SafeLinks Policy"
+                    EnableSafeLinksForEmail: true
+                    EnableSafeLinksForTeams: true
+                    EnableSafeLinksForOffice: true
+                    EnableForInternalSenders: true
+                    ScanUrls: true
+                    DeliverMessageAfterScan: true
+                    TrackClicks: false
+                  - Identity: "Built-In Protection Policy"
+                    EnableSafeLinksForEmail: true
+                    EnableSafeLinksForTeams: true
+                    EnableSafeLinksForOffice: true
+                    EnableForInternalSenders: false
+                    ScanUrls: true
+                    DeliverMessageAfterScan: true
+                    TrackClicks: true
+                safe_links_rules:
+                  - Identity: "FunctionalTest SafeLinks Rule"
+                    SafeLinksPolicy: "FunctionalTest SafeLinks Policy"
+                    State: "Enabled"
+                    Priority: 0
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.7.3v1 Non-Compliant case - Built-in Protection (no presets, no custom)
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                safe_links_policies:
+                  - Identity: "Built-In Protection Policy"
+                    EnableSafeLinksForEmail: true
+                    EnableSafeLinksForTeams: true
+                    EnableSafeLinksForOffice: true
+                    EnableForInternalSenders: false
+                    ScanUrls: true
+                    DeliverMessageAfterScan: true
+                    TrackClicks: false
+                safe_links_rules: []
+                protection_policy_rules:
+                  - Identity: "Standard Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+                  - Identity: "Strict Preset Security Policy"
+                    State: "Disabled"
+                    SentTo: []
+                    SentToMemberOf: []
+                    RecipientDomainIs: []
+        Postconditions: []
+        ExpectedResult: false
+  - PolicyId: MS.SECURITYSUITE.8.1v1
+    TestDriver: ScubaCached
+    Tests:
+      - TestDescription: MS.SECURITYSUITE.8.1v1 Non-Compliant case - IP allow list has entries
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                conn_filter:
+                  - Name: "Default"
+                    IPAllowList:
+                      - "192.168.1.10"
+                      - "192.168.1.23"
+                    EnableSafeList: false
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.8.1v1 Compliant case - IP allow list is empty
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                conn_filter:
+                  - Name: "Default"
+                    IPAllowList: []
+                    EnableSafeList: false
+        Postconditions: []
+        ExpectedResult: true
+  - PolicyId: MS.SECURITYSUITE.8.2v1
+    TestDriver: ScubaCached
+    Tests:
+      - TestDescription: MS.SECURITYSUITE.8.2v1 Non-Compliant case - EnableSafeList=true
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                conn_filter:
+                  - Name: "Default"
+                    IPAllowList: []
+                    EnableSafeList: true
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.8.2v1 Compliant case - EnableSafeList=false
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                conn_filter:
+                  - Name: "Default"
+                    IPAllowList: []
+                    EnableSafeList: false
+        Postconditions: []
+        ExpectedResult: true
+  - PolicyId: MS.SECURITYSUITE.9.1v1
+    TestDriver: ScubaCached
+    Tests:
+      - TestDescription: MS.SECURITYSUITE.9.1v1 Compliant case - Default outbound spam policy is compliant
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                outbound_spam_policies:
+                  - Name: Default
+                    Identity: Default
+                    RecipientLimitExternalPerHour: 500
+                    RecipientLimitInternalPerHour: 1000
+                    RecipientLimitPerDay: 1000
+                    ActionWhenThresholdReached: BlockUser
+                    BccSuspiciousOutboundMail: true
+                    BccSuspiciousOutboundAdditionalRecipients:
+                      - security@example.com
+                outbound_spam_rules: []
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.9.1v1 Non-Compliant case - Default outbound spam policy exceeds the external recipient limit
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                outbound_spam_policies:
+                  - Name: Default
+                    Identity: Default
+                    RecipientLimitExternalPerHour: 501
+                    RecipientLimitInternalPerHour: 1000
+                    RecipientLimitPerDay: 1000
+                    ActionWhenThresholdReached: BlockUser
+                    BccSuspiciousOutboundMail: true
+                    BccSuspiciousOutboundAdditionalRecipients:
+                      - security@example.com
+                outbound_spam_rules: []
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.9.1v1 Non-Compliant case - Default outbound spam policy does not block the user
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                outbound_spam_policies:
+                  - Name: Default
+                    Identity: Default
+                    RecipientLimitExternalPerHour: 500
+                    RecipientLimitInternalPerHour: 1000
+                    RecipientLimitPerDay: 1000
+                    ActionWhenThresholdReached: Alert
+                    BccSuspiciousOutboundMail: true
+                    BccSuspiciousOutboundAdditionalRecipients:
+                      - security@example.com
+                outbound_spam_rules: []
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.9.1v1 Non-Compliant case - Default outbound spam policy does not send a copy of suspicious outbound messages
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                outbound_spam_policies:
+                  - Name: Default
+                    Identity: Default
+                    RecipientLimitExternalPerHour: 500
+                    RecipientLimitInternalPerHour: 1000
+                    RecipientLimitPerDay: 1000
+                    ActionWhenThresholdReached: BlockUser
+                    BccSuspiciousOutboundMail: false
+                    BccSuspiciousOutboundAdditionalRecipients: []
+                outbound_spam_rules: []
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.9.1v1 Compliant case - Enabled custom outbound spam policy is compliant
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                outbound_spam_policies:
+                  - Name: Default
+                    Identity: Default
+                    RecipientLimitExternalPerHour: 500
+                    RecipientLimitInternalPerHour: 1000
+                    RecipientLimitPerDay: 1000
+                    ActionWhenThresholdReached: BlockUser
+                    BccSuspiciousOutboundMail: true
+                    BccSuspiciousOutboundAdditionalRecipients:
+                      - security@example.com
+                  - Name: FunctionalTest OutboundSpamPolicy
+                    Identity: FunctionalTest OutboundSpamPolicy
+                    RecipientLimitExternalPerHour: 400
+                    RecipientLimitInternalPerHour: 900
+                    RecipientLimitPerDay: 900
+                    ActionWhenThresholdReached: BlockUser
+                outbound_spam_rules:
+                  - State: Enabled
+                    HostedOutboundSpamFilterPolicy: FunctionalTest OutboundSpamPolicy
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.9.1v1 Non-Compliant case - Enabled custom outbound spam policy is not compliant
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                outbound_spam_policies:
+                  - Name: Default
+                    Identity: Default
+                    RecipientLimitExternalPerHour: 500
+                    RecipientLimitInternalPerHour: 1000
+                    RecipientLimitPerDay: 1000
+                    ActionWhenThresholdReached: BlockUser
+                    BccSuspiciousOutboundMail: true
+                    BccSuspiciousOutboundAdditionalRecipients:
+                      - security@example.com
+                  - Name: FunctionalTest OutboundSpamPolicy
+                    Identity: FunctionalTest OutboundSpamPolicy
+                    RecipientLimitExternalPerHour: 501
+                    RecipientLimitInternalPerHour: 900
+                    RecipientLimitPerDay: 900
+                    ActionWhenThresholdReached: BlockUser
+                outbound_spam_rules:
+                  - State: Enabled
+                    HostedOutboundSpamFilterPolicy: FunctionalTest OutboundSpamPolicy
+        Postconditions: []
+        ExpectedResult: false
+  - PolicyId: MS.SECURITYSUITE.9.2v1
+    TestDriver: ScubaCached
+    Tests:
+      - TestDescription: MS.SECURITYSUITE.9.2v1 Compliant case - All required outbound spam alert policies are compliant
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                protection_alerts:
+                  - Name: User restricted from sending email
+                    Disabled: false
+                    NotificationEnabled: true
+                    NotifyUser:
+                      - security@example.com
+                  - Name: Email sending limit exceeded
+                    Disabled: false
+                    NotificationEnabled: true
+                    NotifyUser:
+                      - security@example.com
+                  - Name: Suspicious email sending patterns detected
+                    Disabled: false
+                    NotificationEnabled: true
+                    NotifyUser:
+                      - security@example.com
+        Postconditions: []
+        ExpectedResult: true
+      - TestDescription: MS.SECURITYSUITE.9.2v1 Non-Compliant case - Required alert policy is disabled
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                protection_alerts:
+                  - Name: User restricted from sending email
+                    Disabled: true
+                    NotificationEnabled: true
+                    NotifyUser:
+                      - security@example.com
+                  - Name: Email sending limit exceeded
+                    Disabled: false
+                    NotificationEnabled: true
+                    NotifyUser:
+                      - security@example.com
+                  - Name: Suspicious email sending patterns detected
+                    Disabled: false
+                    NotificationEnabled: true
+                    NotifyUser:
+                      - security@example.com
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.9.2v1 Non-Compliant case - Required alert policy does not have notifications enabled
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                protection_alerts:
+                  - Name: User restricted from sending email
+                    Disabled: false
+                    NotificationEnabled: true
+                    NotifyUser:
+                      - security@example.com
+                  - Name: Email sending limit exceeded
+                    Disabled: false
+                    NotificationEnabled: true
+                    NotifyUser:
+                      - security@example.com
+                  - Name: Suspicious email sending patterns detected
+                    Disabled: false
+                    NotificationEnabled: false
+                    NotifyUser: []
+        Postconditions: []
+        ExpectedResult: false
+      - TestDescription: MS.SECURITYSUITE.9.2v1 Non-Compliant case - Required alert polocy is missing
+        Preconditions:
+          - Command: UpdateProviderExport
+            Splat:
+              Updates:
+                protection_alerts:
+                  - Name: User restricted from sending email
+                    Disabled: false
+                    NotificationEnabled: true
+                    NotifyUser:
+                      - cloudsecurity@cisaent.onmicrosoft.com
+                  - Name: Email sending limit exceeded
+                    Disabled: false
+                    NotificationEnabled: true
+                    NotifyUser:
+                      - cloudsecurity@cisaent.onmicrosoft.com
+        Postconditions: []
+        ExpectedResult: false

@@ -1,0 +1,5 @@
+aad
+exo
+onedrive
+sharepoint
+teams

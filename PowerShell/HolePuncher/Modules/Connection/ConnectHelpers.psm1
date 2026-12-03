@@ -822,6 +822,10 @@ function New-ScubaMsalBrowserRequest {
     $Request = $MsalApp.AcquireTokenInteractive($Scope).WithUseEmbeddedWebView($false)
     if ($Account) {
         $Request = $Request.WithAccount($Account).WithPrompt([Microsoft.Identity.Client.Prompt]::NoPrompt)
+        # Also hint the UPN so the browser cannot silently pick a different signed-in account.
+        if ($Account.PSObject.Properties['Username'] -and $Account.Username) {
+            $Request = $Request.WithLoginHint([string]$Account.Username)
+        }
     }
     if ($Tenant -notin @('common', 'organizations')) {
         $Request = $Request.WithTenantId($Tenant)
@@ -1161,6 +1165,11 @@ function Get-MsalAccessToken {
                         -Scope $Scope -Tenant $Tenant -Account $BrowserAccount
                     $TokenResult = Invoke-ScubaMsalRequest -Request $InteractiveRequest -TimeoutSeconds $InteractiveTimeoutSeconds
                 }
+            }
+
+            # Record which account each token was issued to so a wrong-account sign-in is visible in the run log.
+            if ($TokenResult -and $TokenResult.PSObject.Properties['Account'] -and $TokenResult.Account) {
+                Write-Information "Token issued to $($TokenResult.Account.Username) for scope '$($Scope -join ' ')' (client '$ClientId')." -InformationAction Continue
             }
 
             if ($PassThru) {

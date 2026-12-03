@@ -272,7 +272,9 @@ function Connect-Tenant {
                }
                "sharepoint" {
                    if ($AADAuthRequired) {
+                       # Sites.Read.All lets us read the tenant's real SharePoint host name from Graph (sites/root).
                        $LimitedGraphParams = @{
+                           Scopes = @('Organization.Read.All', 'Sites.Read.All')
                        }
                        if ($ServicePrincipalParams) {
                            $LimitedGraphParams += @{ServicePrincipalParams = $ServicePrincipalParams }
@@ -290,7 +292,24 @@ function Connect-Tenant {
                            $InitialDomainPrefix = $TenantName.split(".")[0]
                        }
 
-                       $TokenData.SPOAdminUrl = Get-ScubaGearServiceEndpoint -Product sharepoint -Domain $InitialDomainPrefix
+                       # The SharePoint host name is not always the initial .onmicrosoft.com prefix (for example
+                       # tenants provisioned through resellers). Read the real host from Graph so the token audience
+                       # and the REST URL both come from one source; fall back to the initial domain prefix.
+                       $SPOPrefix = $InitialDomainPrefix
+                       try {
+                           $RootSite = Invoke-ScubaGraphRequest -Uri '/v1.0/sites/root?$select=siteCollection' -Method GET
+                           $SPOHost = [string]$RootSite.siteCollection.hostname
+                           if ($SPOHost -match '^([^.]+)\.sharepoint\.com$') {
+                               $SPOPrefix = $Matches[1] -replace '-admin$', ''
+                               if ($SPOPrefix -ne $InitialDomainPrefix) {
+                                   Write-Information "SharePoint host '$SPOHost' differs from the initial domain prefix '$InitialDomainPrefix'; using '$SPOPrefix'." -InformationAction Continue
+                               }
+                           }
+                       }
+                       catch {
+                           Write-Warning "Could not read the SharePoint host from Graph; using the initial domain prefix '$InitialDomainPrefix'. $($_.Exception.Message)"
+                       }
+                       $TokenData.SPOAdminUrl = Get-ScubaGearServiceEndpoint -Product sharepoint -Domain $SPOPrefix
                        $SPOScope = "$($TokenData.SPOAdminUrl)/.default"
 
                        if ($ServicePrincipalParams.CertThumbprintParams) {

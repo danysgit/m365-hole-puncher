@@ -135,12 +135,27 @@ test_DMARCReport_Incorrect_V1 if {
     TestResult("MS.EXO.4.3v1", Output, $"{ReportDetailStr}. {DNSLink}", false) == true
 }
 
+# Any rua= aggregate report address is acceptable
+test_DMARCReport_Correct_V2 if {
+    SPFRecord := json.patch(SpfRecords, [{"op": "add", "path": "rdata", "value": ["spf1 "]},
+                                        {"op": "add", "path": "domain", "value": "test.name"}])
+    DmarcRecord1 := json.patch(DmarcRecords, [
+        {"op": "add", "path": "rdata",
+        "value": ["v=DMARC1; p=reject; pct=100; rua=mailto:reports@example.com"]}])
+
+    Output := exo.tests with input.spf_records as [SPFRecord]
+                        with input.dmarc_records as [DmarcRecord1]
+
+    TestResult("MS.EXO.4.3v1", Output, $"{PASS}. {DNSLink}", true) == true
+}
+
+# ruf= only, no rua=
 test_DMARCReport_Incorrect_V2 if {
     SPFRecord := json.patch(SpfRecords, [{"op": "add", "path": "rdata", "value": ["spf1 "]},
                                         {"op": "add", "path": "domain", "value": "test.name"}])
     DmarcRecord1 := json.patch(DmarcRecords, [
         {"op": "add", "path": "rdata",
-        "value": ["v=DMARC1; p=reject; pct=100; rua=mailto:reports@wrong.address"]}])
+        "value": ["v=DMARC1; p=reject; pct=100; ruf=mailto:reports@example.com"]}])
 
     Output := exo.tests with input.spf_records as [SPFRecord]
                         with input.dmarc_records as [DmarcRecord1]

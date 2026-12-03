@@ -44,8 +44,6 @@ cisagov/ScubaGear at commit dfbaa89 (CC0).
 - NOTICE still credits CISA ScubaGear (CC0).
 
 ## Still present
-- The DMARC policy that reports to a dhs.gov mailbox (MS.EXO.4.3 etc.) is kept;
-  its note says it is optional via OmitPolicy.
 - Government license SKUs remain in `MicrosoftLicenseToProductNameMappings.csv`.
 - The FedRAMP-named NIST mapping CSV is kept.
 - Sample-Reports (older output) may still show some old BOD/CISA values; CreateReportStubs fixtures untouched.

@@ -300,14 +300,14 @@ tests contains {
 
 # Loop through domain dmarc records. Parse each record's rdata & split
 # string at ";". Parse the split string for substring that contains "rua=".
-# Save substrings in RuaFields & check if "mailto:reports@dmarc.cyber.dhs.gov"
-# is contained in RuaFields. Is email does not exist, save domain in
+# Save substrings in RuaFields & check that at least one contains a
+# mailto: aggregate report address. If none does, save domain in
 # DomainsWithoutDHSContact array.
 DomainsWithoutDHSContact contains DmarcRecord.domain if {
     some DmarcRecord in input.dmarc_records
     some Rdata in DmarcRecord.rdata
     RuaFields := [Rua | some Rua in split(Rdata, ";"); contains(Rua, "rua=")]
-    ValidAnswers := [Answer | some Answer in RuaFields; contains(Answer, "mailto:reports@dmarc.cyber.dhs.gov")]
+    ValidAnswers := [Answer | some Answer in RuaFields; contains(Answer, "mailto:")]
     count(ValidAnswers) == 0
 }
 
@@ -356,7 +356,7 @@ DomainsWithoutAgencyContact contains DmarcRecord.domain if {
     RuaFields := [Rua | some Rua in DmarcFields; contains(Rua, "rua=")]
     RufFields := [Ruf | some Ruf in DmarcFields; contains(Ruf, "ruf=")]
 
-    # 2 or more emails including reports@dmarc.cyber.dhs.gov checked by policy 4.3
+    # 2 or more emails in rua (presence of any rua address is checked by policy 4.3)
     RuaCountAcceptable := count([Answer | some Answer in RuaFields; count(split(Answer, "@")) > 2]) >= 1
 
     # 1 or more emails

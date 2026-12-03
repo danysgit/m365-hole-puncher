@@ -276,7 +276,7 @@ reject provides the strongest protection.
   - [T1566: Phishing](https://attack.mitre.org/techniques/T1566/)
 
 #### MS.EXO.4.3v1
-The DMARC point of contact for aggregate reports SHALL include `reports@dmarc.cyber.dhs.gov`.
+The DMARC point of contact for aggregate reports SHALL include at least one aggregate report (`rua=`) address.
 
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 [![Configurable](https://img.shields.io/badge/Configurable-005288)](../../../docs/configuration/parameters.md#preferreddnsresolvers)
@@ -284,10 +284,8 @@ The DMARC point of contact for aggregate reports SHALL include `reports@dmarc.cy
 <!--Policy: MS.EXO.4.3v1; Criticality: SHALL -->
 - _Rationale:_ Email spoofing attempts are not inherently visible to domain
 owners. DMARC provides a mechanism to receive reports of spoofing attempts.
-Including <reports@dmarc.cyber.dhs.gov> as a point of contact for these reports gives the receiving mailbox operator insight into spoofing attempts.
+Publishing an aggregate report address gives the domain owner insight into spoofing attempts.
 - _Last modified:_ June 2023
-- _Note:_ This address is a U.S. government-operated mailbox. Organizations that do not want
-          to send DMARC reports to it can omit this policy using the OmitPolicy configuration.
 - _MITRE ATT&CK TTP Mapping:_
   - [T1562: Impair Defenses](https://attack.mitre.org/techniques/T1562/)
 
@@ -347,24 +345,22 @@ PowerShell tool `Resolve-DnsName`. For example:
 Resolve-DnsName _dmarc.example.com txt
 ```
 
-If DMARC is configured, a response resembling `v=DMARC1; p=reject; pct=100; rua=mailto:reports@dmarc.cyber.dhs.gov, mailto:reports@example.com; ruf=mailto:reports@example.com`
+If DMARC is configured, a response resembling `v=DMARC1; p=reject; pct=100; rua=mailto:reports@example.com; ruf=mailto:reports@example.com`
 will be returned. Though, by necessity, the contents of the record will vary
 by organization. In this example, the policy indicates all emails failing the
 SPF/DKIM checks are to be rejected and aggregate reports sent to
-reports@dmarc.cyber.dhs.gov and reports@example.com. Failure reports will be
+reports@example.com. Failure reports will be
 sent to reports@example.com.
 
 #### MS.EXO.4.2v1 Instructions
 See [MS.EXO.4.1v1 Instructions](#msexo41v1-instructions) for an overview of how to publish and check a DMARC record. Ensure the record published includes `p=reject`.
 
 #### MS.EXO.4.3v1 Instructions
-See [MS.EXO.4.1v1 Instructions](#msexo41v1-instructions) for an overview of how to publish and check a DMARC record. Ensure the record published includes <reports@dmarc.cyber.dhs.gov>
-as one of the emails for the RUA field.
+See [MS.EXO.4.1v1 Instructions](#msexo41v1-instructions) for an overview of how to publish and check a DMARC record. Ensure the record published includes at least one aggregate report address in the RUA field.
 
 #### MS.EXO.4.4v1 Instructions
 See [MS.EXO.4.1v1 Instructions](#msexo41v1-instructions) for an overview of how to publish and check a DMARC record. Ensure the record published includes:
 - A point of contact specific to your organization in the RUA field.
-- <reports@dmarc.cyber.dhs.gov> as one of the emails in the RUA field.
 - One or more organization-defined points of contact in the RUF field.
 
 ## 5. Simple Mail Transfer Protocol Authentication

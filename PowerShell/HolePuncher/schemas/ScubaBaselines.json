@@ -2294,7 +2294,7 @@
         "rationale": "Without a DMARC policy available for each domain, recipients may improperly handle SPF and DKIM failures. This mishandling could allow spoofed emails to reach end users' mailboxes. Publishing DMARC records at the second-level domain protects the second-level domains and all subdomains.",
         "criticality": "SHALL",
         "lastModified": "June 2023",
-        "implementation": "DMARC is not configured through the Exchange admin center, but rather via\nDNS records hosted by the organization's domain. As such, implementation varies\ndepending on how an organization manages its DNS records. See [Form the DMARC TXT record for your domain \\| Microsoft\nLearn](https://learn.microsoft.com/en-us/microsoft-365/security/office-365-security/email-authentication-dmarc-configure?view=o365-worldwide#step-4-form-the-dmarc-txt-record-for-your-domain)\nfor Microsoft guidance.\n\nA DMARC record published at the second-level domain will protect all subdomains.\nIn other words, a DMARC record published for `example.com` will protect both\n`a.example.com` and `b.example.com`, but a separate record would need to be\npublished for `c.example.gov`.\n\nTo test your DMARC configuration, consider using one of many publicly available\nweb-based tools. Additionally, DMARC records can be requested using the\nPowerShell tool `Resolve-DnsName`. For example:\n\n```\nResolve-DnsName _dmarc.example.com txt\n```\n\nIf DMARC is configured, a response resembling `v=DMARC1; p=reject; pct=100; rua=mailto:reports@dmarc.cyber.dhs.gov, mailto:reports@example.com; ruf=mailto:reports@example.com`\nwill be returned. Though, by necessity, the contents of the record will vary\nby organization. In this example, the policy indicates all emails failing the\nSPF/DKIM checks are to be rejected and aggregate reports sent to\nreports@dmarc.cyber.dhs.gov and reports@example.com. Failure reports will be\nsent to reports@example.com.",
+        "implementation": "DMARC is not configured through the Exchange admin center, but rather via\nDNS records hosted by the organization's domain. As such, implementation varies\ndepending on how an organization manages its DNS records. See [Form the DMARC TXT record for your domain \\| Microsoft\nLearn](https://learn.microsoft.com/en-us/microsoft-365/security/office-365-security/email-authentication-dmarc-configure?view=o365-worldwide#step-4-form-the-dmarc-txt-record-for-your-domain)\nfor Microsoft guidance.\n\nA DMARC record published at the second-level domain will protect all subdomains.\nIn other words, a DMARC record published for `example.com` will protect both\n`a.example.com` and `b.example.com`, but a separate record would need to be\npublished for `c.example.gov`.\n\nTo test your DMARC configuration, consider using one of many publicly available\nweb-based tools. Additionally, DMARC records can be requested using the\nPowerShell tool `Resolve-DnsName`. For example:\n\n```\nResolve-DnsName _dmarc.example.com txt\n```\n\nIf DMARC is configured, a response resembling `v=DMARC1; p=reject; pct=100; rua=mailto:reports@example.com; ruf=mailto:reports@example.com`\nwill be returned. Though, by necessity, the contents of the record will vary\nby organization. In this example, the policy indicates all emails failing the\nSPF/DKIM checks are to be rejected and aggregate reports sent to\nreports@example.com. Failure reports will be\nsent to reports@example.com.",
         "mitreMapping": [
           {
             "Name": "T1598: Phishing for Information",
@@ -2405,16 +2405,13 @@
       },
       {
         "id": "MS.EXO.4.3v1",
-        "name": "The DMARC point of contact for aggregate reports SHALL include `reports@dmarc.cyber.dhs.gov`.",
+        "name": "The DMARC point of contact for aggregate reports SHALL include at least one aggregate report (`rua=`) address.",
         "policySection": "Domain-Based Message Authentication, Reporting, and Conformance (DMARC)",
         "sectionDescription": "Domain-based Message Authentication, Reporting, and Conformance (DMARC)\nworks with SPF and DKIM to authenticate mail senders and helps ensure\ndestination email systems can validate messages sent from your domain.\nDMARC helps receiving mail systems determine what to do with messages\nsent from your domain that fail SPF and DKIM checks.",
         "exclusionField": "none",
         "omissionField": "Omissions",
         "annotationField": "Annotations",
-        "rationale": "Email spoofing attempts are not inherently visible to domain owners. DMARC provides a mechanism to receive reports of spoofing attempts. Including <reports@dmarc.cyber.dhs.gov> as a point of contact for these reports gives the receiving mailbox operator insight into spoofing attempts.",
-        "notes": [
-          "This address is a U.S. government-operated mailbox. Organizations that do not want to send DMARC reports to it can omit this policy using the OmitPolicy configuration."
-        ],
+        "rationale": "Email spoofing attempts are not inherently visible to domain owners. DMARC provides a mechanism to receive reports of spoofing attempts. Publishing an aggregate report address gives the domain owner insight into spoofing attempts.",
         "criticality": "SHALL",
         "lastModified": "June 2023",
         "implementation": "See [MS.EXO.4.1v1 Instructions](#msexo41v1-instructions) for an overview of how to publish and check a DMARC record. Ensure the record published includes <reports@dmarc.cyber.dhs.gov>\nas one of the emails for the RUA field.",

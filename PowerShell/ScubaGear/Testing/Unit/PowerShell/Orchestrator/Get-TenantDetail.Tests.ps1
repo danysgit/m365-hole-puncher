@@ -25,12 +25,9 @@ InModuleScope Orchestrator {
     Describe -Tag 'Orchestrator' -Name 'Get-TenantDetail' {
         Context 'Make sure Get-TenantDetail returns valid JSON' {
             It 'Returns valid JSON' {
-                $EnvironmentArray = @('commercial', 'gcc', 'gcchigh', 'dod')
-                foreach ($M365Environment in $EnvironmentArray) {
-                    $Json = Get-TenantDetail
-                    $ValidJson = Test-SCuBAValidJson -Json $Json | Select-Object -Last 1
-                    $ValidJson | Should -Be $true
-                }
+                $Json = Get-TenantDetail
+                $ValidJson = Test-SCuBAValidJson -Json $Json | Select-Object -Last 1
+                $ValidJson | Should -Be $true
             }
         }
     }

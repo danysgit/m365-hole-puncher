@@ -258,9 +258,9 @@ InModuleScope -ModuleName ExportPowerBIProvider {
             }
 
             It 'calls Get-PowerBITenantSettingsRest with the supplied token and base URL' {
-                Export-PowerBIProvider -LicenseFound $true -AccessToken 'mock-token' -BaseUrl 'https://api.high.powerbigov.us' | Out-Null
+                Export-PowerBIProvider -LicenseFound $true -AccessToken 'mock-token' -BaseUrl 'https://api.powerbi.com' | Out-Null
                 Should -Invoke -ModuleName ExportPowerBIProvider -CommandName Get-PowerBITenantSettingsRest -Times 1 -Exactly -ParameterFilter {
-                    $BaseUrl -eq 'https://api.high.powerbigov.us' -and
+                    $BaseUrl -eq 'https://api.powerbi.com' -and
                     $AccessToken -eq 'mock-token'
                 }
             }

@@ -101,16 +101,6 @@ InModuleScope -ModuleName ExportSharePointProvider {
                 $ValidJson = Test-SCuBAValidProviderJson -Json $Json | Select-Object -Last 1
                 $ValidJson | Should -Be $true
             }
-            It "with, returns valid JSON" {
-                $Json = Export-SharePointProvider -AccessToken 'mock-access-token' -AdminUrl 'https://contoso-admin.sharepoint.us'
-                $ValidJson = Test-SCuBAValidProviderJson -Json $Json | Select-Object -Last 1
-                $ValidJson | Should -Be $true
-            }
-            It "with, returns valid JSON" {
-                $Json = Export-SharePointProvider -AccessToken 'mock-access-token' -AdminUrl 'https://contoso-admin.sharepoint-mil.us'
-                $ValidJson = Test-SCuBAValidProviderJson -Json $Json | Select-Object -Last 1
-                $ValidJson | Should -Be $true
-            }
         }
         Context 'When running with Service Principals via REST API' {
             It "with, returns valid JSON" {

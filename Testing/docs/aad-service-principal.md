@@ -4,7 +4,7 @@ This document describes how to setup an Entra registered application identity to
 
 ## Multi-tenant application architecture across the test tenants
 
-The functional test orchestrator is designed as a multi-tenant app to reduce administrative configuration overhead across the test tenants. It is easier to manage a central identity instead of re-creating one for each tenant. A common app named Scuba **Multitenant** Functional Test Orchestrator is created in the G5 tenant and used to authenticate the functional tests in the G5, E5 and G3 test tenants. All three of these tenants use the same cloud identity endpoint (login.microsoft.com) and can share an app. The GCC high tenant must use its own app (named Scuba Functional Test Orchestrator) since it is in a separate cloud identity endpoint (login.microsoftonline.us).
+The functional test orchestrator is designed as a multi-tenant app to reduce administrative configuration overhead across the test tenants. It is easier to manage a central identity instead of re-creating one for each tenant. A common app named Scuba **Multitenant** Functional Test Orchestrator is created in the G5 tenant and used to authenticate the functional tests in the G5, E5 and G3 test tenants. All three of these tenants use the same cloud identity endpoint (login.microsoft.com) and can share an app.
 
 ![image](./images/scuba_test_orchestrator_app_registrations.png)
 
@@ -13,7 +13,6 @@ The functional test orchestrator is designed as a multi-tenant app to reduce adm
 These instructions describe the steps to create a new App Registration in Entra that will represent the identity used to authenticate the functional test orchestrator.
 
 1. Perform the app registration in this section steps to create a multi-tenant app named "Scuba **Multitenant** Functional Test Orchestrator" in the G5 tenant
-2. For the GCC high tenant you will repeat the steps but create a regular app named "Scuba Functional Test Orchestrator"
 
 Go to Entra > App Registrations and click New registration.
 Enter the app name as described at the beginning of this section.
@@ -21,7 +20,7 @@ Under Supported account types select Multiple Entra ID tenants and then Allow on
 Click on the Manage allowed tenants hyperlink and then enter the tenant identifiers for the E5 and G3 tenants.
 Click Register.
 
-*For the GCC High app you will select Single tenant only as the application type.
+
 
 ![image](./images/register-app-1.png)
 

@@ -198,7 +198,7 @@ This document is intended to be an authoritative source of the object schema JSO
 
 | Field Name | Type | Description | Example |
 | --- | --- | --- | --- |
-| SkuPartNumber | String | Listed as "License SKU Identifier" on the "Tenant Licensing Information" table of the AAD report. | M365_G5_GCC |
+| SkuPartNumber | String | Listed as "License SKU Identifier" on the "Tenant Licensing Information" table of the AAD report. | SPE_E5 |
 | ConsumedUnits | Int | Listed as "Licenses in Use" on the "Tenant Licensing Information" table of the AAD report. | 25 |
 | PrepaidUnits.Enabled | Int | Listed as "Total Licenses" on the "Tenant Licensing Information" table of the AAD report. | 30 |
 

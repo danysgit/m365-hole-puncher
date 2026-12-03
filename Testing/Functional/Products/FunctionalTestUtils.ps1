@@ -647,7 +647,6 @@ function Set-ExoRemoteDomainAutoForwardEnabled {
   # Allow time for the write to propagate to all EXO backend replicas before
   # ScubaGear's independent REST session reads tenant state. Without this,
   # ScubaGear may read a replica that hasn't received the update yet.
-  # GCC High environments have slower replica propagation, so 90s is used.
   Start-Sleep -Seconds 90
 }
 
@@ -824,7 +823,7 @@ function Set-ExoOrganizationAuditDisabled {
     Set-OrganizationConfig -AuditDisabled $AuditDisabled
   }
   catch {
-    # Some tenants (GCC/GCCH) lock the audit policy and reject this change
+    # Some tenants lock the audit policy and reject this change
     # via service-principal REST calls. Log a warning and verify actual state.
     Write-Warning "Set-ExoOrganizationAuditDisabled: Could not set AuditDisabled=$AuditDisabled - $($_.Exception.Message). The tenant may not permit this change."
   }
@@ -1183,7 +1182,7 @@ function Set-ExoOrganizationAuditDisabled {
         Set-OrganizationConfig -AuditDisabled $AuditDisabled
     }
     catch {
-        # Some tenants (GCC/GCCH) lock the audit policy and reject this change
+        # Some tenants lock the audit policy and reject this change
         # via service-principal REST calls. Log a warning and verify actual state.
         Write-Warning "Set-ExoOrganizationAuditDisabled: Could not set AuditDisabled=$AuditDisabled - $($_.Exception.Message). The tenant may not permit this change."
     }

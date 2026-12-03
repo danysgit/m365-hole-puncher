@@ -6,7 +6,7 @@ ScubaGear includes a debug logging module (`ScubaLogging`) that captures structu
 
 Debug logging is **always enabled** and captures:
 
-- Run invocation details (command line, parameters, products assessed, environment)
+- Run invocation details (command line, parameters, products assessed)
 - System and PowerShell environment information
 - ScubaGear version and dependency module details
 - OPA executable information
@@ -26,7 +26,7 @@ Invoke-SCuBA -ProductNames * -Transcript
 ```
 
 ```powershell
-Invoke-SCuBA -ProductNames aad, teams -M365Environment gcchigh -Transcript
+Invoke-SCuBA -ProductNames aad, teams -Transcript
 ```
 
 ScubaGear prints the log folder path at the start of the run:
@@ -120,7 +120,7 @@ The generated report includes the following sections:
 
 | Section | Contents |
 |---------|----------|
-| Run Summary | Start time, command line, ScubaGear version, environment, products assessed, output folder |
+| Run Summary | Start time, command line, ScubaGear version, products assessed, output folder |
 | System Environment | OS name and build, PowerShell version and edition, .NET CLR version |
 | ScubaGear Installation | Loaded version and path, installed versions and paths, version mismatch warning if applicable |
 | Module Loading Progression | Unified table showing when each required module was loaded (e.g., InitialLoad, PostAuthentication) with module names, versions, and paths |

@@ -24,7 +24,6 @@ I tested these changes in the following environments:
 - [ ] G5
 - [ ] E5
 - [ ] G3
-- [ ] GCC High
 
 I tested with:
 - [ ] Interactive Authentication.

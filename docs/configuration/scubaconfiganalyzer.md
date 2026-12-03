@@ -68,9 +68,6 @@ The toolbar across the top controls the scan:
 - **Products** - check the products to analyze (only products that support config exclusions are
   listed, e.g. *Microsoft Entra ID (aad)*, *Exchange Online (exo)*, *Security Suite
   (securitysuite)*).
-- **Environment** - `commercial`, `gcc`, `gcchigh`, or `dod`. This also sets the
-  `M365Environment` value written into the generated YAML. When you load a results file, it is
-  set to the environment that run used.
 - **Connect & Scan Tenant** - signs in to Microsoft Graph (and Exchange Online if a selected
   product needs it) and scans the tenant live.
 - **Load Results JSON...** - skips the sign-in and analyzes an existing `ScubaResults_*.json`
@@ -163,7 +160,7 @@ configuration file.
 When the analysis came from a results file, the file also includes the configuration that
 ScubaGear run used, so it is complete enough to run again as-is:
 
-- Settings such as `OrgName`, `ProductNames`, `M365Environment`, and output options are kept.
+- Settings such as `OrgName`, `ProductNames`, and output options are kept.
   Settings left at their ScubaGear defaults are left out.
 - Exclusions already configured for any product are kept, including products you did not select
   in the toolbar. The analyzer's detected exclusions are added to the matching controls.
@@ -179,7 +176,7 @@ From there you can:
 - **Export YAML...** - save it as a `.yaml` file (default name `ScubaGearConfig.yaml`) to pass to
   `Invoke-SCuBA -ConfigFilePath`.
 
-The configuration is regenerated whenever you rescan, change the environment, or click **Use this
+The configuration is regenerated whenever you rescan or click **Use this
 policy**, so make your selections first and export last.
 
 ### Step 7 - Verify with a real ScubaGear run

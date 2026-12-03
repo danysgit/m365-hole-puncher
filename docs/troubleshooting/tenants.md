@@ -23,7 +23,7 @@ prior session was cleared before connecting to a different tenant.
 asks Microsoft Graph for the details. ScubaGear disconnects when `Invoke-SCuBA` finishes by default, which
 discards its tokens, so afterwards there is nothing live to query. In that case `Get-ScubaGearContext` shows the
 credentials the most recent run used, from a short record saved just before the disconnect. The record holds the
-account or app, the authentication type, the tenant, and the environment, never tokens. It is labeled
+account or app, the authentication type, the tenant, never tokens. It is labeled
 `Disconnected (last run)`. It lives only in the current PowerShell process, so it is gone when you close the
 window, and it is not written to the report or the debug log.
 
@@ -32,16 +32,16 @@ are often pasted into public bug reports. Run `Get-ScubaGearContext` whenever yo
 credentials a run used, as described above.
 
 ```powershell
-Invoke-SCuBA -ProductNames aad -M365Environment commercial   # sign in to Tenant A, scan, then disconnect
+Invoke-SCuBA -ProductNames aad   # sign in to Tenant A, scan, then disconnect
 Get-ScubaGearContext                                          # shows the credentials the last run used (disconnected)
-Invoke-SCuBA -ProductNames aad -M365Environment commercial   # sign in to Tenant B
+Invoke-SCuBA -ProductNames aad   # sign in to Tenant B
 Get-ScubaGearContext                                          # shows Tenant B's credentials
 ```
 
 To query the live session instead (tenant name, domain, and scopes), keep it with `-DisconnectOnExit:$false`:
 
 ```powershell
-Invoke-SCuBA -ProductNames aad -M365Environment commercial -DisconnectOnExit:$false   # keep the session
+Invoke-SCuBA -ProductNames aad -DisconnectOnExit:$false   # keep the session
 Get-ScubaGearContext                                          # live details; Status is Connected
 Disconnect-SCuBATenant                                        # clear the session before switching
 ```
@@ -58,7 +58,6 @@ TenantId       : ee6afab0-3d70-4380-aa11-243aa9dedef2
 TenantName     : Contoso
 TenantDomain   : contoso.onmicrosoft.com
 Scopes         : {Organization.Read.All}
-Environment    : commercial
 GraphEndpoint  : https://graph.microsoft.com
 ```
 
@@ -70,7 +69,6 @@ Account            : admin@contoso.onmicrosoft.com
 ClientId           : 14d82eec-204b-4c2f-b7e8-296a70dab67e
 AuthType           : Delegated
 Tenant             : ee6afab0-3d70-4380-aa11-243aa9dedef2
-Environment        : commercial
 DisconnectedAtZulu : 2026-10-29T12:00:00.000Z
 ```
 

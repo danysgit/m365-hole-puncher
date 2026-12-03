@@ -2153,7 +2153,7 @@
                                    "Classification":  "PolicyVersionUpdate",
                                    "CriticalityBefore":  "Shall",
                                    "CriticalityAfter":  "Shall",
-                                   "DetailsAfter":  "This policy is not applicable to GCC, GCC High, or DOD environments. See Secure Configuration Baseline policy, https://github.com/cisagov/ScubaGear/blob/v2.0.0/PowerShell/ScubaGear/baselines/teams.md#msteams22v2 for more info"
+                                   "DetailsAfter":  "This policy is not applicable. See Secure Configuration Baseline policy, https://github.com/cisagov/ScubaGear/blob/v2.0.0/PowerShell/ScubaGear/baselines/teams.md#msteams22v2 for more info"
                                },
                                {
                                    "Control ID (Before)":  "MS.TEAMS.2.3v1",
@@ -2166,7 +2166,7 @@
                                    "Classification":  "PolicyVersionUpdate",
                                    "CriticalityBefore":  "Should",
                                    "CriticalityAfter":  "Should",
-                                   "DetailsAfter":  "This policy is not applicable to GCC, GCC High, or DOD environments. See Secure Configuration Baseline policy, https://github.com/cisagov/ScubaGear/blob/v2.0.0/PowerShell/ScubaGear/baselines/teams.md#msteams23v2 for more info"
+                                   "DetailsAfter":  "This policy is not applicable. See Secure Configuration Baseline policy, https://github.com/cisagov/ScubaGear/blob/v2.0.0/PowerShell/ScubaGear/baselines/teams.md#msteams23v2 for more info"
                                },
                                {
                                    "Control ID (Before)":  "MS.TEAMS.3.1v1",
@@ -2192,7 +2192,7 @@
                                    "Classification":  "Unchanged",
                                    "CriticalityBefore":  "Shall",
                                    "CriticalityAfter":  "Shall",
-                                   "DetailsAfter":  "This policy is not applicable to GCC, GCC High, or DOD environments. See Secure Configuration Baseline policy, https://github.com/cisagov/ScubaGear/blob/v2.0.0/PowerShell/ScubaGear/baselines/teams.md#msteams41v1 for more info"
+                                   "DetailsAfter":  "This policy is not applicable. See Secure Configuration Baseline policy, https://github.com/cisagov/ScubaGear/blob/v2.0.0/PowerShell/ScubaGear/baselines/teams.md#msteams41v1 for more info"
                                },
                                {
                                    "Control ID (Before)":  "MS.TEAMS.5.1v1",

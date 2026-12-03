@@ -59,10 +59,9 @@ Invoke-SCuBA -ConfigFilePath full_config.yaml
 
 While the SCuBA compliance and full configuration files above are recommended, you can also create simpler configurations:
 
-**Basic Configuration**: Specify only essential parameters (ProductNames and M365Environment):
+**Basic Configuration**: Specify only essential parameters (ProductNames):
 ```yaml
 ProductNames: ['aad', 'securitysuite', 'exo']
-M365Environment: commercial
 ```
 
 ### Non-Interactive Authentication
@@ -78,7 +77,6 @@ Organization: "example.onmicrosoft.com"
 AppID: "abcdef01-2345-6789-abcd-e0123456789a"  # Application (client) ID
 CertificateThumbprint: "FEDCBA9876543210FEDCBA9876543210FEDCBA98"  # 40-character hex string
 ProductNames: ['aad', 'securitysuite', 'exo']
-M365Environment: commercial
 ```
 
 You can also override authentication parameters at runtime:

@@ -33,7 +33,7 @@ Opens the ScubaGear Configuration UI for creating and managing configuration fil
 #### Syntax
 
 ```powershell
-Start-SCuBAConfigApp [[-ConfigFilePath] <String>] [[-Language] <String>] [-Online] [[-M365Environment] <String>] [-TenantName <String>] [-AppId <String>] [-CertificateThumbprint <String>] [-Passthru]
+Start-SCuBAConfigApp [[-ConfigFilePath] <String>] [[-Language] <String>] [-Online] [-TenantName <String>] [-AppId <String>] [-CertificateThumbprint <String>] [-Passthru]
 ```
 
 #### Parameters
@@ -43,7 +43,6 @@ Start-SCuBAConfigApp [[-ConfigFilePath] <String>] [[-Language] <String>] [-Onlin
 | ConfigFilePath | String | Path to existing YAML configuration file to import | None |
 | Language | String | UI language (localization) | "en-US" |
 | Online | Switch | Enable Microsoft Graph connectivity | False |
-| M365Environment | String | Target M365 environment (commercial, gcc, gcchigh, dod) | "commercial" |
 | TenantName | String | Tenant domain (for example `contoso.onmicrosoft.com`) or tenant ID to connect to. Used with `-Online` | None |
 | AppId | String | Application (client) ID for non-interactive, app-only Graph sign-in. Used with `-Online`; requires `-CertificateThumbprint` and `-TenantName` | None |
 | CertificateThumbprint | String | Thumbprint of the certificate for `-AppId`. The certificate must be in the CurrentUser or LocalMachine personal store | None |
@@ -56,16 +55,12 @@ Start-SCuBAConfigApp [[-ConfigFilePath] <String>] [[-Language] <String>] [-Onlin
 Start-SCuBAConfigApp
 ```
 ```powershell
-# Launch with Graph connectivity for commercial environment (Interactive)
+# Launch with Graph connectivity (Interactive)
 Start-SCuBAConfigApp -Online
 ```
 ```powershell
 # Import existing configuration
 Start-SCuBAConfigApp -ConfigFilePath "C:\configs\myconfig.yaml"
-```
-```powershell
-# Launch and connect to graph for GCC High environment
-Start-SCuBAConfigApp -Online -M365Environment gcchigh
 ```
 ```powershell
 # Connect without an interactive sign-in, using an app registration and its certificate (app-only)
@@ -136,7 +131,6 @@ Start-SCuBAConfigApp
 - **Tenant Domain**: Enter your organization's primary domain (e.g., contoso.onmicrosoft.com or a verified custom domain such as example.com)
 - **Display Name**: Provide a descriptive name for your organization
 - **Description**: Add optional details about this assessment configuration
-- **M365 Environment**: Select your tenant environment (Commercial, GCC, GCC High, DoD)
 
 ### Step 3. Select Products for Assessment
 Navigate to the "Products" tab:

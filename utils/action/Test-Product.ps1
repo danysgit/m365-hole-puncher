@@ -33,7 +33,6 @@ function Test-Product {
         [String]$appid = ""
         [String]$productname = ""
         [String]$variant = ""
-        [String]$m365 = ""
         $paramsAsHashTable = @{}
 
         $attributes = $product.split(",")
@@ -48,7 +47,6 @@ function Test-Product {
             elseif ($key.ToLower() -eq "appid") { $appid = $attribute }
             elseif ($key.ToLower() -eq "productname") { $productname = $attribute }
             elseif ($key.ToLower() -eq "variant") { $variant = $attribute }
-            elseif ($key.ToLower() -eq "m365environment") { $m365 = $attribute }
         }
 
         if($alias -eq $productAlias) {
@@ -59,7 +57,6 @@ function Test-Product {
             $displayKeyAndValue = $display.split("=")
             $appidKeyAndValue = $appid.split("=")
             $productnameKeyAndValue = $productname.split("=")
-            $m365KeyAndValue =$m365.split("=")
             $variantKeyAndValue = $variant.split("=")
 
             # Add both to the hash table
@@ -67,7 +64,6 @@ function Test-Product {
             $paramsAsHashTable.Add($displayKeyAndValue[0], $displayKeyAndValue[1])
             $paramsAsHashTable.Add($appidKeyAndValue[0], $appidKeyAndValue[1])
             $paramsAsHashTable.Add($productnameKeyAndValue[0], $productnameKeyAndValue[1])
-            $paramsAsHashTable.Add($m365KeyAndValue[0], $m365KeyAndValue[1])
 
             if($variantKeyAndValue[0] -ne "") {
               $paramsAsHashTable.Add($variantKeyAndValue[0], $variantKeyAndValue[1])

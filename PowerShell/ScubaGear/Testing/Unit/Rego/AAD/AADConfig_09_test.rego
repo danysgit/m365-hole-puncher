@@ -87,7 +87,6 @@ test_NoAgentLicense_P2WarningTakesPrecedence_V1 if {
     TestResult("MS.AAD.9.1v1", Output, ReportDetailString, false) == true
 }
 
-# GCC High and DoD report the environment message once, not the license message as well
 # A valid agent policy is evaluated even if no agent license is found
 test_ValidPolicyWithoutLicenseData_Correct_V1 if {
     CAP := json.patch(ConditionalAccessPolicies,
@@ -290,8 +289,7 @@ test_NoP2License_Incorrect_V1 if {
     TestResult("MS.AAD.9.1v1", Output, ReportDetailString, false) == true
 }
 
-# Future proofing test to ensure that if the policy is applied properly, it will pass based on that 
-# and not pass due to the environment. GCCHigh and DoD tenants may acquire this feature in the future
+# Ensures that if the policy is applied properly, it will pass based on that
 test_AppExclusions_Correct_V1 if {
     CAP := json.patch(ConditionalAccessPolicies,
                 [{"op": "add", "path": "Conditions/AgentIdRiskLevels", "value": "high"},

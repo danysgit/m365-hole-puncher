@@ -150,38 +150,6 @@ Invoke-SCuBA -ProductNames teams `
 
 > **Note**: When assessing the Security Suite baseline, Defender will ask for authentication even if this variable is set to false.
 
-## M365Environment
-
-**M365Environment** selects the M365 commercial/government environment. When omitted during interactive authentication, ScubaGear discovers the cloud through the normal system-browser sign-in and resolves the tenant's OpenID metadata. No separate tenant-domain or environment prompt is required. Service-principal authentication continues to detect the environment from the configured tenant.
-
-| Parameter   | Value        |
-|-------------|--------------|
-| Optional    | Yes          |
-| Datatype    | String       |
-| Default     | `commercial` |
-| Config File | Yes          |
-
-> **Note**: An explicit command-line or configuration-file value bypasses interactive discovery. Discovery uses the system browser, not the embedded web view or WAM, and stops with an error if the tenant environment cannot be determined.
-
-```powershell
-# Discover the environment of the tenant selected during browser sign-in
-Invoke-SCuBA -ProductNames teams
-
-# Explicitly select a government community cloud (gcc) tenant
-Invoke-SCuBA -ProductNames teams `
-  -M365Environment gcc
-```
-
-The list of acceptable values are:
-
-| Tenant                          | Value      |
-|---------------------------------|------------|
-| Non-government tenants          | commercial |
-| Government community cloud        | gcc        |
-| Government community cloud (high) | gcchigh    |
-| Department of Defense tenants   | dod        |
-
-
 ## NumberOfUUIDCharactersToTruncate
 
 **NumberOfUUIDCharactersToTruncate** controls how many characters will be truncated from the report UUID when appended to the end of **OutJsonFileName**.

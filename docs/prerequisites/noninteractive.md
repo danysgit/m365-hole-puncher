@@ -21,17 +21,16 @@ The table below lists the minimum permissions and roles required for ScubaGear t
 |                         | RoleManagement.Read.Directory                   |               |                                       |                                       |
 |                         | RoleManagementPolicy.Read.AzureADGroup          |               |                                       |                                       |
 |                         | User.Read.All                                   |               |                                       |                                       |
-| Security Suite          | Exchange.ManageAsApp                            | Global Reader | Office 365 Exchange Online<sup>1</sup>            | 00000002-0000-0ff1-ce00-000000000000  |
-| Exchange Online         | Exchange.ManageAsApp                            | Global Reader | Office 365 Exchange Online<sup>1</sup>            | 00000002-0000-0ff1-ce00-000000000000  |
-| Power BI                | Tenant setting required <sup>3</sup>            |               |                                       |                                       |
-| Power Platform          | Registration required <sup>2</sup>                                     |               |                                       |                                       |
-| SharePoint Online       | Sites.FullControl.All                           |               | SharePoint<sup>1</sup>                            | 00000003-0000-0ff1-ce00-000000000000  |
+| Security Suite          | Exchange.ManageAsApp                            | Global Reader | Office 365 Exchange Online            | 00000002-0000-0ff1-ce00-000000000000  |
+| Exchange Online         | Exchange.ManageAsApp                            | Global Reader | Office 365 Exchange Online            | 00000002-0000-0ff1-ce00-000000000000  |
+| Power BI                | Tenant setting required <sup>2</sup>            |               |                                       |                                       |
+| Power Platform          | Registration required <sup>1</sup>                                     |               |                                       |                                       |
+| SharePoint Online       | Sites.FullControl.All                           |               | SharePoint                            | 00000003-0000-0ff1-ce00-000000000000  |
 | Microsoft Teams         |                                                 | Global Reader |                                       |                                       |
 
 > [!NOTE]
-> Additional details necessary for GCC High non-interactive authentication are detailed in [this section](#additional-gcc-high-details).<sup>1</sup><br>
-> Power Platform service principals require an additional one-time registration step via interactive login, detailed in [this section](#power-platform-registration).<sup>2</sup><br>
-> Power BI does **not** require any API permissions on the App Registration. Instead, it requires a Power BI Admin portal tenant setting, detailed in [this section](#power-bi-tenant-setting). Adding `Tenant.Read.All` to the App Registration will cause errors (500 in commercial, 401 in GCC).<sup>3</sup>
+> Power Platform service principals require an additional one-time registration step via interactive login, detailed in [this section](#power-platform-registration).<sup>1</sup><br>
+> Power BI does **not** require any API permissions on the App Registration. Instead, it requires a Power BI Admin portal tenant setting, detailed in [this section](#power-bi-tenant-setting). Adding `Tenant.Read.All` to the App Registration will cause errors (HTTP 500).<sup>2</sup>
 
 ## Service Principal Setup
 
@@ -92,7 +91,7 @@ Continue to the [Power Platform Registration](#power-platform-registration) sect
 The Power BI Admin portal must be configured to allow service principal access before ScubaGear can retrieve Power BI settings.
 
 > [!WARNING]
-> Do **not** add the `Tenant.Read.All` permission from the Power BI Service API to the App Registration. This permission conflicts with the tenant setting approach and will result in HTTP 500 errors (commercial) or HTTP 401 errors (GCC). The security group and tenant setting described below is the only required configuration.
+> Do **not** add the `Tenant.Read.All` permission from the Power BI Service API to the App Registration. This permission conflicts with the tenant setting approach and will result in HTTP 500 errors. The security group and tenant setting described below is the only required configuration.
 
 > [!IMPORTANT]
 > Power BI does not allow adding service principals directly to this setting — the SP must be a member of a security group, and that group must be added to the setting.
@@ -136,10 +135,6 @@ The Service Principal must be registered with Power Platform using interactive a
 Add-PowerAppsAccount -Endpoint prod -TenantID "your-tenant-id"
 ```
 
-> [!NOTE]
-> **For GCC tenants:** Use `-Endpoint usgov`<br>
-> **For GCC High tenants:** Use `-Endpoint usgovhigh`
-
 #### Step 2: Register the Service Principal
 
 ```powershell
@@ -160,15 +155,3 @@ After registration, verify Power Platform permissions:
 # Should return your AppID under 'applicationId'
 Get-PowerAppManagementApp -ApplicationId "your-app-id"
 ```
-
-## Additional GCC High details
-
-This section contains additional, non-interactive authentication details that are required to successfully run ScubaGear against a GCC High tenant.
-
-### Security Suite in GCC High
-
-When running ScubaGear to assess the Security Suite baseline in a GCC High tenant, the `Exchange.ManageAsApp` must be added as an application permission from both the `Microsoft Exchange Online Protection` and the `Office 365 Exchange Online`  APIs. This is mentioned in a GCC High application manifest writer's note in this section of the [Exchange Online App Only Auth MS Learn documentation](https://learn.microsoft.com/en-us/powershell/exchange/app-only-auth-powershell-v2?view=exchange-ps#modify-the-app-manifest-to-assign-api-permissions).
-
-### SharePoint in GCC High
-
-When running ScubaGear to assess SharePoint Online in a GCC High tenant, the `Sites.FullControl.All` application permission must be added from the GCC High-unique `Office 365 SharePoint Online` API rather than the commercial-unique `SharePoint` API located in commercial/government community cloud tenants.

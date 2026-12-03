@@ -4578,45 +4578,42 @@
                                                      "RestrictedSenderList":  "",
                                                      "UseUnifiedDomain":  "MicrosoftDefault"
                                                  }
-                                             ],
-                            "IsUSGovTenantRegion":  true
+                                             ]
                         },
         "Commandlet":  [
                            "Get-TeamsClientConfigurationRest"
                        ],
         "Criticality":  "Shall",
         "PolicyId":  "MS.TEAMS.4.1v1",
-        "ReportDetails":  "This policy is not applicable to GCC, GCC High, or DOD environments. See \u003ca href=\"https://github.com/cisagov/ScubaGear/blob/v2.0.0/PowerShell/ScubaGear/baselines/teams.md#msteams41v1\" target=\"_blank\"\u003eSecure Configuration Baseline policy\u003c/a\u003e for more info",
+        "ReportDetails":  "This policy is not applicable. See \u003ca href=\"https://github.com/cisagov/ScubaGear/blob/v2.0.0/PowerShell/ScubaGear/baselines/teams.md#msteams41v1\" target=\"_blank\"\u003eSecure Configuration Baseline policy\u003c/a\u003e for more info",
         "RequirementMet":  true
     },
     {
         "ActualValue":  {
                             "FederationConfiguration":  [
 
-                                                        ],
-                            "IsUSGovTenantRegion":  true
+                                                        ]
                         },
         "Commandlet":  [
                            "Get-TeamsTenantFederationConfigurationRest"
                        ],
         "Criticality":  "Shall",
         "PolicyId":  "MS.TEAMS.2.2v2",
-        "ReportDetails":  "This policy is not applicable to GCC, GCC High, or DOD environments. See \u003ca href=\"https://github.com/cisagov/ScubaGear/blob/v2.0.0/PowerShell/ScubaGear/baselines/teams.md#msteams22v2\" target=\"_blank\"\u003eSecure Configuration Baseline policy\u003c/a\u003e for more info",
+        "ReportDetails":  "This policy is not applicable. See \u003ca href=\"https://github.com/cisagov/ScubaGear/blob/v2.0.0/PowerShell/ScubaGear/baselines/teams.md#msteams22v2\" target=\"_blank\"\u003eSecure Configuration Baseline policy\u003c/a\u003e for more info",
         "RequirementMet":  true
     },
     {
         "ActualValue":  {
                             "InternalCannotEnable":  [
 
-                                                     ],
-                            "IsUSGovTenantRegion":  true
+                                                     ]
                         },
         "Commandlet":  [
                            "Get-TeamsTenantFederationConfigurationRest"
                        ],
         "Criticality":  "Should",
         "PolicyId":  "MS.TEAMS.2.3v2",
-        "ReportDetails":  "This policy is not applicable to GCC, GCC High, or DOD environments. See \u003ca href=\"https://github.com/cisagov/ScubaGear/blob/v2.0.0/PowerShell/ScubaGear/baselines/teams.md#msteams23v2\" target=\"_blank\"\u003eSecure Configuration Baseline policy\u003c/a\u003e for more info",
+        "ReportDetails":  "This policy is not applicable. See \u003ca href=\"https://github.com/cisagov/ScubaGear/blob/v2.0.0/PowerShell/ScubaGear/baselines/teams.md#msteams23v2\" target=\"_blank\"\u003eSecure Configuration Baseline policy\u003c/a\u003e for more info",
         "RequirementMet":  true
     },
     {

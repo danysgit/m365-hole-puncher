@@ -50,7 +50,6 @@ Describe -Tag 'Orchestrator' -Name 'Invoke-ProviderList' {
               $ScubaConfig = [PSCustomObject]@{
                  ProductNames = @('aad')
                  OutProviderFileName = "ProviderSettingsExport"
-                 M365Environment = "commercial"
                  OutRegoFileName = "RegoOutput"
                  OutReportName = "BaselineReports"
                  OPAPath = "."

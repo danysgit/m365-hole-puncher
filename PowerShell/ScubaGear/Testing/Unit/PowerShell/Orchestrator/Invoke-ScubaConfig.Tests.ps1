@@ -110,7 +110,6 @@ InModuleScope Orchestrator {
         Mock -ModuleName Orchestrator Invoke-ReportCreation {
             if ($ScubaConfig) {
                 $script:TestSplat['ProductNames'] = $ScubaConfig.ProductNames
-                $script:TestSplat['M365Environment'] = $ScubaConfig.M365Environment
                 $script:TestSplat['OutPath'] = $ScubaConfig.OutPath
                 $script:TestSplat['OutFolderName'] = $ScubaConfig.OutFolderName
                 $script:TestSplat['OutReportName'] = $ScubaConfig.OutReportName
@@ -133,10 +132,6 @@ InModuleScope Orchestrator {
 
         function Initialize-ScubaLogging {throw 'this will be mocked'}
         Mock -ModuleName Orchestrator Initialize-ScubaLogging {}
-        function Get-M365EnvironmentByDomain {throw 'this will be mocked'}
-        Mock -ModuleName Orchestrator Get-M365EnvironmentByDomain {
-            return "commercial"
-        }
 
         function Get-ServicePrincipalParams {throw 'this will be mocked'}
         Mock -ModuleName Orchestrator Get-ServicePrincipalParams { @{CertThumbprintParams = @{AppID="a"; CertificateThumbprint="b"; Organization="c"}} }
@@ -171,7 +166,6 @@ InModuleScope Orchestrator {
                 function global:ConvertFrom-Yaml {
                     @{
                         ProductNames=@("teams")
-                        M365Environment='commercial'
                         LogIn=$true
                         DisconnectOnExit=$false
                         OutPath=$PSScriptRoot
@@ -189,7 +183,6 @@ InModuleScope Orchestrator {
             }
 
             It "Verify parameter ""<parameter>"" with value ""<value>""" -ForEach @(
-                @{ Parameter = "M365Environment";       Value = "commercial"           },
                 @{ Parameter = "ProductNames";          Value = @("teams")             },
                 @{ Parameter = "LogIn";                 Value = $true                  },
                 @{ Parameter = "OutFolderName";         Value = "ScubaReports"         },
@@ -213,7 +206,6 @@ InModuleScope Orchestrator {
                 function global:ConvertFrom-Yaml {
                     @{
                         ProductNames=@("teams")
-                        M365Environment='commercial'
                         LogIn=$true
                         DisconnectOnExit=$false
                         OutPath=$PSScriptRoot
@@ -245,7 +237,6 @@ InModuleScope Orchestrator {
                 function global:ConvertFrom-Yaml {
                     @{
                         ProductNames=@('aad', 'securitysuite', 'exo', 'powerplatform', 'sharepoint', 'teams', 'powerbi')
-                        M365Environment='commercial'
                         Login=$true
                         OutPath=$PSScriptRoot
                         OutFolderName='ScubaReports'

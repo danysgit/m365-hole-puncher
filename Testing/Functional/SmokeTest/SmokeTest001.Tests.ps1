@@ -21,7 +21,6 @@
 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', 'Thumbprint', Justification = 'False positive as rule does not scan child scopes')]
 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', 'Organization', Justification = 'False positive as rule does not scan child scopes')]
 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', 'AppId', Justification = 'False positive as rule does not scan child scopes')]
-[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', 'M365Environment', Justification = 'False positive as rule does not scan child scopes')]
 [CmdletBinding(DefaultParameterSetName='Manual')]
 param (
     [Parameter(ParameterSetName = 'Auto')]
@@ -41,13 +40,7 @@ param (
     [Parameter(Mandatory = $true,  ParameterSetName = 'Auto')]
     [ValidateNotNullOrEmpty()]
     [string]
-    $AppId,
-    [Parameter(ParameterSetName = 'Auto')]
-    [Parameter(ParameterSetName = 'Manual')]
-    [Parameter(Mandatory = $false)]
-    [ValidateNotNullOrEmpty()]
-    [string]
-    $M365Environment = 'gcc'
+    $AppId
 )
 
 $ScubaModulePath = Join-Path -Path $PSScriptRoot -ChildPath "../../../PowerShell/ScubaGear/ScubaGear.psd1"
@@ -57,11 +50,11 @@ Describe "Smoke Test: Generate Output" {
     Context "Invoke Scuba for $Alias" {
         BeforeAll {
             if ($PSCmdlet.ParameterSetName -eq 'Manual'){
-                { Invoke-SCuBA -ProductNames "*" -M365Environment $M365Environment -Quiet -KeepIndividualJSON} |
+                { Invoke-SCuBA -ProductNames "*" -Quiet -KeepIndividualJSON} |
                 Should -Not -Throw
             }
             else {
-                { Invoke-SCuBA -CertificateThumbprint $Thumbprint -AppID $AppId -Organization $Organization -ProductNames "*" -M365Environment $M365Environment -Quiet -KeepIndividualJSON} |
+                { Invoke-SCuBA -CertificateThumbprint $Thumbprint -AppID $AppId -Organization $Organization -ProductNames "*" -Quiet -KeepIndividualJSON} |
                 Should -Not -Throw
             }
             $ReportFolders = Get-ChildItem . -directory -Filter "M365BaselineConformance*" | Sort-Object -Property LastWriteTime -Descending

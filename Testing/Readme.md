@@ -96,7 +96,6 @@ Functional test orchestrator (`/Testing/Functional/Products/Products.tests.ps1`)
 - AppId associated with service principal and certificate
 - Tenant Domain
 - Tenant Display Name
-- M365 Environment type (viz. `gcc`, `gcchigh`, `commercial`)
 - An optional variant parameter
 
 ### Product test plans ###
@@ -107,7 +106,7 @@ The development teams for each product are responsible for maintaining these tes
 ```
 product.<variant>.testplan.yaml
 ```
-The optional variant can have values like: `g3`, `g5`, `e5`, `gcc`, `e#` etc. These `variant` test plans capture test cases unique to that tenant type and/or powershell type. If a variant is supplied but no matching test plan exists, the default `product.testplan.yaml` is used instead. 
+The optional variant can have values like: `g3`, `g5`, `e5`, `e#` etc. These `variant` test plans capture test cases unique to that tenant type and/or powershell type. If a variant is supplied but no matching test plan exists, the default `product.testplan.yaml` is used instead. 
 
 
 
@@ -118,7 +117,7 @@ After setting up the prerequisites, define the Pester test container parameters 
 ``` PowerShell
 $TestContainers = @()
 
-$TestContainers += New-PesterContainer -Path "Testing/Functional/Products" -Data @{ TenantDomain = "MyG5tenant.onmicrosoft.com"; TenantDisplayName = "My G5 tenant"; ProductName = "aad"; M365Environment = "gcc" }
+$TestContainers += New-PesterContainer -Path "Testing/Functional/Products" -Data @{ TenantDomain = "MyG5tenant.onmicrosoft.com"; TenantDisplayName = "My G5 tenant"; ProductName = "aad" }
 
 $PesterConfig = @{
 	Run = @{
@@ -141,7 +140,7 @@ The main construct of the RunFunctionalTest.ps1 script is the Pester Test Contai
 
 ```
 $TestContainers += New-PesterContainer 
-  -Path "Testing/Functional/Products" -Data @{  Variant ="g3"; Thumbprint = "860E4A6E79BEE660E07440444AC9DBA690690B95"; TenantDomain = "MyE5Tenant.onmicrosoft.com"; TenantDisplayName = "MyE5Tenant"; AppId = "dbaaaaaa-1ff0-493f-be3d-03d9babcabcab"; ProductName = "aad"; M365Environment = "commercial" }
+  -Path "Testing/Functional/Products" -Data @{  Variant ="g3"; Thumbprint = "860E4A6E79BEE660E07440444AC9DBA690690B95"; TenantDomain = "MyE5Tenant.onmicrosoft.com"; TenantDisplayName = "MyE5Tenant"; AppId = "dbaaaaaa-1ff0-493f-be3d-03d9babcabcab"; ProductName = "aad" }
 ```
 To customize your functional testing, define the values for various parameters in `-Data` using following parameter definitions and explanations:
 - Thumbprint: this parameter is required to use the functional test orchestrator in service principal mode. The value should match the thumbprint of a local client certificate installed on your test machine. If there is no Thumbprint parameter value in the execution file, tests will be run in interactive mode.  
@@ -149,7 +148,6 @@ To customize your functional testing, define the values for various parameters i
 - TenantDisplayName: The display name tag of the tenant. Modify the TenantDisplayName value to the display name of your target tenant (refer to the Scuba M365 Tenants Metadata.docx file in Slack)
 - AppID: The Application ID of the service principal obtained from the test tenant. The AAD application portal will have this unique application id for the functional testing service principal.
 - ProductName: Name of the ScubaGear product that is being tested for functionality. Modify the ProductName value to the desired product (Viz. `aad`, `exo`, `teams` etc.)
-- M365Environment: The M365Environment variable: `commercial`, `gcc`, `gcchigh` etc.- refer to the ScubaGear README for all possible values. Ensure that targeted M365 Environment type is correctly matched for the given test tenant. 
 - (Optionsal) Variant: For testing the ScubaGear product on a specific variant, provide the variant parameter. Ensure that this optional parameter value matches with product's test plans. For example AAD product has a g3 tenant specific test plan named as `aad.g3.testplan`. By providing the `g3` value for the variant, you can run the g3 specific test plan in addition to the default AAD test plan. 
 
 
@@ -175,7 +173,7 @@ Use the following example execution script to run AAD product testing in interac
 ```
 $TestContainers = @()
 
-$TestContainers += New-PesterContainer -Path "Testing/Functional/Products" -Data @{ TenantDomain = "MyG5tenant.onmicrosoft.com"; TenantDisplayName = "My G5 tenant"; ProductName = "aad"; M365Environment = "gcc" }
+$TestContainers += New-PesterContainer -Path "Testing/Functional/Products" -Data @{ TenantDomain = "MyG5tenant.onmicrosoft.com"; TenantDisplayName = "My G5 tenant"; ProductName = "aad" }
 
 $PesterConfig = @{
 	Run = @{
@@ -196,7 +194,7 @@ Use the following example execution script to run AAD functional testing in inte
 ```
 $TestContainers = @()
 
-$TestContainers += New-PesterContainer -Path "Testing/Functional/Products" -Data @{ Variant="g5"; TenantDomain = "MyG5tenant.onmicrosoft.com"; TenantDisplayName = "My G5 tenant"; ProductName = "aad"; M365Environment = "gcc" }
+$TestContainers += New-PesterContainer -Path "Testing/Functional/Products" -Data @{ Variant="g5"; TenantDomain = "MyG5tenant.onmicrosoft.com"; TenantDisplayName = "My G5 tenant"; ProductName = "aad" }
 
 $PesterConfig = @{
 	Run = @{
@@ -219,7 +217,7 @@ Use the following example execution script to run a test against AAD policy MS.A
 ```
 $TestContainers = @()
 
-$TestContainers += New-PesterContainer -Path "Testing/Functional/Products" -Data @{ Thumbprint = "D17F58D66DC5750EF78F25FF04CCE88DE730BCA6"; AppId = "1947b06c-46a9-4ff2-80c8-27261e58868b"; TenantDomain = "MyG5tenant.onmicrosoft.com"; TenantDisplayName = "My G5 tenant"; ProductName = "aad"; M365Environment = "gcc" }
+$TestContainers += New-PesterContainer -Path "Testing/Functional/Products" -Data @{ Thumbprint = "D17F58D66DC5750EF78F25FF04CCE88DE730BCA6"; AppId = "1947b06c-46a9-4ff2-80c8-27261e58868b"; TenantDomain = "MyG5tenant.onmicrosoft.com"; TenantDisplayName = "My G5 tenant"; ProductName = "aad" }
 
 $PesterConfig = @{
   Run = @{

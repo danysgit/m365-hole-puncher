@@ -173,7 +173,7 @@ InModuleScope ConnectHelpers {
                 Disconnect-ScubaGraph
                 $Global:ScubaGearState.Session = @{
                     Account = $null
-                    TokenParameters = @{ CertificateThumbprint = 'A thumbprint'; AppID = 'app-2'; Tenant = 'other.onmicrosoft.us' }
+                    TokenParameters = @{ CertificateThumbprint = 'A thumbprint'; AppID = 'app-2'; Tenant = 'other.onmicrosoft.com' }
                 }
                 Disconnect-ScubaGraph
                 $Global:ScubaGearState.LastRun.AuthType | Should -Be 'AppOnly'
@@ -283,9 +283,9 @@ InModuleScope ConnectHelpers {
         Context 'When connected with a service principal (app-only) session' {
             BeforeAll {
                 $Global:ScubaGearState.Session = @{
-                    GraphEndpoint = 'https://graph.microsoft.us'
+                    GraphEndpoint = 'https://graph.microsoft.com'
                     TokenParameters = @{
-                        Scope = @('https://graph.microsoft.us/.default')
+                        Scope = @('https://graph.microsoft.com/.default')
                         CertificateThumbprint = 'A thumbprint'
                         AppID = '11111111-2222-3333-4444-555555555555'
                         Tenant = 'contoso.onmicrosoft.com'

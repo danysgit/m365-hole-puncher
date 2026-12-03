@@ -57,16 +57,7 @@ The **Main** tab collects organization information and product selection. It mus
 2. Fill in **Organization Name**.
 3. Fill in optional fields as needed.
 
-### 2b. Select M365 Environment
-
-Click the **M365 Environment** dropdown and select one:
-
-- **Commercial** - standard public tenants
-- **Government Community Cloud (GCC)**
-- **Government Community Cloud High (GCC High)**
-- **Department of Defense (DoD)**
-
-### 2c. Select Products
+### 2b. Select Products
 
 Check at least one product under **Select at least one product**:
 

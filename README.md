@@ -119,9 +119,6 @@ Invoke-SCuBA -Version
 
 ### 4. Run Your First Assessment
 
-> [!IMPORTANT]
-> If you are running v2.0.0 with interactive login against a non-commercial tenant such as gcc or gcchigh, include the [-M365Environment parameter](https://github.com/cisagov/ScubaGear/blob/main/docs/configuration/parameters.md#m365environment). In a future release ScubaGear will auto-detect the M365 environment and this won't be necessary.
-
 ```powershell
 # Assess all products (basic command)
 Invoke-SCuBA -ProductNames *
@@ -154,17 +151,9 @@ ScubaGear uses a YAML configuration file to define how your environment should b
 
 ### 6. Run ScubaGear with a configuration File
 
-When running `Invoke-SCuBA` for BOD 25-01 submissions:
 ```powershell
 # Run with a configuration file
 Invoke-SCuBA -ConfigFilePath "path/to/your/config.yaml" -Organization 'example.onmicrosoft.com'
-```
-
-For all other instances:
-
-```powershell
-# Run with a configuration file (no-BOD)
-Invoke-SCuBA -ConfigFilePath "path/to/your/config.yaml" -SilenceBODWarnings
 ```
 
 ### 7. Update ScubaGear

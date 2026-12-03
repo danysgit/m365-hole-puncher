@@ -10,7 +10,7 @@ InModuleScope Utility {
         }
 
         BeforeEach {
-            $Global:ScubaGearState.Session = @{ M365Environment = 'commercial' }
+            $Global:ScubaGearState.Session = @{}
             Mock Invoke-GraphDirectly {
                 return [pscustomobject]@{
                     Value = @(
@@ -49,7 +49,7 @@ InModuleScope Utility {
 
         It 'fetches again after the session is replaced by a new sign-in' {
             $null = Resolve-ScubaOrganization
-            $Global:ScubaGearState.Session = @{ M365Environment = 'commercial' }
+            $Global:ScubaGearState.Session = @{}
             $null = Resolve-ScubaOrganization
 
             Should -Invoke Invoke-GraphDirectly -Times 2 -Exactly -ParameterFilter { $Commandlet -eq 'Get-MgBetaOrganization' }

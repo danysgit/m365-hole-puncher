@@ -661,7 +661,7 @@ InModuleScope ScubaLogging {
                     '    Data: {"InternetConnected":true,"DNSResolution":true,"TestTarget":"www.microsoft.com"}',
                     "[2026-01-01 10:00:00.006] [Info   ] [RunDetails          ] ScubaGear run details collection completed successfully",
                     "[2026-01-01 10:00:00.007] [Info   ] [InvokeScuba         ] Starting product authentication...",
-                    '    Data: {"ProductNames":"aad","M365Environment":"commercial","UsesServicePrincipal":false}',
+                    '    Data: {"ProductNames":"aad","UsesServicePrincipal":false}',
                     "[2026-01-01 10:00:00.009] [Debug  ] [FunctionTrace       ] ENTER: Invoke-RunRego",
                     '    Data: {"ScubaConfig":"[ScubaConfig Object]"}',
                     "[2026-01-01 10:00:00.010] [Debug  ] [FunctionTrace       ] EXIT: Invoke-RunRego",
@@ -1022,7 +1022,7 @@ InModuleScope ScubaLogging {
                     "[2026-01-01 10:00:00.006] [Info   ] [RunDetails          ] Network connectivity status captured",
                     '    Data: {"InternetConnected":true,"DNSResolution":true,"TestTarget":"www.microsoft.com"}',
                     "[2026-01-01 10:00:00.007] [Info   ] [InvokeScuba         ] Starting product authentication...",
-                    '    Data: {"ProductNames":"aad","M365Environment":"commercial","UsesServicePrincipal":true}'
+                    '    Data: {"ProductNames":"aad","UsesServicePrincipal":true}'
                 )
             }
 

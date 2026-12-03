@@ -236,7 +236,7 @@
                                                                                    },
                                                                                    {
                                                                                        "ServicePlanId":  "8055d84a-c172-42eb-b997-6c2ae4628246",
-                                                                                       "Service":  "ProcessSimpleGCC",
+                                                                                       "Service":  "ProcessSimple",
                                                                                        "CapabilityStatus":  "Enabled",
                                                                                        "AssignedDateTime":  "\/Date(1666300550000)\/"
                                                                                    },
@@ -296,7 +296,7 @@
                                                                                    },
                                                                                    {
                                                                                        "ServicePlanId":  "0eacfc38-458a-40d3-9eab-9671258f1a3e",
-                                                                                       "Service":  "PowerAppsServiceGCC",
+                                                                                       "Service":  "PowerAppsService",
                                                                                        "CapabilityStatus":  "Enabled",
                                                                                        "AssignedDateTime":  "\/Date(1666300550000)\/"
                                                                                    },
@@ -847,7 +847,6 @@
                          "NumberOfUUIDCharactersToTruncate":  18,
                          "AppID":  "",
                          "OutRegoFileName":  "RegoOutput",
-                         "M365Environment":  "gcc",
                          "DisconnectOnExit":  {
                                                   "IsPresent":  false
                                               },
@@ -5937,14 +5936,14 @@
                               "ServicePlanId":  "fe6c28b3-d468-44ea-bbd0-a10a5167435c"
                           },
                           {
-                              "ServicePlanName":  "EXCHANGE_S_FOUNDATION_GOV",
+                              "ServicePlanName":  "EXCHANGE_S_FOUNDATION",
                               "AppliesTo":  "Company",
                               "ServicePlanType":  "Exchange",
                               "ProvisioningStatus":  "Success",
                               "ServicePlanId":  "922ba911-5694-4e99-a794-73aed9bfeec8"
                           },
                           {
-                              "ServicePlanName":  "CDS_DB_CAPACITY_GOV",
+                              "ServicePlanName":  "CDS_DB_CAPACITY",
                               "AppliesTo":  "Company",
                               "ServicePlanType":  "CRM",
                               "ProvisioningStatus":  "Success",
@@ -6035,7 +6034,7 @@
                               "ServicePlanId":  "85704d55-2e73-47ee-93b4-4b8ea14db92b"
                           },
                           {
-                              "ServicePlanName":  "UNIVERSAL_PRINT_GOV",
+                              "ServicePlanName":  "UNIVERSAL_PRINT",
                               "AppliesTo":  "User",
                               "ServicePlanType":  "MicrosoftPrint",
                               "ProvisioningStatus":  "Success",
@@ -6084,7 +6083,7 @@
                               "ServicePlanId":  "bf6f5520-59e3-4f82-974b-7dbbc4fd27c7"
                           },
                           {
-                              "ServicePlanName":  "PROJECT_O365_P3_GOV",
+                              "ServicePlanName":  "PROJECT_O365_P3",
                               "AppliesTo":  "User",
                               "ServicePlanType":  "ProjectProgramsAndPortfolios",
                               "ProvisioningStatus":  "Success",
@@ -6126,14 +6125,14 @@
                               "ServicePlanId":  "c4801e8a-cb58-4c35-aca6-f2dcc106f287"
                           },
                           {
-                              "ServicePlanName":  "CDS_O365_P3_GCC",
+                              "ServicePlanName":  "CDS_O365_P3",
                               "AppliesTo":  "User",
                               "ServicePlanType":  "CRM",
                               "ProvisioningStatus":  "Success",
                               "ServicePlanId":  "bce5e5ca-c2fd-4d53-8ee2-58dfffed4c10"
                           },
                           {
-                              "ServicePlanName":  "DYN365_CDS_O365_P3_GCC",
+                              "ServicePlanName":  "DYN365_CDS_O365_P3",
                               "AppliesTo":  "User",
                               "ServicePlanType":  "CRM",
                               "ProvisioningStatus":  "Success",
@@ -6154,14 +6153,14 @@
                               "ServicePlanId":  "64bfac92-2b17-4482-b5e5-a0304429de3e"
                           },
                           {
-                              "ServicePlanName":  "MCOSTANDARD_GOV",
+                              "ServicePlanName":  "MCOSTANDARD",
                               "AppliesTo":  "User",
                               "ServicePlanType":  "MicrosoftCommunicationsOnline",
                               "ProvisioningStatus":  "Success",
                               "ServicePlanId":  "a31ef4a2-f787-435e-8335-e47eb0cafc94"
                           },
                           {
-                              "ServicePlanName":  "SHAREPOINTENTERPRISE_GOV",
+                              "ServicePlanName":  "SHAREPOINTENTERPRISE",
                               "AppliesTo":  "User",
                               "ServicePlanType":  "SharePoint",
                               "ProvisioningStatus":  "Success",
@@ -6175,56 +6174,56 @@
                               "ServicePlanId":  "617b097b-4b93-4ede-83de-5f075bb5fb2f"
                           },
                           {
-                              "ServicePlanName":  "BI_AZURE_P_2_GOV",
+                              "ServicePlanName":  "BI_AZURE_P_2",
                               "AppliesTo":  "User",
                               "ServicePlanType":  "Fairfax-MicrosoftPowerBI-WFE",
                               "ProvisioningStatus":  "Success",
                               "ServicePlanId":  "944e9726-f011-4353-b654-5f7d2663db76"
                           },
                           {
-                              "ServicePlanName":  "FLOW_O365_P3_GOV",
+                              "ServicePlanName":  "FLOW_O365_P3",
                               "AppliesTo":  "User",
-                              "ServicePlanType":  "ProcessSimpleGCC",
+                              "ServicePlanType":  "ProcessSimple",
                               "ProvisioningStatus":  "Success",
                               "ServicePlanId":  "8055d84a-c172-42eb-b997-6c2ae4628246"
                           },
                           {
-                              "ServicePlanName":  "POWERAPPS_O365_P3_GOV",
+                              "ServicePlanName":  "POWERAPPS_O365_P3",
                               "AppliesTo":  "User",
-                              "ServicePlanType":  "PowerAppsServiceGCC",
+                              "ServicePlanType":  "PowerAppsService",
                               "ProvisioningStatus":  "Success",
                               "ServicePlanId":  "0eacfc38-458a-40d3-9eab-9671258f1a3e"
                           },
                           {
-                              "ServicePlanName":  "SHAREPOINTWAC_GOV",
+                              "ServicePlanName":  "SHAREPOINTWAC",
                               "AppliesTo":  "User",
                               "ServicePlanType":  "SharePoint",
                               "ProvisioningStatus":  "Success",
                               "ServicePlanId":  "8f9f0f3b-ca90-406c-a842-95579171f8ec"
                           },
                           {
-                              "ServicePlanName":  "PROJECTWORKMANAGEMENT_GOV",
+                              "ServicePlanName":  "PROJECTWORKMANAGEMENT",
                               "AppliesTo":  "User",
                               "ServicePlanType":  "ProjectWorkManagement",
                               "ProvisioningStatus":  "Success",
                               "ServicePlanId":  "5b4ef465-7ea1-459a-9f91-033317755a51"
                           },
                           {
-                              "ServicePlanName":  "EQUIVIO_ANALYTICS_GOV",
+                              "ServicePlanName":  "EQUIVIO_ANALYTICS",
                               "AppliesTo":  "User",
                               "ServicePlanType":  "Exchange",
                               "ProvisioningStatus":  "Success",
                               "ServicePlanId":  "d1cbfb67-18a8-4792-b643-630b7f19aad1"
                           },
                           {
-                              "ServicePlanName":  "TEAMS_GOV",
+                              "ServicePlanName":  "TEAMS",
                               "AppliesTo":  "User",
                               "ServicePlanType":  "TeamspaceAPI",
                               "ProvisioningStatus":  "Success",
                               "ServicePlanId":  "304767db-7d23-49e8-a945-4a7eb65f9f28"
                           },
                           {
-                              "ServicePlanName":  "STREAM_O365_E5_GOV",
+                              "ServicePlanName":  "STREAM_O365_E5",
                               "AppliesTo":  "User",
                               "ServicePlanType":  "Microsoftstream",
                               "ProvisioningStatus":  "Success",
@@ -6238,7 +6237,7 @@
                               "ServicePlanId":  "65cc641f-cccd-4643-97e0-a17e3045e541"
                           },
                           {
-                              "ServicePlanName":  "EXCHANGE_ANALYTICS_GOV",
+                              "ServicePlanName":  "EXCHANGE_ANALYTICS",
                               "AppliesTo":  "User",
                               "ServicePlanType":  "Exchange",
                               "ProvisioningStatus":  "Success",
@@ -6259,14 +6258,14 @@
                               "ServicePlanId":  "d587c7a3-bda9-4f99-8776-9bcf59c84f75"
                           },
                           {
-                              "ServicePlanName":  "THREAT_INTELLIGENCE_GOV",
+                              "ServicePlanName":  "THREAT_INTELLIGENCE",
                               "AppliesTo":  "User",
                               "ServicePlanType":  "Exchange",
                               "ProvisioningStatus":  "Success",
                               "ServicePlanId":  "900018f1-0cdb-4ecb-94d4-90281760fdc6"
                           },
                           {
-                              "ServicePlanName":  "ATP_ENTERPRISE_GOV",
+                              "ServicePlanName":  "ATP_ENTERPRISE",
                               "AppliesTo":  "Company",
                               "ServicePlanType":  "Exchange",
                               "ProvisioningStatus":  "Success",
@@ -6315,7 +6314,7 @@
                               "ServicePlanId":  "8a256a2b-b617-496d-b51b-e76466e88db0"
                           },
                           {
-                              "ServicePlanName":  "MCOEV_GOV",
+                              "ServicePlanName":  "MCOEV",
                               "AppliesTo":  "User",
                               "ServicePlanType":  "MicrosoftCommunicationsOnline",
                               "ProvisioningStatus":  "Success",
@@ -6329,14 +6328,14 @@
                               "ServicePlanId":  "bf28f719-7844-4079-9c78-c1307898e192"
                           },
                           {
-                              "ServicePlanName":  "MCOMEETADV_GOV",
+                              "ServicePlanName":  "MCOMEETADV",
                               "AppliesTo":  "User",
                               "ServicePlanType":  "MicrosoftCommunicationsOnline",
                               "ProvisioningStatus":  "Success",
                               "ServicePlanId":  "f544b08d-1645-4287-82de-8d91f37c02a1"
                           },
                           {
-                              "ServicePlanName":  "OFFICESUBSCRIPTION_GOV",
+                              "ServicePlanName":  "OFFICESUBSCRIPTION",
                               "AppliesTo":  "User",
                               "ServicePlanType":  "MicrosoftOffice",
                               "ProvisioningStatus":  "Success",
@@ -6385,35 +6384,35 @@
                               "ServicePlanId":  "843da3a8-d2cc-4e7a-9e90-dc46019f964c"
                           },
                           {
-                              "ServicePlanName":  "EXCHANGE_S_ENTERPRISE_GOV",
+                              "ServicePlanName":  "EXCHANGE_S_ENTERPRISE",
                               "AppliesTo":  "User",
                               "ServicePlanType":  "Exchange",
                               "ProvisioningStatus":  "Success",
                               "ServicePlanId":  "8c3069c0-ccdb-44be-ab77-986203a67df2"
                           },
                           {
-                              "ServicePlanName":  "LOCKBOX_ENTERPRISE_GOV",
+                              "ServicePlanName":  "LOCKBOX_ENTERPRISE",
                               "AppliesTo":  "User",
                               "ServicePlanType":  "Exchange",
                               "ProvisioningStatus":  "Success",
                               "ServicePlanId":  "89b5d3b1-3855-49fe-b46c-87c66dbc1526"
                           },
                           {
-                              "ServicePlanName":  "RMS_S_PREMIUM_GOV",
+                              "ServicePlanName":  "RMS_S_PREMIUM",
                               "AppliesTo":  "User",
                               "ServicePlanType":  "RMSOnline",
                               "ProvisioningStatus":  "Success",
                               "ServicePlanId":  "1b66aedf-8ca1-4f73-af76-ec76c6180f98"
                           },
                           {
-                              "ServicePlanName":  "RMS_S_PREMIUM2_GOV",
+                              "ServicePlanName":  "RMS_S_PREMIUM2",
                               "AppliesTo":  "User",
                               "ServicePlanType":  "RMSOnline",
                               "ProvisioningStatus":  "Success",
                               "ServicePlanId":  "5400a66d-eaa5-427d-80f2-0f26d59d8fce"
                           },
                           {
-                              "ServicePlanName":  "RMS_S_ENTERPRISE_GOV",
+                              "ServicePlanName":  "RMS_S_ENTERPRISE",
                               "AppliesTo":  "User",
                               "ServicePlanType":  "RMSOnline",
                               "ProvisioningStatus":  "Success",
@@ -6984,7 +6983,7 @@
                         },
     "license_information":  [
                                 {
-                                    "SkuPartNumber":  "COPILOT_FOR_MICROSOFT_365_GCC",
+                                    "SkuPartNumber":  "COPILOT_FOR_MICROSOFT_365",
                                     "SkuId":  "a920a45e-67da-4a1a-b408-460d7a2453ce",
                                     "ConsumedUnits":  3,
                                     "PrepaidUnits":  {
@@ -6995,7 +6994,7 @@
                                                      }
                                 },
                                 {
-                                    "SkuPartNumber":  "CDS_DB_CAPACITY_GOV",
+                                    "SkuPartNumber":  "CDS_DB_CAPACITY",
                                     "SkuId":  "eddf428b-da0e-4115-accf-b29eb0b83965",
                                     "ConsumedUnits":  0,
                                     "PrepaidUnits":  {
@@ -7006,7 +7005,7 @@
                                                      }
                                 },
                                 {
-                                    "SkuPartNumber":  "M365_G5_GCC",
+                                    "SkuPartNumber":  "SPE_E5",
                                     "SkuId":  "e2be619b-b125-455f-8660-fb503e431a5d",
                                     "ConsumedUnits":  27,
                                     "PrepaidUnits":  {
@@ -7017,7 +7016,7 @@
                                                      }
                                 },
                                 {
-                                    "SkuPartNumber":  "Power_Virtual_Agents_for_GCC_GCC",
+                                    "SkuPartNumber":  "Power_Virtual_Agents",
                                     "SkuId":  "d7974fa0-ddd7-4899-9589-1ea04273aa26",
                                     "ConsumedUnits":  0,
                                     "PrepaidUnits":  {
@@ -8514,7 +8513,7 @@
                                  "SendingToDomainDisabled":  false,
                                  "SmtpDaneStatus":  "Disabled",
                                  "MailFlowRegion":  null,
-                                 "AzureProvisioningRegion":  "gcc",
+                                 "AzureProvisioningRegion":  "NAM",
                                  "MoeraDnsProvisioningMode":  "Automatic",
                                  "InitialDomain":  false,
                                  "AdminDisplayName":  "",
@@ -8579,7 +8578,7 @@
                                  "SendingToDomainDisabled":  false,
                                  "SmtpDaneStatus":  "Disabled",
                                  "MailFlowRegion":  null,
-                                 "AzureProvisioningRegion":  "gcc",
+                                 "AzureProvisioningRegion":  "NAM",
                                  "MoeraDnsProvisioningMode":  "Automatic",
                                  "InitialDomain":  false,
                                  "AdminDisplayName":  "",
@@ -8644,7 +8643,7 @@
                                  "SendingToDomainDisabled":  false,
                                  "SmtpDaneStatus":  "Disabled",
                                  "MailFlowRegion":  null,
-                                 "AzureProvisioningRegion":  "gcc",
+                                 "AzureProvisioningRegion":  "NAM",
                                  "MoeraDnsProvisioningMode":  "Automatic",
                                  "InitialDomain":  false,
                                  "AdminDisplayName":  "",
@@ -8709,7 +8708,7 @@
                                  "SendingToDomainDisabled":  false,
                                  "SmtpDaneStatus":  "Disabled",
                                  "MailFlowRegion":  null,
-                                 "AzureProvisioningRegion":  "gcc",
+                                 "AzureProvisioningRegion":  "NAM",
                                  "MoeraDnsProvisioningMode":  "Automatic",
                                  "InitialDomain":  false,
                                  "AdminDisplayName":  "",
@@ -8774,7 +8773,7 @@
                                  "SendingToDomainDisabled":  false,
                                  "SmtpDaneStatus":  "Disabled",
                                  "MailFlowRegion":  null,
-                                 "AzureProvisioningRegion":  "gcc",
+                                 "AzureProvisioningRegion":  "NAM",
                                  "MoeraDnsProvisioningMode":  "Automatic",
                                  "InitialDomain":  false,
                                  "AdminDisplayName":  "",
@@ -8839,7 +8838,7 @@
                                  "SendingToDomainDisabled":  false,
                                  "SmtpDaneStatus":  "Disabled",
                                  "MailFlowRegion":  null,
-                                 "AzureProvisioningRegion":  "gcc",
+                                 "AzureProvisioningRegion":  "NAM",
                                  "MoeraDnsProvisioningMode":  "Automatic",
                                  "InitialDomain":  true,
                                  "AdminDisplayName":  "",
@@ -8904,7 +8903,7 @@
                                  "SendingToDomainDisabled":  false,
                                  "SmtpDaneStatus":  "Disabled",
                                  "MailFlowRegion":  null,
-                                 "AzureProvisioningRegion":  "gcc",
+                                 "AzureProvisioningRegion":  "NAM",
                                  "MoeraDnsProvisioningMode":  "Automatic",
                                  "InitialDomain":  false,
                                  "AdminDisplayName":  "",
@@ -8969,7 +8968,7 @@
                                  "SendingToDomainDisabled":  false,
                                  "SmtpDaneStatus":  "Disabled",
                                  "MailFlowRegion":  null,
-                                 "AzureProvisioningRegion":  "gcc",
+                                 "AzureProvisioningRegion":  "NAM",
                                  "MoeraDnsProvisioningMode":  "Automatic",
                                  "InitialDomain":  false,
                                  "AdminDisplayName":  "",
@@ -10857,7 +10856,6 @@
                                      "disableTeamsEnvironmentCreationByNonAdminUsers":  false,
                                      "disableM365Consent":  false,
                                      "disableTeamsConsent":  true,
-                                     "fedRampCompliance":  "Required",
                                      "powerPlatform":  {
                                                            "search":  {
                                                                           "disableDocsSearch":  true,
@@ -10947,9 +10945,6 @@
                                                                                        "disableHelpSupportCopilot":  false,
                                                                                        "useSupportBingSearchByAllUsers":  true
                                                                                    },
-                                                           "gccCommercialSettings":  {
-                                                                                         "disableGccCommercialAccess":  true
-                                                                                     },
                                                            "businessResearchAgent":  {
 
                                                                                      },
@@ -10985,7 +10980,7 @@
                                  "EnvironmentName":  "491cbf7e-4bef-498c-9545-77f18857e035",
                                  "DisplayName":  "test environment",
                                  "IsDefault":  false,
-                                 "Location":  "usgov",
+                                 "Location":  "unitedstates",
                                  "EnvironmentType":  "Sandbox",
                                  "CreatedTime":  "2026-04-07T15:06:38.2979458Z"
                              },
@@ -10993,7 +10988,7 @@
                                  "EnvironmentName":  "Default-ca08493a-c9c8-4db0-a9e8-d3b4bafac269",
                                  "DisplayName":  "tqhjy (default)",
                                  "IsDefault":  true,
-                                 "Location":  "usgov",
+                                 "Location":  "unitedstates",
                                  "EnvironmentType":  "Default",
                                  "CreatedTime":  "2021-12-13T20:40:14.1749137Z"
                              }

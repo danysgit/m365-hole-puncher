@@ -9,11 +9,10 @@ InModuleScope Orchestrator {
                 $script:ScubaConfig = [PSCustomObject]@{
                     ProductNames    = @('aad')  # default, overridden in tests
                     LogIn           = $true
-                    M365Environment = 'commercial'
                 }
                 function Connect-Tenant {
                     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', '', Justification = 'Mock signature must match the command parameters.')]
-                    param($ProductNames, $M365Environment, $ServicePrincipalParams)
+                    param($ProductNames, $ServicePrincipalParams)
                     throw 'this will be mocked'
                 }
                 Mock -ModuleName Orchestrator Connect-Tenant { @() }
@@ -43,7 +42,6 @@ InModuleScope Orchestrator {
                 $ScubaConfig = [PSCustomObject]@{
                     ProductNames = @('aad')
                     LogIn = $true
-                    M365Environment = 'commercial'
                     AppID = 'a'
                     CertificateThumbprint = 'b'
                     Organization = 'c'
@@ -59,7 +57,6 @@ InModuleScope Orchestrator {
                 $script:ScubaConfig = [PSCustomObject]@{
                     ProductNames    = @('aad')
                     LogIn           = $false
-                    M365Environment = 'commercial'
                 }
                 function Connect-Tenant { throw 'this will be mocked' }
                 Mock -ModuleName Orchestrator Connect-Tenant { @() }

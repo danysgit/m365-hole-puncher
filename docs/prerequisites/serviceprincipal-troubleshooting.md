@@ -106,7 +106,7 @@ Currently, New-ScubaGearServicePrincipal and New-ScubaGearAppCert create new cer
 Use the `-Verbose` parameter for detailed logging:
 
 ```powershell
-Get-ScubaGearAppPermission -AppID $AppID -M365Environment commercial -ProductNames '*' -Verbose
+Get-ScubaGearAppPermission -AppID $AppID -ProductNames '*' -Verbose
 ```
 
 **Can I test changes without applying them?**
@@ -114,9 +114,9 @@ Get-ScubaGearAppPermission -AppID $AppID -M365Environment commercial -ProductNam
 Yes! Use `-WhatIf` on any function that modifies resources:
 
 ```powershell
-New-ScubaGearServicePrincipal -ProductNames '*' -M365Environment commercial -WhatIf
-Get-ScubaGearAppPermission -AppID $AppID -M365Environment commercial -ProductNames '*' | Set-ScubaGearAppPermission -WhatIf
-Remove-ScubaGearAppCert -AppID $AppID -M365Environment commercial -CertThumbprint $Thumbprint -WhatIf
+New-ScubaGearServicePrincipal -ProductNames '*' -WhatIf
+Get-ScubaGearAppPermission -AppID $AppID -ProductNames '*' | Set-ScubaGearAppPermission -WhatIf
+Remove-ScubaGearAppCert -AppID $AppID -CertThumbprint $Thumbprint -WhatIf
 ```
 
 **What if Set-ScubaGearAppPermission fails partway through?**
@@ -124,20 +124,20 @@ Remove-ScubaGearAppCert -AppID $AppID -M365Environment commercial -CertThumbprin
 The function is designed to be **safe to rerun**. It only makes necessary changes, so you can simply run it again:
 
 ```powershell
-Get-ScubaGearAppPermission -AppID $AppID -M365Environment commercial -ProductNames '*' | Set-ScubaGearAppPermission -WhatIf
+Get-ScubaGearAppPermission -AppID $AppID -ProductNames '*' | Set-ScubaGearAppPermission -WhatIf
 ```
 
 **How do I completely reset a service principal's permissions?**
 
 ```powershell
 # Option 1: Remove extra permissions, then add correct ones
-Get-ScubaGearAppPermission -AppID $AppID -M365Environment commercial -ProductNames 'aad' | Set-ScubaGearAppPermission
+Get-ScubaGearAppPermission -AppID $AppID -ProductNames 'aad' | Set-ScubaGearAppPermission
 
 # Option 2: Delete and recreate
 # 1. Delete app registration in Entra Admin Center
 # 2. Remove local certificates
 # 3. Create new service principal
-$NewSP = New-ScubaGearServicePrincipal -M365Environment commercial -ProductNames '*'
+$NewSP = New-ScubaGearServicePrincipal -ProductNames '*'
 ```
 
 ## Getting Help

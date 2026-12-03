@@ -61,7 +61,6 @@ Before using the Service Principal module, ensure you have:
 
 Before creating the service principal, determine:
 - **Products to assess:** Choose from aad, exo, sharepoint, teams, securitysuite, powerplatform, or use `*` for all products
-- **Environment:** commercial, gcc, gcchigh, or dod
 - **Certificate validity:** Default 6 months, customizable up to 12 months maximum
 
 ### Step 2: Preview with WhatIf
@@ -70,7 +69,6 @@ Test the creation without making changes:
 
 ```powershell
 New-ScubaGearServicePrincipal `
-    -M365Environment commercial `
     -ProductNames 'aad', 'exo', 'sharepoint', 'teams', 'securitysuite', 'powerplatform' `
     -WhatIf
 ```
@@ -87,7 +85,6 @@ Create the Service Principal:
 
 ```powershell
 $NewSP = New-ScubaGearServicePrincipal `
-    -M365Environment commercial `
     -ProductNames 'aad', 'exo', 'sharepoint', 'teams', 'securitysuite', 'powerplatform' `
     -ServicePrincipalName "ScubaGear-Production"
 ```
@@ -103,7 +100,6 @@ Confirm everything was set up correctly:
 ```powershell
 Get-ScubaGearAppPermission `
     -AppID $NewSP.AppID `
-    -M365Environment $NewSP.M365Environment `
     -ProductNames $NewSP.ProductNames
 ```
 
@@ -140,7 +136,6 @@ Invoke-Scuba `
 ```powershell
 $Audit = Get-ScubaGearAppPermission `
     -AppID "your-app-id-here" `
-    -M365Environment commercial `
     -ProductNames 'aad', 'exo', 'sharepoint', 'teams', 'securitysuite', 'powerplatform'
 ```
 
@@ -184,7 +179,7 @@ See what changes will be made:
 $Audit | Set-ScubaGearAppPermission -WhatIf
 
 # Standalone mode
-Set-ScubaGearAppPermission -AppID $Audit.AppID -M365Environment $Audit.M365Environment -ProductNames $Audit.ProductNames -WhatIf
+Set-ScubaGearAppPermission -AppID $Audit.AppID -ProductNames $Audit.ProductNames -WhatIf
 ```
 
 **Review the output:**
@@ -208,7 +203,6 @@ Confirm all issues were resolved:
 ```powershell
 Get-ScubaGearAppPermission `
     -AppID $Audit.AppID `
-    -M365Environment $Audit.M365Environment `
     -ProductNames 'aad', 'exo', 'sharepoint', 'teams', 'securitysuite', 'powerplatform'
 ```
 
@@ -224,8 +218,7 @@ Review current certificates:
 
 ```powershell
 $CertStatus = Get-ScubaGearAppCert `
-    -AppID "your-app-id-here" `
-    -M365Environment commercial
+    -AppID "your-app-id-here"
 
 # View summary
 $CertStatus.CertificatesSummary
@@ -243,7 +236,6 @@ Add a new certificate before removing the old one (zero-downtime rotation):
 ```powershell
 $NewCert = New-ScubaGearAppCert `
     -AppID "your-app-id-here" `
-    -M365Environment commercial `
     -CertValidityMonths 6
 ```
 
@@ -272,7 +264,6 @@ $OldThumbprint = 'OldCertificateThumbprintHere'
 # Remove it
 Remove-ScubaGearAppCert `
     -AppID "your-app-id-here" `
-    -M365Environment commercial `
     -CertThumbprint $OldThumbprint
 ```
 
@@ -282,8 +273,7 @@ Confirm only the new certificate remains:
 
 ```powershell
 Get-ScubaGearAppCert `
-    -AppID "your-app-id-here" `
-    -M365Environment commercial
+    -AppID "your-app-id-here"
 ```
 
 ## Adjust Product Permissions
@@ -299,7 +289,6 @@ Get-ScubaGearAppCert `
 ```powershell
 $Audit = Get-ScubaGearAppPermission `
     -AppID "your-app-id-here" `
-    -M365Environment commercial `
     -ProductNames 'aad', 'exo', 'sharepoint'
 ```
 
@@ -320,7 +309,6 @@ $Audit | Set-ScubaGearAppPermission
 ```powershell
 $Audit = Get-ScubaGearAppPermission `
     -AppID "your-app-id-here" `
-    -M365Environment commercial `
     -ProductNames 'aad', 'exo', 'sharepoint'
 ```
 
@@ -351,14 +339,14 @@ $Audit | Set-ScubaGearAppPermission
 
 ```powershell
 # Audit and fix in one step
-Get-ScubaGearAppPermission -AppID $AppID -M365Environment commercial -ProductNames '*' |
+Get-ScubaGearAppPermission -AppID $AppID -ProductNames '*' |
     Set-ScubaGearAppPermission
 
 # Find expired certificates
-(Get-ScubaGearAppCert -AppID $AppID -M365Environment commercial).CertificatesSummary | Where-Object{$_.Status -eq 'Expired'}
+(Get-ScubaGearAppCert -AppID $AppID).CertificatesSummary | Where-Object{$_.Status -eq 'Expired'}
 
 # Export audit results, Can view with [Import-Clixml]
-Get-ScubaGearAppPermission -AppID $AppID -M365Environment commercial -ProductNames '*' |
+Get-ScubaGearAppPermission -AppID $AppID -ProductNames '*' |
     Export-Clixml "audit-results.xml"
 ```
 

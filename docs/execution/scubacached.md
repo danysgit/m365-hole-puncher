@@ -46,7 +46,7 @@ This function is particularly useful for:
 ### All Parameters
 
 `
-Invoke-SCuBACached [-ExportProvider <Boolean>] [-ProductNames <String[]>] [-M365Environment <String>] [-OPAPath <String>] [-LogIn <Boolean>] [-Version] [-AppID <String>]
+Invoke-SCuBACached [-ExportProvider <Boolean>] [-ProductNames <String[]>] [-OPAPath <String>] [-LogIn <Boolean>] [-Version] [-AppID <String>]
     [-CertificateThumbprint <String>] [-Organization <String>] [-OutPath <String>] [-OutProviderFileName <String>] [-OutRegoFileName <String>] [-OutReportName <String>]
     [-KeepIndividualJSON] [-OutJsonFileName <String>] [-OutCsvFileName <String>] [-OutActionPlanFileName <String>] [-Quiet] [-DarkMode] [-SilenceBODWarnings]
     [-NumberOfUUIDCharactersToTruncate <Int32>] [<CommonParameters>]

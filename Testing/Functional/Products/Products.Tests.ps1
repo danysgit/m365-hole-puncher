@@ -16,26 +16,18 @@ using module '..\..\..\PowerShell\ScubaGear\Modules\ScubaConfig\ScubaConfig.psm1
     The Application Id associated with the Service Principal and certificate.
     .PARAMETER ProductName
     The O365 product name to test
-    .Parameter M365Environment
-    This parameter is used to authenticate to the different commercial/government environments.
-    Valid values include "commercial", "gcc", "gcchigh", or "dod".
-    - For M365 tenants with E3/E5 licenses enter the value **"commercial"**.
-    - For M365 Government community cloud tenants with G3/G5 licenses enter the value **"gcc"**.
-    - For M365 Government community cloud High tenants enter the value **"gcchigh"**.
-    - For M365 Department of Defense tenants enter the value **"dod"**.
-    Default value is 'commercial'.
     .EXAMPLE
     Test using service principal
     $TestContainers = @()
-    $TestContainers += New-PesterContainer -Path "Testing/Functional/Products" -Data @{ Thumbprint = "04C04809CC43AF66D805399D09B69069041574B0"; TenantDomain = "tqhjy.onmicrosoft.com"; TenantDisplayName = "tqhjy"; AppId = "9947b06c-46a9-4ff2-80c8-27261e58868a"; ProductName = "aad"; M365Environment = "commercial" }
+    $TestContainers += New-PesterContainer -Path "Testing/Functional/Products" -Data @{ Thumbprint = "04C04809CC43AF66D805399D09B69069041574B0"; TenantDomain = "tqhjy.onmicrosoft.com"; TenantDisplayName = "tqhjy"; AppId = "9947b06c-46a9-4ff2-80c8-27261e58868a"; ProductName = "aad" }
     Invoke-Pester -Container $TestContainers -Output Detailed
     .EXAMPLE
     $TestContainers = @()
-    $TestContainers += New-PesterContainer -Path "Testing/Functional/Products" -Data @{ TenantDomain = "tqhjy.onmicrosoft.com"; TenantDisplayName = "tqhjy"; ProductName = "sharepoint"; M365Environment = "commercial" }
+    $TestContainers += New-PesterContainer -Path "Testing/Functional/Products" -Data @{ TenantDomain = "tqhjy.onmicrosoft.com"; TenantDisplayName = "tqhjy"; ProductName = "sharepoint" }
     Invoke-Pester -Container $TestContainers -Output Detailed
     .EXAMPLE
     $TestContainers = @()
-    $TestContainers += New-PesterContainer -Path "Testing/Functional/Products" -Data @{ Thumbprint = "04C04809CC43AF66D805399D09B69069041574B0"; TenantDomain = "tqhjy.onmicrosoft.com"; TenantDisplayName = "tqhjy"; AppId = "9947b06c-46a9-4ff2-80c8-27261e58868a"; ProductName = "aad"; M365Environment = "commercial" }
+    $TestContainers += New-PesterContainer -Path "Testing/Functional/Products" -Data @{ Thumbprint = "04C04809CC43AF66D805399D09B69069041574B0"; TenantDomain = "tqhjy.onmicrosoft.com"; TenantDisplayName = "tqhjy"; AppId = "9947b06c-46a9-4ff2-80c8-27261e58868a"; ProductName = "aad" }
     $PesterConfig = @{
         Run = @{
             Container = $TestContainers
@@ -55,7 +47,6 @@ using module '..\..\..\PowerShell\ScubaGear\Modules\ScubaConfig\ScubaConfig.psm1
 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', 'TenantDomain', Justification = 'False positive as rule does not scan child scopes')]
 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', 'TenantDisplayName', Justification = 'False positive as rule does not scan child scopes')]
 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', 'AppId', Justification = 'False positive as rule does not scan child scopes')]
-[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', 'M365Environment', Justification = 'False positive as rule does not scan child scopes')]
 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', 'Variant', Justification = 'False positive as rule does not scan child scopes')]
 
 [CmdletBinding(DefaultParameterSetName='Manual')]
@@ -84,12 +75,6 @@ param (
     [ValidateSet("teams", "exo", "securitysuite", "aad", "powerplatform", "sharepoint", "powerbi", "si", IgnoreCase = $false)]
     [string]
     $ProductName,
-    [Parameter(ParameterSetName = 'Auto')]
-    [Parameter(ParameterSetName = 'Manual')]
-    [Parameter(Mandatory = $false)]
-    [ValidateNotNullOrEmpty()]
-    [string]
-    $M365Environment = 'gcc',
     [Parameter(ParameterSetName = 'Auto')]
     [Parameter(ParameterSetName = 'Manual')]
     [Parameter(Mandatory = $false)]
@@ -158,23 +143,17 @@ BeforeAll {
         $SPOHelperPath = Join-Path -Path $PSScriptRoot -ChildPath "../../../PowerShell/ScubaGear/Modules/Providers/ProviderHelpers/SPORestHelper.psm1"
         Import-Module $SPOHelperPath -Force
         $DomainPrefix = $TenantDomain.Split(".")[0]
-        $script:SPOAdminUrl = switch ($M365Environment) {
-            "gcchigh" { "https://$DomainPrefix-admin.sharepoint.us" }
-            "dod"     { "https://$DomainPrefix-admin.sharepoint-mil.us" }
-            default   { "https://$DomainPrefix-admin.sharepoint.com" }
-        }
+        $script:SPOAdminUrl = "https://$DomainPrefix-admin.sharepoint.com"
         if (-Not [string]::IsNullOrEmpty($AppId)) {
             $script:SPOAccessToken = Get-MsalAccessToken `
                 -CertificateThumbprint $Thumbprint `
                 -AppID $AppId `
                 -Tenant $TenantDomain `
-                -M365Environment $M365Environment `
                 -Scope "$($script:SPOAdminUrl)/.default"
         }
         else {
             $script:SPOAccessToken = Get-MsalAccessToken `
                 -Tenant $TenantDomain `
-                -M365Environment $M365Environment `
                 -ClientId $script:ClientIdHash.sharepoint `
                 -Scope "$($script:SPOAdminUrl)/.default"
         }
@@ -186,20 +165,18 @@ BeforeAll {
     if ($ProductName -eq "powerplatform") {
         $PPHelperPath = Join-Path -Path $PSScriptRoot -ChildPath "../../../PowerShell/ScubaGear/Modules/Providers/ProviderHelpers/PowerPlatformRestHelper.psm1"
         Import-Module $PPHelperPath -Force
-        $script:PPBaseUrl = Get-PowerPlatformBaseUrl -M365Environment $M365Environment
-        $PPScope = Get-PowerPlatformScope -M365Environment $M365Environment
+        $script:PPBaseUrl = Get-PowerPlatformBaseUrl
+        $PPScope = Get-PowerPlatformScope
         if (-Not [string]::IsNullOrEmpty($AppId)) {
             $script:PPAccessToken = Get-MsalAccessToken `
                 -CertificateThumbprint $Thumbprint `
                 -AppID $AppId `
                 -Tenant $TenantDomain `
-                -M365Environment $M365Environment `
                 -Scope $PPScope
         }
         else {
             $script:PPAccessToken = Get-MsalAccessToken `
                 -Tenant $TenantDomain `
-                -M365Environment $M365Environment `
                 -ClientId $script:ClientIdHash.powerplatform `
                 -Scope $PPScope
         }
@@ -211,20 +188,18 @@ BeforeAll {
     if ($ProductName -eq "teams") {
         $TeamsHelperPath = Join-Path -Path $PSScriptRoot -ChildPath "../../../PowerShell/ScubaGear/Modules/Providers/ProviderHelpers/TeamsRestHelper.psm1"
         Import-Module $TeamsHelperPath -Force
-        $script:TeamsBaseUrl = Get-TeamsBaseUrl -M365Environment $M365Environment
-        $TeamsScope = Get-TeamsScope -M365Environment $M365Environment
+        $script:TeamsBaseUrl = Get-TeamsBaseUrl
+        $TeamsScope = Get-TeamsScope
         if (-Not [string]::IsNullOrEmpty($AppId)) {
             $script:TeamsAccessToken = Get-MsalAccessToken `
                 -CertificateThumbprint $Thumbprint `
                 -AppID $AppId `
                 -Tenant $TenantDomain `
-                -M365Environment $M365Environment `
                 -Scope $TeamsScope
         }
         else {
             $script:TeamsAccessToken = Get-MsalAccessToken `
                 -Tenant $TenantDomain `
-                -M365Environment $M365Environment `
                 -ClientId $script:ClientIdHash.teams `
                 -Scope $TeamsScope
         }
@@ -236,20 +211,18 @@ BeforeAll {
     if ($ProductName -eq "powerbi") {
         $PBIHelperPath = Join-Path -Path $PSScriptRoot -ChildPath "../../../PowerShell/ScubaGear/Modules/Providers/ProviderHelpers/PowerBIRestHelper.psm1"
         Import-Module $PBIHelperPath -Force
-        $script:PBIBaseUrl = Get-PowerBIBaseUrl -M365Environment $M365Environment
-        $PBIScope = Get-PowerBIScope -M365Environment $M365Environment
+        $script:PBIBaseUrl = Get-PowerBIBaseUrl
+        $PBIScope = Get-PowerBIScope
         if (-Not [string]::IsNullOrEmpty($AppId)) {
             $script:PBIAccessToken = Get-MsalAccessToken `
                 -CertificateThumbprint $Thumbprint `
                 -AppID $AppId `
                 -Tenant $TenantDomain `
-                -M365Environment $M365Environment `
                 -Scope $PBIScope
         }
         else {
             $script:PBIAccessToken = Get-MsalAccessToken `
                 -Tenant $TenantDomain `
-                -M365Environment $M365Environment `
                 -ClientId $script:ClientIdHash.powerbi `
                 -Scope $PBIScope
         }
@@ -297,10 +270,10 @@ BeforeAll {
         else {
             if ($ProductName -eq 'exo') {
                 # Keep the interactive session so the run does not sign in again for every policy.
-                Invoke-SCuBA -Productnames $ExecutionProductName -OutPath . -M365Environment $M365Environment -DisconnectOnExit:$false -Quiet -KeepIndividualJSON -SilenceBODWarnings
+                Invoke-SCuBA -Productnames $ExecutionProductName -OutPath . -DisconnectOnExit:$false -Quiet -KeepIndividualJSON -SilenceBODWarnings
             }
             else {
-                Invoke-SCuBA -Login $false -Productnames $ExecutionProductName -OutPath . -M365Environment $M365Environment -Quiet -KeepIndividualJSON -SilenceBODWarnings
+                Invoke-SCuBA -Login $false -Productnames $ExecutionProductName -OutPath . -Quiet -KeepIndividualJSON -SilenceBODWarnings
             }
         }
     }
@@ -331,8 +304,6 @@ Describe "Policy Checks for <ProductName>" {
                     # Keep the interactive session so the run does not sign in again for every policy.
                     $ScubaConfig.DisconnectOnExit = $false
                 }
-
-                $ScubaConfig.M365Environment = $M365Environment
 
                 $TestConfigPath = "$TestDrive\$ProductName\$PolicyId"
                 $TestConfigFilePath = Join-Path -Path $TestConfigPath -ChildPath $ConfigFileName

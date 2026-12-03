@@ -41,7 +41,6 @@ function Invoke-SmokeTests {
         $PlainTextPassword = $TestTenant.CertificatePassword
         # This is not high risk because this code is only running on an ephemeral runner.
         $CertPwd = ConvertTo-SecureString -String $PlainTextPassword -Force -AsPlainText
-        $M365Env = $TestTenant.M365Env
         try {
             $Result = New-ServicePrincipalCertificate `
                 -EncodedCertificate $TestTenant.CertificateB64 `
@@ -54,7 +53,7 @@ function Invoke-SmokeTests {
         }
         $TestContainers += New-PesterContainer `
                 -Path "Testing/Functional/SmokeTest/SmokeTest001.Tests.ps1" `
-                -Data @{ Alias = $TenantAlias; Thumbprint = $Thumbprint; Organization = $DomainName; AppId = $AppId; M365Environment = $M365Env }
+                -Data @{ Alias = $TenantAlias; Thumbprint = $Thumbprint; Organization = $DomainName; AppId = $AppId }
         $TestContainers += New-PesterContainer `
             -Path "Testing/Functional/SmokeTest/SmokeTest002.Tests.ps1" `
             -Data @{ Alias = $TenantAlias; OrganizationDomain = $DomainName; OrganizationName = $OrgName }

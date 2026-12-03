@@ -12,19 +12,7 @@
         "CertificateB64": "-----BEGIN CERTIFICATE-----\r\nMIIK...A=\r\n-----END CERTIFICATE-----\r\n\r\n",
         "_comment4": "AppId maps to AppId parameter of Invoke-SCuBA. The application ID of the application registration",
         "AppId": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
-        "_comment5": "M365Enc maps to -M365Environment parameter of Invoke-SCuBA ",
-        "M365Env": "commercial",
-        "_comment6": "The password for the provided certificate, CertificateB64.",
-        "CertificatePassword": ""
-      }
-    },
-    {
-      "TestTenant002": {
-        "DomainName": "sample002.onmicrosoft.com",
-        "DisplayName": "Sample 002",
-        "CertificateB64": "-----BEGIN CERTIFICATE-----\r\nMIIK...A=\r\n-----END CERTIFICATE-----\r\n\r\n",
-        "AppId": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
-        "M365Env": "gcc",
+        "_comment5": "The password for the provided certificate, CertificateB64.",
         "CertificatePassword": ""
       }
     },
@@ -34,7 +22,6 @@
         "DisplayName": "Sample 003",
         "CertificateB64": "-----BEGIN CERTIFICATE-----\r\nMIIK...A=\r\n-----END CERTIFICATE-----\r\n\r\n",
         "AppId": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
-        "M365Env": "commercial",
         "CertificatePassword": ""
       }
     }

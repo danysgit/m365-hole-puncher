@@ -2,54 +2,38 @@
  * Adds the red, green, yellow, and gray coloring to the individual report pages.
  */
 const colorRows = () => {
-    //Adjusted the querySelector to only use the rows which have policy data within them instead of every table in report
-    let rows = document.querySelectorAll('.policy-data tr');
+    // Tags each policy row with data-status and turns the status cell into a colored pill.
+    // Colors live in CSS (Main.css), keyed on [data-status].
+    const rows = document.querySelectorAll(".policy-data tr");
     const requirementCol = 1;
     const statusCol = 2;
     const criticalityCol = 3;
     for (let i = 0; i < rows.length; i++) {
         try {
-            if (rows[i].children[requirementCol].innerHTML.startsWith("[DELETED]")) {
-                rows[i].style.color = "var(--test-deleted-color)";
-                rows[i].style.background = "var(--test-other)";
-            }
-            else if (rows[i].children[statusCol].innerHTML.startsWith("Bug")){
-                rows[i].style.background = "var(--test-bug-color)";
-            }
-            else if (rows[i].children[statusCol].innerHTML === "Fail") {
-                rows[i].style.background = "var(--test-fail)";
-            }
-            else if (rows[i].children[statusCol].innerHTML === "Warning") {
-                rows[i].style.background = "var(--test-warning)";
-            }
-            else if (rows[i].children[statusCol].innerHTML === "Pass") {
-                rows[i].style.background = "var(--test-pass)";
-            }
-            else if (rows[i].children[statusCol].innerHTML === "Omitted") {
-                rows[i].style.background = "var(--test-other)";
-            }
-            else if (rows[i].children[statusCol].innerHTML === "Incorrect result") {
-                if (rows[i].children[criticalityCol].innerHTML === "Shall") {
-                    rows[i].style.background = "linear-gradient(to right, var(--test-fail), var(--test-pass))";
+            const cells = rows[i].children;
+            const statusCell = cells[statusCol];
+            if (!statusCell || rows[i].querySelector("th")) continue;
+            const status = statusCell.innerHTML.trim();
+            const criticality = cells[criticalityCol] ? cells[criticalityCol].innerHTML : "";
+            let state = null;
+            if (cells[requirementCol].innerHTML.startsWith("[DELETED]")) state = "deleted";
+            else if (status.startsWith("Bug")) state = "error";
+            else if (status === "Fail") state = "fail";
+            else if (status === "Warning") state = "warning";
+            else if (status === "Pass") state = "pass";
+            else if (status === "Omitted") state = "manual";
+            else if (status === "Incorrect result") state = "incorrect";
+            else if (criticality.includes("Not-Implemented") || criticality.includes("3rd Party")) state = "manual";
+            else if (status.includes("Error")) state = "error";
+            if (state) {
+                rows[i].dataset.status = state;
+                if (!statusCell.querySelector(".pill")) {
+                    const pill = document.createElement("span");
+                    pill.className = "pill pill-" + state;
+                    pill.innerHTML = statusCell.innerHTML;
+                    statusCell.innerHTML = "";
+                    statusCell.appendChild(pill);
                 }
-                else if (rows[i].children[criticalityCol].innerHTML === "Should") {
-                    rows[i].style.background = "linear-gradient(to right, var(--test-warning), var(--test-pass))";
-                }
-                else {
-                    // This should never happen
-                    console.log(`Unexpected criticality for incorrect result, ${rows[i].children[criticalityCol].innerHTML}.`);
-                }
-            }
-            else if (rows[i].children[criticalityCol].innerHTML.includes("Not-Implemented")) {
-                rows[i].style.background = "var(--test-other)";
-            }
-            else if (rows[i].children[criticalityCol].innerHTML.includes("3rd Party")) {
-                rows[i].style.background = "var(--test-other)";
-            }
-            else if (rows[i].children[statusCol].innerHTML.includes("Error")) {
-                rows[i].style.background = "var(--test-fail)";
-                rows[i].querySelectorAll('td')[statusCol].style.borderColor = "var(--border-color)";
-                rows[i].querySelectorAll('td')[statusCol].style.color = "var(--test-error-color)";
             }
         }
         catch (error) {

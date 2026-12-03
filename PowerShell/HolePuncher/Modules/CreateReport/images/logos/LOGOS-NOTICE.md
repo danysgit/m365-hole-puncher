@@ -6,3 +6,17 @@ branding guidelines. Used only to identify the Microsoft product each section co
 
 Entra ID, Power BI and Power Platform are SVG. Exchange, SharePoint, Teams and Defender are only published as PNG
 in that repo (Exchange/SharePoint/Teams 96x96; Defender 512x512). `build-logos.js` embeds them as data URIs so reports stay self-contained.
+
+## Versions used (checked against the repo's logos folder, 2026-12-03)
+
+Always use the newest version folder/file. Source paths under `logos/`:
+
+| File | Source path | Newer versions available? |
+|---|---|---|
+| aad.svg | entra-id/microsoft-entra-id-color-icon.svg | No (older: entra-id/azure-active-directory/2013-2023) |
+| exo.png | exchange/2019-current-full-color/exchange-96x96.png | No (2013-2019 sets are older) |
+| securitysuite.png | defender/defender-512.png | No (single version) |
+| sharepoint.png | sharepoint/2019-2025-full-color/sharepoint-96x96.png | No (2013-2019 is older; the "2025 unofficial" 1024px file is the same design, upscaled and unofficial) |
+| teams.png | teams/2019-2025-full-color/microsoft-teams-96x96.png | No (same as above) |
+| powerbi.svg | power-bi/powerbi-scalable.svg | No (2016-2020 / 2020-2025 folders are PNG sets of older/same design) |
+| powerplatform.svg | power-platform/powerplatform-scalable.svg | No (top-level is current; 2024-2025 folder is the older variant) |

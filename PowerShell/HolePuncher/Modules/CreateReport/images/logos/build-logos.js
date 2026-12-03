@@ -1,4 +1,5 @@
 // Regenerates the auto-generated product-logo block at the end of scripts/Utils.js
+// Sources/versions used for each file are recorded in LOGOS-NOTICE.md.
 // from the files in this folder. Run: node build-logos.js
 const fs = require('fs'), path = require('path');
 const files = { aad: 'aad.svg', exo: 'exo.png', powerbi: 'powerbi.svg', powerplatform: 'powerplatform.svg',

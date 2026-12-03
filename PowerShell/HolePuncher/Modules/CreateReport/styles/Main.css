@@ -1205,3 +1205,7 @@ button.btn-primary { border-radius: 8px; }
 .indicator-legend-title { flex: 0 0 auto; }
 a.control_group:link, a.control_group:visited, a.control_group:hover, a.control_group:active { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--muted); }
 a.control_group:hover { color: var(--unvisited-link-color); }
+
+/* product logos (Microsoft-owned; see images/logos/LOGOS-NOTICE.md) */
+img.product-logo { width: 1.35em; height: 1.35em; vertical-align: -0.25em; margin-right: .5em; object-fit: contain; display: inline-block; }
+h1 img.product-logo { width: 1.5em; height: 1.5em; margin-right: .45em; vertical-align: -0.3em; }

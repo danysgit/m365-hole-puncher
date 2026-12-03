@@ -1209,3 +1209,5 @@ a.control_group:hover { color: var(--unvisited-link-color); }
 /* product logos (Microsoft-owned; see images/logos/LOGOS-NOTICE.md) */
 img.product-logo { width: 1.35em; height: 1.35em; vertical-align: -0.25em; margin-right: .5em; object-fit: contain; display: inline-block; }
 h1 img.product-logo { width: 1.5em; height: 1.5em; margin-right: .45em; vertical-align: -0.3em; }
+img.product-logo.padded { width: 2.1em; height: 2.1em; margin: -.4em .25em -.4em -.35em; vertical-align: middle; }
+h1 img.product-logo.padded { width: 2.4em; height: 2.4em; }

@@ -116,6 +116,7 @@ const addProductLogos = () => {
         img.className = 'product-logo';
         img.alt = '';
         img.src = PRODUCT_LOGOS[key];
+        if (key === "exo" || key === "sharepoint" || key === "teams") img.classList.add("padded"); // PNGs ship with built-in transparent padding
         el.insertBefore(img, el.firstChild);
     };
     document.querySelectorAll('.kpi-card h3, a.individual_reports').forEach(el => add(el));

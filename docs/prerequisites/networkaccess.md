@@ -1,8 +1,8 @@
 # Network Access
 
-ScubaGear connects to Microsoft services over HTTPS (port 443) to read tenant configuration. If your organization restricts outbound traffic with a firewall, proxy, or secure web gateway, those services must be allowed.
+HolePuncher connects to Microsoft services over HTTPS (port 443) to read tenant configuration. If your organization restricts outbound traffic with a firewall, proxy, or secure web gateway, those services must be allowed.
 
-`Get-ScubaGearEndpointRest` lists the hosts for the products you assess, so you can copy them into an allow-list request. The list is read from the ScubaGear version you have installed, so it stays current as ScubaGear changes.
+`Get-ScubaGearEndpointRest` lists the hosts for the products you assess, so you can copy them into an allow-list request. The list is read from the HolePuncher version you have installed, so it stays current as HolePuncher changes.
 
 ## Listing the Hosts
 
@@ -50,9 +50,9 @@ With the default `Object` format, each result has the host, port, base URL, prod
 The list does not include:
 
 * Microsoft sign-in (Entra ID) hosts.
-* Hosts that are used only to install or update ScubaGear and its dependencies.
+* Hosts that are used only to install or update HolePuncher and its dependencies.
 
 > [!NOTE]
 > SharePoint admin hosts contain your tenant name. Without `-Domain`, the host appears as `<tenant>-admin.sharepoint.com`. Replace `<tenant>` with your tenant name or pass `-Domain`.
 
-Run the command again after you update ScubaGear. Hosts can be added or changed between releases.
+Run the command again after you update HolePuncher. Hosts can be added or changed between releases.

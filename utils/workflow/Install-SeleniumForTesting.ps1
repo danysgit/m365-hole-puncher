@@ -1,7 +1,7 @@
 function Install-SeleniumForTesting {
   <#
     .SYNOPSIS
-      Installs Selenium PowerShell module and Chrome driver for ScubaGear testing
+      Installs Selenium PowerShell module and Chrome driver for HolePuncher testing
   #>
 
   Write-Output 'Installing Selenium for testing...'

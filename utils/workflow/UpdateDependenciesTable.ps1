@@ -3,7 +3,7 @@
 param(
     [Parameter(Mandatory = $false)]
     [string]
-    $RequiredVersionsPath = './PowerShell/ScubaGear/RequiredVersions.ps1',
+    $RequiredVersionsPath = './PowerShell/HolePuncher/RequiredVersions.ps1',
 
     [Parameter(Mandatory = $false)]
     [string]

@@ -1,11 +1,11 @@
 function Set-ScubaGearVersionManifest {
     <#
     .Description
-    Replace ScubaGear module version in the ScubaGear.psd1 manifest.
+    Replace HolePuncher module version in the HolePuncher.psd1 manifest.
     .Functionality
     Internal
     #>
-    $ManifestPath = '.\PowerShell\ScubaGear\ScubaGear.psd1'
+    $ManifestPath = '.\PowerShell\HolePuncher\HolePuncher.psd1'
     $VersionRegex = "\'\d+\.\d+\.\d+\'"
     $PreviousVersion = ''
     (Get-Content -Path $ManifestPath) | ForEach-Object {
@@ -26,15 +26,15 @@ function Set-ScubaGearVersionManifest {
 function Set-ScubaGearVersionDoc {
     <#
     .Description
-    Replace ScubaGear module version in
+    Replace HolePuncher module version in
     ./docs/installation/github
     ./docs/installation/psgallery
     .Functionality
     Internal
     #>
     $GitHubDocPath = './docs/installation/github.md'
-    $ZipRegex = "ScubaGear-v\d+\.\d+\.\d+"
-    $ZipVerReplace = "ScubaGear-v${env:NEW_VERSION_NUMBER}"
+    $ZipRegex = "HolePuncher-v\d+\.\d+\.\d+"
+    $ZipVerReplace = "HolePuncher-v${env:NEW_VERSION_NUMBER}"
     (Get-Content -Path $GitHubDocPath) | ForEach-Object {
         $ZipVerMatch = $_ -match $ZipRegex
         if ($ZipVerMatch) {
@@ -63,7 +63,7 @@ function New-PRBody {
     <#
     .Description
     Create the Pull Request Body
-    From the ScubaGear PR template
+    From the HolePuncher PR template
     .Functionality
     Internal
     #>
@@ -74,10 +74,10 @@ function New-PRBody {
     $Testing = '<!-- see how your change affects other areas of the code, etc. -->'
     $RemoveHeader = '# <!-- Use the title to describe PR changes in the imperative mood --> #'
 
-    $NewDescription = "- This PR was create by a GitHub Action to bump ScubaGear's module version in the manifest and the README.`n" + `
+    $NewDescription = "- This PR was create by a GitHub Action to bump HolePuncher's module version in the manifest and the README.`n" + `
         "- Please fill out the rest of the template that the Action did not cover. `n"
-    $NewMotivation = "- Bump ScubaGear's module version to v${env:NEW_VERSION_NUMBER} before the next release`n"
-    $NewTesting = "- A human should still check if the version bumping was successful by running ScubaGear.`n"
+    $NewMotivation = "- Bump HolePuncher's module version to v${env:NEW_VERSION_NUMBER} before the next release`n"
+    $NewTesting = "- A human should still check if the version bumping was successful by running HolePuncher.`n"
 
     $PRTemplateContent = (Get-Content -Path $PRTemplatePath) | ForEach-Object {
         $DescriptionRegex = $_ -match $Description
@@ -175,7 +175,7 @@ function Test-ScubaGearVersionWorkflowInput {
 function Set-ScubaGearModuleVersion {
     <#
     .Description
-    This main function to bump ScubaGear's module version
+    This main function to bump HolePuncher's module version
     .Functionality
     Internal
     #>
@@ -196,12 +196,12 @@ function Set-ScubaGearModuleVersion {
     git config --global user.name "GitHub Action"
     git checkout -b $ScubaGearVersionBumpBranch
     git add .
-    git commit -m "Update ScubaGear version to ${env:NEW_VERSION_NUMBER}"
+    git commit -m "Update HolePuncher version to ${env:NEW_VERSION_NUMBER}"
     git push origin $ScubaGearVersionBumpBranch
     gh pr create `
         -B main `
         -H $ScubaGearVersionBumpBranch `
-        --title "Bump ScubaGear module version from v$($PreviousVersion) to v${env:NEW_VERSION_NUMBER}" `
+        --title "Bump HolePuncher module version from v$($PreviousVersion) to v${env:NEW_VERSION_NUMBER}" `
         --body "${PRTemplateContent}" `
         --label "version bump"
 }

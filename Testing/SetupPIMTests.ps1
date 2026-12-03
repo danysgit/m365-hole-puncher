@@ -42,7 +42,7 @@ $NewFailGlobalAdmin = "Printer Administrator"
 ###########################
 ###### Part 1 - Update the privilegedRoles array in ScubaConfigDefaults.json
 $ScriptDirectory = (Split-Path -Parent $MyInvocation.MyCommand.Definition)
-$ConfigJsonPath = Join-Path -Path $ScriptDirectory -ChildPath "..\PowerShell\ScubaGear\schemas\ScubaConfigDefaults.json" -Resolve
+$ConfigJsonPath = Join-Path -Path $ScriptDirectory -ChildPath "..\PowerShell\HolePuncher\schemas\ScubaConfigDefaults.json" -Resolve
 
 # Read the JSON file
 $ConfigJson = Get-Content -Path $ConfigJsonPath | ConvertFrom-Json
@@ -63,7 +63,7 @@ $ConfigJson | ConvertTo-Json -Depth 100 | Set-Content -Path $ConfigJsonPath -Enc
 
 ###########################
 ###### Part 2 - Update references to "Global Administrator" to the new fake global admin role in AADConfig.rego
-$RegoFilePath = Join-Path -Path $ScriptDirectory -ChildPath "..\PowerShell\ScubaGear\Rego\AADConfig.rego" -Resolve
+$RegoFilePath = Join-Path -Path $ScriptDirectory -ChildPath "..\PowerShell\HolePuncher\Rego\AADConfig.rego" -Resolve
 
 # Read the rego file
 $RegoContent = Get-Content -Path $RegoFilePath -Raw

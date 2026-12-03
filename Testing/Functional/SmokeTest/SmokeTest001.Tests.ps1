@@ -43,7 +43,7 @@ param (
     $AppId
 )
 
-$ScubaModulePath = Join-Path -Path $PSScriptRoot -ChildPath "../../../PowerShell/ScubaGear/ScubaGear.psd1"
+$ScubaModulePath = Join-Path -Path $PSScriptRoot -ChildPath "../../../PowerShell/HolePuncher/HolePuncher.psd1"
 Import-Module $ScubaModulePath
 
 Describe "Smoke Test: Generate Output" {
@@ -80,7 +80,7 @@ Describe "Smoke Test: Generate Output" {
                 Should -Be $true
         }
     }
-    Context "Verify exported functions for ScubaGear module" {
+    Context "Verify exported functions for HolePuncher module" {
         BeforeAll{
             [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseDeclaredVarsMoreThanAssignments', 'ScubaGearExportedFunctions',
             Justification = 'Variable is used in another scope')]
@@ -94,7 +94,7 @@ Describe "Smoke Test: Generate Output" {
             )
             [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseDeclaredVarsMoreThanAssignments', 'ExportedCommands',
             Justification = 'Variable is used in another scope')]
-            $ExportedCommands = (Get-Module -Name ScubaGear).ExportedCommands
+            $ExportedCommands = (Get-Module -Name HolePuncher).ExportedCommands
         }
         It "Is <_> exported?" -ForEach $ScubaGearExportedFunctions {
             $ExportedCommands | Should -Contain $_
@@ -102,21 +102,21 @@ Describe "Smoke Test: Generate Output" {
     }
     Context "Verify Copy* exported commands" -ForEach @(
         @{Command='Copy-SCuBABaselineDocument'; CopiedFiles=@(
-            (Join-Path -Path $env:USERPROFILE -ChildPath "ScubaGear/aad.md"),
-            (Join-Path -Path $env:USERPROFILE -ChildPath "ScubaGear/securitysuite.md"),
-            (Join-Path -Path $env:USERPROFILE -ChildPath "ScubaGear/exo.md"),
-            (Join-Path -Path $env:USERPROFILE -ChildPath "ScubaGear/powerbi.md"),
-            (Join-Path -Path $env:USERPROFILE -ChildPath "ScubaGear/powerplatform.md"),
-            (Join-Path -Path $env:USERPROFILE -ChildPath "ScubaGear/sharepoint.md"),
-            (Join-Path -Path $env:USERPROFILE -ChildPath "ScubaGear/teams.md")
+            (Join-Path -Path $env:USERPROFILE -ChildPath "HolePuncher/aad.md"),
+            (Join-Path -Path $env:USERPROFILE -ChildPath "HolePuncher/securitysuite.md"),
+            (Join-Path -Path $env:USERPROFILE -ChildPath "HolePuncher/exo.md"),
+            (Join-Path -Path $env:USERPROFILE -ChildPath "HolePuncher/powerbi.md"),
+            (Join-Path -Path $env:USERPROFILE -ChildPath "HolePuncher/powerplatform.md"),
+            (Join-Path -Path $env:USERPROFILE -ChildPath "HolePuncher/sharepoint.md"),
+            (Join-Path -Path $env:USERPROFILE -ChildPath "HolePuncher/teams.md")
         )},
         @{Command='Copy-SCuBASampleConfigFile'; CopiedFiles=@(
-            (Join-Path -Path $env:USERPROFILE -ChildPath "ScubaGear/samples/config-files/full_config.yaml"),
-            (Join-Path -Path $env:USERPROFILE -ChildPath "ScubaGear/samples/config-files/scuba_compliance.yaml"),
-            (Join-Path -Path $env:USERPROFILE -ChildPath "ScubaGear/samples/config-files/sample_config.json")
+            (Join-Path -Path $env:USERPROFILE -ChildPath "HolePuncher/samples/config-files/full_config.yaml"),
+            (Join-Path -Path $env:USERPROFILE -ChildPath "HolePuncher/samples/config-files/scuba_compliance.yaml"),
+            (Join-Path -Path $env:USERPROFILE -ChildPath "HolePuncher/samples/config-files/sample_config.json")
         )},
         @{Command='Copy-SCuBASampleReport'; CopiedFiles=@(
-            (Join-Path -Path $env:USERPROFILE -ChildPath "ScubaGear/samples/reports/BaselineReports.html")
+            (Join-Path -Path $env:USERPROFILE -ChildPath "HolePuncher/samples/reports/BaselineReports.html")
         )}
     ){
         It "Validate call to <Command>" {

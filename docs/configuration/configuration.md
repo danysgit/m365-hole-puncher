@@ -1,10 +1,10 @@
-# ScubaGear Configuration File
+# HolePuncher Configuration File
 
-ScubaGear allows users to specify most of the `Invoke-SCuBA` cmdlet [parameters](parameters.md) in a configuration file. The path of the file is specified by the `-ConfigFilePath` parameter, and its contents can be formatted as YAML or JSON. Important details about executing ScubaGear with a configuration file are listed below.
+HolePuncher allows users to specify most of the `Invoke-SCuBA` cmdlet [parameters](parameters.md) in a configuration file. The path of the file is specified by the `-ConfigFilePath` parameter, and its contents can be formatted as YAML or JSON. Important details about executing HolePuncher with a configuration file are listed below.
 
-- Executing ScubaGear with a modified configuration file is required to pass or omit specific ScubaGear policy checks. See [SCuBA Compliance Configuration](#scuba-compliance-configuration) and the associated sample configuration file for details.
+- Executing HolePuncher with a modified configuration file is required to pass or omit specific HolePuncher policy checks. See [SCuBA Compliance Configuration](#scuba-compliance-configuration) and the associated sample configuration file for details.
 
-- The configuration file allows users to add additional fields to embed within the ScubaGear output JSON for supplemental metadata purposes.
+- The configuration file allows users to add additional fields to embed within the HolePuncher output JSON for supplemental metadata purposes.
 
 - The configuration files use the Pascal case convention for variables, and their names are consistent with the parameters.
 
@@ -12,32 +12,32 @@ ScubaGear allows users to specify most of the `Invoke-SCuBA` cmdlet [parameters]
 > When a parameter is specified on both the command line and the configuration file, the parameter value provided on the command line has precedence and the configuration file value will be disregarded.
 
 > [!TIP]
-> It is highly recommended to use the **[Configuration UI](scubaconfigapp.md)** to create and manage ScubaGear configuration files. The UI provides an interactive experience that reduces the risk of errors and makes it easy to configure exclusions, annotations, and omissions without manually editing YAML.
+> It is highly recommended to use the **[Configuration UI](scubaconfigapp.md)** to create and manage HolePuncher configuration files. The UI provides an interactive experience that reduces the risk of errors and makes it easy to configure exclusions, annotations, and omissions without manually editing YAML.
 
 ## Sample Configuration Files
 
-[Sample config files](../../PowerShell/ScubaGear/Sample-Config-Files) are available in the repo. Several of these sample config files are explained in more detail in the sections below.
+[Sample config files](../../PowerShell/HolePuncher/Sample-Config-Files) are available in the repo. Several of these sample config files are explained in more detail in the sections below.
 
 ### SCuBA Compliance Configuration
 
-The [SCuBA compliance](../../PowerShell/ScubaGear/Sample-Config-Files/scuba_compliance.yaml) example config file is the **recommended starting point** for organizations seeking to meet SCuBA compliance checks. This configuration file contains:
+The [SCuBA compliance](../../PowerShell/HolePuncher/Sample-Config-Files/scuba_compliance.yaml) example config file is the **recommended starting point** for organizations seeking to meet SCuBA compliance checks. This configuration file contains:
 
 - Essential parameters for SCuBA baseline compliance
 - Fields for adding conditional access policy exceptions
-- Fields for omitting ScubaGear policy checks with proper rationale
+- Fields for omitting HolePuncher policy checks with proper rationale
 - Additional organizational documentation fields
 - Examples of exclusions, annotations, and omissions
 
-Users are highly encouraged to read all the configuration file documentation sections to understand what each field is for and to modify those fields to successfully pass ScubaGear's SCuBA baseline compliance checks.
+Users are highly encouraged to read all the configuration file documentation sections to understand what each field is for and to modify those fields to successfully pass HolePuncher's SCuBA baseline compliance checks.
 
-This configuration file includes the additional `OrgName` and `OrgUnitName` fields for documenting the organization and organizational subunit owner of the M365 tenant ScubaGear is running against.
+This configuration file includes the additional `OrgName` and `OrgUnitName` fields for documenting the organization and organizational subunit owner of the M365 tenant HolePuncher is running against.
 
 ```yaml
 OrgName: Department of Example
 OrgUnitName: Subdepartment of Example
 ```
 
-ScubaGear can be invoked with this config file:
+HolePuncher can be invoked with this config file:
 
 ```powershell
 # Invoke with SCuBA compliance config
@@ -46,7 +46,7 @@ Invoke-SCuBA -ConfigFilePath scuba_compliance.yaml
 
 ### Full Configuration Reference
 
-The [full config file](../../PowerShell/ScubaGear/Sample-Config-Files/full_config.yaml) shows **all available parameters** supported by ScubaGear specified in the config file. This serves as a complete reference for all possible configuration options. Any parameter may be commented out - if not specified or commented out, ScubaGear will supply the default value unless overridden on the command line.
+The [full config file](../../PowerShell/HolePuncher/Sample-Config-Files/full_config.yaml) shows **all available parameters** supported by HolePuncher specified in the config file. This serves as a complete reference for all possible configuration options. Any parameter may be commented out - if not specified or commented out, HolePuncher will supply the default value unless overridden on the command line.
 
 **Note**: Default values do not apply to authentication parameters (Organization, AppID, CertificateThumbprint).
 
@@ -66,7 +66,7 @@ ProductNames: ['aad', 'securitysuite', 'exo']
 
 ### Non-Interactive Authentication
 
-For automated or unattended execution, you can configure ScubaGear to use service principal authentication by adding the **Organization**, **App ID**, and **Certificate Thumbprint** parameters to your configuration file. This method is ideal for scheduled assessments or CI/CD pipelines.
+For automated or unattended execution, you can configure HolePuncher to use service principal authentication by adding the **Organization**, **App ID**, and **Certificate Thumbprint** parameters to your configuration file. This method is ideal for scheduled assessments or CI/CD pipelines.
 
 **Important**: The certificate's private key must be available in the certificate store, and config files with sensitive authentication data should be protected appropriately.
 
@@ -94,24 +94,24 @@ For more details on setting up service principal authentication, see the [Non-In
 
 ## Generate Configuration Files
 
-ScubaGear provides two methods for creating configuration files: a command-line utility and a graphical user interface.
+HolePuncher provides two methods for creating configuration files: a command-line utility and a graphical user interface.
 
 ### Method 1: Configuration UI (Recommended)
 
-The **Configuration UI** provides an intuitive graphical interface for creating and managing ScubaGear configuration files:
+The **Configuration UI** provides an intuitive graphical interface for creating and managing HolePuncher configuration files:
 
 ```powershell
 # Launch the Configuration UI
 Start-SCuBAConfigApp
 ```
 
-This is the **recommended method** for users who prefer visual interfaces or are new to ScubaGear configuration.
+This is the **recommended method** for users who prefer visual interfaces or are new to HolePuncher configuration.
 
 For complete documentation on using the Configuration UI, see the [Configuration UI Guide](scubaconfigapp.md).
 
 ### Method 2: Command-Line Generation (Cross-platform)
 
-The Configuration UI currently supports Windows only. On macOS and Linux, use the `New-SCuBAConfig` cmdlet to generate a template configuration file called `SampleConfig.yaml`. The template is built from the current ScubaGear baselines, so it automatically includes the configurable exclusion sections for the products you specify:
+The Configuration UI currently supports Windows only. On macOS and Linux, use the `New-SCuBAConfig` cmdlet to generate a template configuration file called `SampleConfig.yaml`. The template is built from the current HolePuncher baselines, so it automatically includes the configurable exclusion sections for the products you specify:
 
 ```powershell
 # Create an empty config file
@@ -129,10 +129,9 @@ The generated file can then be manually edited to add your specific configuratio
 
 ## Annotate Policies
 
-ScubaGear supports annotating results for individual policies. Annotated policies will be shown in the HTML with the
+HolePuncher supports annotating results for individual policies. Annotated policies will be shown in the HTML with the
 annotation appended to the details column. Annotated policies are intended to:
-- Document action plans for any failed controls. ScubaGear will output a warning for any failing controls that are not
-documented in the config file, though this warning can be silenced with the `-SilenceBODWarnings` flag.
+- Document action plans for any failed controls.
 - Help contextualize results
 - Allow users to identify incorrect results
 
@@ -160,11 +159,11 @@ For each annotated policy, the config file allows you to indicate the following:
 
 ## Omit Policies
 
-In some cases, it may be appropriate to omit specific policies from ScubaGear evaluation. For example:
-- When a policy is implemented by a third-party service that ScubaGear does not audit
+In some cases, it may be appropriate to omit specific policies from HolePuncher evaluation. For example:
+- When a policy is implemented by a third-party service that HolePuncher does not audit
 - When a policy is not applicable to your organization (e.g., policy MS.EXO.4.3v1 is only applicable to federal, executive branch, departments and agencies)
 
-The `OmitPolicy` top-level key allows the user to specify the policies that should be omitted from the ScubaGear report. Omitted policies will show up as "Omitted" in the HTML report and will be colored gray. Omitting policies must only be done if the omissions are approved within an organization's security risk management process. **Exercise care when omitting policies because this can inadvertently introduce blind spots when assessing your system.**
+The `OmitPolicy` top-level key allows the user to specify the policies that should be omitted from the HolePuncher report. Omitted policies will show up as "Omitted" in the HTML report and will be colored gray. Omitting policies must only be done if the omissions are approved within an organization's security risk management process. **Exercise care when omitting policies because this can inadvertently introduce blind spots when assessing your system.**
 
 Example policy omissions configuration:
 
@@ -178,7 +177,7 @@ OmitPolicy:
 ```
 
 For each omitted policy, the config file allows you to indicate the following:
-- `Rationale`: The reason the policy should be omitted from the report. This value will be displayed in the "Details" column of the report. ScubaGear will output a warning if no rationale is provided.
+- `Rationale`: The reason the policy should be omitted from the report. This value will be displayed in the "Details" column of the report. HolePuncher will output a warning if no rationale is provided.
 - `Expiration`: Optional. A date after which the policy should no longer be omitted from the report. The expected format is yyyy-mm-dd.
 
 ## Product-specific Configuration
@@ -192,7 +191,7 @@ Under a product key, there can be policy keys that provide configuration values 
 
 ### Entra ID Configuration
 
-The ScubaGear configuration file provides the capability to exclude specific users, groups, applications, or guest user types from some of the Entra ID policy checks. For example, a user could exclude emergency access accounts from some of the policy checks. Exclusions must only be used if they are approved within an organization's security risk acceptance process. **Exclusions can introduce grave risks to your system and must be managed carefully**.
+The HolePuncher configuration file provides the capability to exclude specific users, groups, applications, or guest user types from some of the Entra ID policy checks. For example, a user could exclude emergency access accounts from some of the policy checks. Exclusions must only be used if they are approved within an organization's security risk acceptance process. **Exclusions can introduce grave risks to your system and must be managed carefully**.
 
 Example Entra ID configuration:
 
@@ -311,9 +310,9 @@ RoleExclusions are supported for the following policies:
 
 ### Security Suite Configuration
 
-The M365 Secure Configuration Security Suite Baseline includes several policies that help ensure an organization has configured protections for sensitive accounts and domains. The ScubaGear configuration file can be used along with policy-specific variables to inform the ScubaGear assessment checks which accounts and domains the organization considers sensitive.
+The M365 Secure Configuration Security Suite Baseline includes several policies that help ensure an organization has configured protections for sensitive accounts and domains. The HolePuncher configuration file can be used along with policy-specific variables to inform the HolePuncher assessment checks which accounts and domains the organization considers sensitive.
 
-All Security Suite related policy-specific variables are found under the `SecuritySuite` configuration namespace key within the ScubaGear configuration file. SecuritySuite policy items with associated configuration variables are:
+All Security Suite related policy-specific variables are found under the `SecuritySuite` configuration namespace key within the HolePuncher configuration file. SecuritySuite policy items with associated configuration variables are:
 
 - MS.SECURITYSUITE.2.1v1
 - MS.SECURITYSUITE.2.3v1
@@ -347,7 +346,7 @@ The policy `MS.SECURTIYSUITE.2.3v1` supports a variable called `PartnerDomains` 
 
 ### Exchange Online Configuration
 
-The ScubaGear configuration file provides the capability to exclude specific domains from the MS.EXO.1.1v2 policy check.
+The HolePuncher configuration file provides the capability to exclude specific domains from the MS.EXO.1.1v2 policy check.
 
 #### Automatic Forwarding to Remote Domains
 
@@ -372,4 +371,4 @@ Using anchors and aliases is optional, but supports reuse in a way that allows f
 
 ## Muting the Version Check Warnings
 
-To prevent ScubaGear from trying to determine if a newer release is available and emitting a warning at import time, set the environment variable `SCUBAGEAR_SKIP_VERSION_CHECK` to any non-whitespace value.
+To prevent HolePuncher from trying to determine if a newer release is available and emitting a warning at import time, set the environment variable `SCUBAGEAR_SKIP_VERSION_CHECK` to any non-whitespace value.

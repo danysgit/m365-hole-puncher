@@ -30,7 +30,7 @@ jobs:
         shell: pwsh
         run: |
           # Run the generation script with validation and output to schema folder
-          .\utils\workflow\Generate-ScubaBaseline.ps1 -OutputPath "PowerShell/ScubaGear/schemas/ScubaBaselines.json" -Validate
+          .\utils\workflow\Generate-ScubaBaseline.ps1 -OutputPath "PowerShell/HolePuncher/schemas/ScubaBaselines.json" -Validate
 
           Write-Output "`nGeneration complete!"
 
@@ -39,7 +39,7 @@ jobs:
         shell: pwsh
         run: |
           # Check if ScubaBaselines.json was modified
-          $status = git status --porcelain PowerShell/ScubaGear/schemas/ScubaBaselines.json
+          $status = git status --porcelain PowerShell/HolePuncher/schemas/ScubaBaselines.json
           if ($status) {
             Write-Output "ScubaBaselines.json has been modified"
             "has_changes=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
@@ -55,7 +55,7 @@ jobs:
           Write-Output "Committing updated ScubaBaselines.json"
 
           # Add the generated file
-          git add PowerShell/ScubaGear/schemas/ScubaBaselines.json
+          git add PowerShell/HolePuncher/schemas/ScubaBaselines.json
 
           # Commit with descriptive message
           git commit -m "Auto-generate ScubaBaselines.json from markdown baselines

@@ -1,4 +1,4 @@
-using module '..\..\..\PowerShell\ScubaGear\Modules\ScubaConfig\ScubaConfig.psm1'
+using module '..\..\..\PowerShell\HolePuncher\Modules\ScubaConfig\ScubaConfig.psm1'
 
 <#
     .SYNOPSIS
@@ -111,10 +111,10 @@ BeforeDiscovery {
 
 BeforeAll {
     # Import commonly used modules like Connection and Selenium for functional tests.
-    $ScubaModulePath = Join-Path -Path $PSScriptRoot -ChildPath "../../../PowerShell/ScubaGear/Modules"
-    $ScubaModule = Join-Path -Path $ScubaModulePath -ChildPath "../ScubaGear.psd1"
+    $ScubaModulePath = Join-Path -Path $PSScriptRoot -ChildPath "../../../PowerShell/HolePuncher/Modules"
+    $ScubaModule = Join-Path -Path $ScubaModulePath -ChildPath "../HolePuncher.psd1"
     $ConnectionModule = Join-Path -Path $ScubaModulePath -ChildPath "Connection/Connection.psm1"
-    $ConnectHelpersPath = Join-Path -Path $PSScriptRoot -ChildPath "../../../PowerShell/ScubaGear/Modules/Connection/ConnectHelpers.psm1"
+    $ConnectHelpersPath = Join-Path -Path $PSScriptRoot -ChildPath "../../../PowerShell/HolePuncher/Modules/Connection/ConnectHelpers.psm1"
     Import-Module $ScubaModule
     Import-Module $ConnectionModule
     Import-Module $ConnectHelpersPath
@@ -140,7 +140,7 @@ BeforeAll {
     # SharePoint functional tests: acquire SPO REST token for precondition Set-SPOTenant calls.
     # which is visible to functions dot-sourced from FunctionalTestUtils.ps1.
     if ($ProductName -eq "sharepoint") {
-        $SPOHelperPath = Join-Path -Path $PSScriptRoot -ChildPath "../../../PowerShell/ScubaGear/Modules/Providers/ProviderHelpers/SPORestHelper.psm1"
+        $SPOHelperPath = Join-Path -Path $PSScriptRoot -ChildPath "../../../PowerShell/HolePuncher/Modules/Providers/ProviderHelpers/SPORestHelper.psm1"
         Import-Module $SPOHelperPath -Force
         $DomainPrefix = $TenantDomain.Split(".")[0]
         $script:SPOAdminUrl = "https://$DomainPrefix-admin.sharepoint.com"
@@ -163,7 +163,7 @@ BeforeAll {
     # Must be in BeforeAll (not InModuleScope) so $script: refers to this file's scope,
     # which is visible to functions dot-sourced from FunctionalTestUtils.ps1.
     if ($ProductName -eq "powerplatform") {
-        $PPHelperPath = Join-Path -Path $PSScriptRoot -ChildPath "../../../PowerShell/ScubaGear/Modules/Providers/ProviderHelpers/PowerPlatformRestHelper.psm1"
+        $PPHelperPath = Join-Path -Path $PSScriptRoot -ChildPath "../../../PowerShell/HolePuncher/Modules/Providers/ProviderHelpers/PowerPlatformRestHelper.psm1"
         Import-Module $PPHelperPath -Force
         $script:PPBaseUrl = Get-PowerPlatformBaseUrl
         $PPScope = Get-PowerPlatformScope
@@ -186,7 +186,7 @@ BeforeAll {
     # Must be in BeforeAll (not InModuleScope) so $script: refers to this file's scope,
     # which is visible to functions dot-sourced from FunctionalTestUtils.ps1.
     if ($ProductName -eq "teams") {
-        $TeamsHelperPath = Join-Path -Path $PSScriptRoot -ChildPath "../../../PowerShell/ScubaGear/Modules/Providers/ProviderHelpers/TeamsRestHelper.psm1"
+        $TeamsHelperPath = Join-Path -Path $PSScriptRoot -ChildPath "../../../PowerShell/HolePuncher/Modules/Providers/ProviderHelpers/TeamsRestHelper.psm1"
         Import-Module $TeamsHelperPath -Force
         $script:TeamsBaseUrl = Get-TeamsBaseUrl
         $TeamsScope = Get-TeamsScope
@@ -209,7 +209,7 @@ BeforeAll {
     # Must be in BeforeAll (not InModuleScope) so $script: refers to this file's scope,
     # which is visible to functions dot-sourced from FunctionalTestUtils.ps1.
     if ($ProductName -eq "powerbi") {
-        $PBIHelperPath = Join-Path -Path $PSScriptRoot -ChildPath "../../../PowerShell/ScubaGear/Modules/Providers/ProviderHelpers/PowerBIRestHelper.psm1"
+        $PBIHelperPath = Join-Path -Path $PSScriptRoot -ChildPath "../../../PowerShell/HolePuncher/Modules/Providers/ProviderHelpers/PowerBIRestHelper.psm1"
         Import-Module $PBIHelperPath -Force
         $script:PBIBaseUrl = Get-PowerBIBaseUrl
         $PBIScope = Get-PowerBIScope
@@ -265,15 +265,15 @@ BeforeAll {
         $ExecutionProductName = $ProductName
         if (-not [string]::IsNullOrEmpty($Thumbprint))
         {
-            Invoke-SCuBA -CertificateThumbPrint $Thumbprint -AppId $AppId -Organization $TenantDomain -Productnames $ExecutionProductName -OutPath . -Quiet -KeepIndividualJSON -SilenceBODWarnings
+            Invoke-SCuBA -CertificateThumbPrint $Thumbprint -AppId $AppId -Organization $TenantDomain -Productnames $ExecutionProductName -OutPath . -Quiet -KeepIndividualJSON
         }
         else {
             if ($ProductName -eq 'exo') {
                 # Keep the interactive session so the run does not sign in again for every policy.
-                Invoke-SCuBA -Productnames $ExecutionProductName -OutPath . -DisconnectOnExit:$false -Quiet -KeepIndividualJSON -SilenceBODWarnings
+                Invoke-SCuBA -Productnames $ExecutionProductName -OutPath . -DisconnectOnExit:$false -Quiet -KeepIndividualJSON
             }
             else {
-                Invoke-SCuBA -Login $false -Productnames $ExecutionProductName -OutPath . -Quiet -KeepIndividualJSON -SilenceBODWarnings
+                Invoke-SCuBA -Login $false -Productnames $ExecutionProductName -OutPath . -Quiet -KeepIndividualJSON
             }
         }
     }
@@ -348,7 +348,7 @@ Describe "Policy Checks for <ProductName>" {
 
                 # Call Scuba cached with the modified provider JSON as an input which gets passed to Rego
                 $ExecutionProductName = $ProductName
-                Invoke-SCuBACached -Productnames $ExecutionProductName -ExportProvider $false -OutPath "$script:OutputFolder" -OutProviderFileName 'ModifiedProviderSettingsExport' -Quiet -KeepIndividualJSON -SilenceBODWarnings
+                Invoke-SCuBACached -Productnames $ExecutionProductName -ExportProvider $false -OutPath "$script:OutputFolder" -OutProviderFileName 'ModifiedProviderSettingsExport' -Quiet -KeepIndividualJSON
 
                 # Save the ModifiedProviderSettingsExport so that it can be referenced during dev testing of functional test scenarios
                 $SavedModifiedProviderFileName = "ModifiedProviderSettingsExport-{0}-{1}.json" -f (Get-Date -Format "yyyyMMdd_HHmmss_fff"), [guid]::NewGuid()

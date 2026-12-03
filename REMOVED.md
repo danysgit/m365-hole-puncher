@@ -27,14 +27,30 @@ cisagov/ScubaGear at commit dfbaa89 (CC0).
 - The `scuba-to-nist-sp-800-53-r5-fedramp-high.csv` mapping file is kept
   (NIST control mapping is still useful).
 
-## Judgment calls / still present (decide later)
-- `-SilenceBODWarnings`, the Orchestrator OrgName BOD warning, the CreateReport
-  "BOD 25-01 Requirement" indicator and CSS, and the New-ReleaseNotes BOD sections.
+## 3. BOD-specific features (removed)
+- `-SilenceBODWarnings` parameter (Orchestrator, schema, ScubaConfigApp, docs, tests),
+  the OrgName BOD warning and the undocumented-failures warning.
+- The report "BOD 25-01 Requirement" indicator and its CSS.
+- The BOD 25-01 sections in `utils/workflow/New-ReleaseNotes.ps1`.
+
+## 4. Rebrand to "Hole Puncher for Microsoft 365"
+- Module/folder/manifest renamed ScubaGear -> HolePuncher (`PowerShell/HolePuncher/HolePuncher.psd1`).
+  Internal function names (e.g. `Get-ScubaGearContext`) and `Invoke-SCuBA` are unchanged;
+  `Invoke-HolePuncher` and `Invoke-HolePuncherCached` aliases were added.
+- CISA logo, CISA/SCuBA links and agency wording removed from the HTML report templates.
+  Baseline titles now read "Hole Puncher M365 Secure Configuration ... Baseline".
+- Parent report gained a branded cover and an executive summary (per-product
+  pass/warning/fail/manual counts and top risks).
+- NOTICE still credits CISA ScubaGear (CC0).
+
+## Still present
 - The DMARC policy that reports to a dhs.gov mailbox (MS.EXO.4.3 etc.) is kept;
-  its note now says it is optional via OmitPolicy.
+  its note says it is optional via OmitPolicy.
 - Government license SKUs remain in `MicrosoftLicenseToProductNameMappings.csv`.
-- Baseline titles still read "CISA M365 Secure Configuration Baseline" (no rebrand yet).
-- Sample-Reports still show some BOD columns; CreateReportStubs fixtures untouched.
+- The FedRAMP-named NIST mapping CSV is kept.
+- Sample-Reports (older output) may still show some old BOD/CISA values; CreateReportStubs fixtures untouched.
+- Factual citations of CISA publications inside baselines are kept.
+- Update-from-PSGallery/GitHub helpers still point at upstream-style sources and are not meaningful for this private fork.
 - The Windows-only WPF ScubaConfigApp changes could not be run on macOS.
 
 ## Test status

@@ -3,16 +3,16 @@ BeforeDiscovery {
     Import-Module (Join-Path -Path $PSScriptRoot -ChildPath $ImportPath) -Function Set-ScubaGearVersionManifest -Force
 }
 
-Describe "Check ScubaGear manifest location" {
+Describe "Check HolePuncher manifest location" {
     It "Should exist" {
         [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseDeclaredVarsMoreThanAssignments', 'ManifestPath')]
-        $ManifestPath = Join-Path -Path $PSScriptRoot -ChildPath "../../../PowerShell/ScubaGear/ScubaGear.psd1"
+        $ManifestPath = Join-Path -Path $PSScriptRoot -ChildPath "../../../PowerShell/HolePuncher/HolePuncher.psd1"
         {Test-Path $MantifestPath} | Should -Be $true
     }
 }
 
 # Sanity check test
-Describe 'Make the ScubaGear Manifest Version change' {
+Describe 'Make the HolePuncher Manifest Version change' {
     InModuleScope Set-ScubaGearModuleVersion {
         It 'should not crash' {
             Mock -CommandName Get-Content {}

@@ -1,6 +1,6 @@
 # Uninstall
 
-To uninstall ScubaGear, follow these steps:
+To uninstall HolePuncher, follow these steps:
 
 * Run the `UninstallModules.ps1` script in the `utils` folder to remove the modules that were installed.
 
@@ -9,11 +9,11 @@ To uninstall ScubaGear, follow these steps:
 .\UninstallModules.ps1
 ```
 
-* Uninstall ScubaGear itself.
+* Uninstall HolePuncher itself.
 
 ```powershell
-# Uninstall ScubaGear
-Uninstall-Module -Name ScubaGear 
+# Uninstall HolePuncher
+Uninstall-Module -Name HolePuncher 
 ```
 
 * Uninstall OPA by deleting the `.scubagear` folder in the user's home directory.
@@ -23,4 +23,4 @@ Uninstall-Module -Name ScubaGear
 Remove-Item C:\Users\johndoe\.scubagear
 ```
 
-* If ScubaGear was [downloaded from GitHub](github.md), delete the ScubaGear folder that was extracted from the zip file.
+* If HolePuncher was [downloaded from GitHub](github.md), delete the HolePuncher folder that was extracted from the zip file.

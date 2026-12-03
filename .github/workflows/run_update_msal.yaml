@@ -67,7 +67,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
           git switch -c $branch
-          git add --force PowerShell/ScubaGear/RequiredVersions.ps1
+          git add --force PowerShell/HolePuncher/RequiredVersions.ps1
           git commit -m "Update pinned MSAL dependencies to $env:LATEST_VERSION"
           git push origin $branch
 

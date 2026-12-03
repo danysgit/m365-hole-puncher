@@ -2,7 +2,7 @@
 
 <#
 .SYNOPSIS
-    Functions for generating ScubaGear GitHub release notes.
+    Functions for generating HolePuncher GitHub release notes.
 .DESCRIPTION
     Extracted from the Build and Draft Release workflow so the notes
     logic can be unit tested and reused without living in YAML.
@@ -77,7 +77,7 @@ function Invoke-GitHubApi {
 
     $Headers = @{
         Accept     = 'application/vnd.github+json'
-        'User-Agent' = 'ScubaGear-New-ReleaseNotes'
+        'User-Agent' = 'HolePuncher-New-ReleaseNotes'
     }
     if (-not [string]::IsNullOrWhiteSpace($env:GITHUB_TOKEN)) {
         $Headers['Authorization'] = "Bearer $($env:GITHUB_TOKEN)"
@@ -402,7 +402,7 @@ function Format-ReleaseNotesSection {
 function Format-ReleaseNotesBaselinesSection {
     <#
     .SYNOPSIS
-        Formats the Baselines section, including BOD 25-01 placeholders.
+        Formats the Baselines section.
     #>
     [CmdletBinding()]
     param(
@@ -420,8 +420,6 @@ function Format-ReleaseNotesBaselinesSection {
         $Repository
     )
 
-    $BodConfigurationsUrl =
-        'https://www.cisa.gov/resources-tools/services/bod-25-01-implementing-secure-practices-cloud-services-required-configurations'
     $BaselineIssuesUrl = New-GitHubIssuesSearchUrl `
         -Owner $Owner `
         -Repository $Repository `
@@ -431,23 +429,7 @@ function Format-ReleaseNotesBaselinesSection {
     @(
         '## Baselines',
         '',
-        '### BOD 25-01 required configuration policy changes',
-        '',
-        "This section lists baseline policy changes that affect current [BOD 25-01 Required Configurations]($BodConfigurationsUrl).",
-        '',
-        '#### Additions',
-        '',
-        'No new required configuration policies added in this release.',
-        '',
-        '#### Removals',
-        '',
-        '_Move BOD 25-01 policy removals here before publishing._',
-        '',
-        '#### Updates',
-        '',
-        '_Move BOD 25-01 policy version updates here before publishing._',
-        '',
-        '### Other baseline changes',
+        '### Baseline changes',
         ''
     ) | ForEach-Object { $Lines.Add($_) | Out-Null }
 

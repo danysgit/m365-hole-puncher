@@ -12,7 +12,7 @@ Current Schema Version: **1.0.0**
 
 ## File Location
 
-- **Path in Repository**: `PowerShell/ScubaGear/schemas/ScubaBaselines.json`
+- **Path in Repository**: `PowerShell/HolePuncher/schemas/ScubaBaselines.json`
 - **Available in**: 
   - GitHub releases (attached as release asset)
   - PowerShell Gallery package (included in module distribution)
@@ -125,7 +125,7 @@ Each policy object represents a single security baseline control:
     }
   ],
   "licenseRequirements": ["Azure AD Premium P1"],
-  "link": "https://github.com/cisagov/ScubaGear/...",
+  "link": "https://github.com/danysgit/m365-hole-puncher/...",
   "badges": [
     {
       "title": "MS.AAD.1.1v1",
@@ -255,7 +255,7 @@ Basic validation ensures:
 
 ```powershell
 # Load the baseline
-$baseline = Get-Content "PowerShell/ScubaGear/schemas/ScubaBaselines.json" | ConvertFrom-Json
+$baseline = Get-Content "PowerShell/HolePuncher/schemas/ScubaBaselines.json" | ConvertFrom-Json
 
 # Access a specific product
 $aadPolicies = $baseline.baselines.aad
@@ -277,7 +277,7 @@ $criticalPolicies = $baseline.baselines.aad | Where-Object {
 import json
 
 # Load the baseline
-with open('PowerShell/ScubaGear/schemas/ScubaBaselines.json', 'r') as f:
+with open('PowerShell/HolePuncher/schemas/ScubaBaselines.json', 'r') as f:
     baseline = json.load(f)
 
 # Get all products
@@ -291,7 +291,7 @@ securitysuite_policies = [p for p in baseline['baselines']['securitysuite']
 ### JavaScript/TypeScript
 
 ```typescript
-import baseline from './PowerShell/ScubaGear/schemas/ScubaBaselines.json';
+import baseline from './PowerShell/HolePuncher/schemas/ScubaBaselines.json';
 
 // Access version
 console.log(baseline.Version);
@@ -335,20 +335,20 @@ Future schema changes will:
 
 - **Generation Script**: `utils/workflow/Generate-ScubaBaseline.ps1`
 - **Workflow**: `.github/workflows/build_sign_release.yaml`
-- **Schema Helper Module**: `PowerShell/ScubaGear/Modules/Support/ScubaBaselineSchemaHelper.psm1`
-- **Source Baselines**: `PowerShell/ScubaGear/baselines/*.md`
+- **Schema Helper Module**: `PowerShell/HolePuncher/Modules/Support/ScubaBaselineSchemaHelper.psm1`
+- **Source Baselines**: `PowerShell/HolePuncher/baselines/*.md`
 
 ## Support
 
 For issues related to:
-- **Schema structure**: Open issue in ScubaGear repository
+- **Schema structure**: Open issue in HolePuncher repository
 - **Generation failures**: Check GitHub Actions workflow logs
 - **Data accuracy**: Verify against source markdown files
 - **Missing properties**: Check if optional or missing from markdown
 
 ## License
 
-The asset package is subject to the same license as ScubaGear. See LICENSE file in repository root.
+The asset package is subject to the same license as HolePuncher. See LICENSE file in repository root.
 
 ---
 

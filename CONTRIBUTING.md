@@ -1,6 +1,6 @@
 # Welcome #
 
-We're so glad you're thinking about contributing to ScubaGear! If
+We're so glad you're thinking about contributing to HolePuncher! If
 you're unsure or hesitant to make a recommendation, just ask, submit
 the issue, or pull request. The worst that can happen is that you'll
 be politely asked to change something. We appreciate any sort of
@@ -8,16 +8,16 @@ contribution(s), and don't want a wall of rules to stifle innovation.
 
 Before contributing, we encourage you to read our CONTRIBUTING policy
 (you are here), our
-[LICENSE](https://github.com/cisagov/ScubaGear/blob/main/LICENSE),
+[LICENSE](https://github.com/danysgit/m365-hole-puncher/blob/main/LICENSE),
 and our
-[README](https://github.com/cisagov/ScubaGear/blob/main/README.md),
+[README](https://github.com/danysgit/m365-hole-puncher/blob/main/README.md),
 all of which are in this repository.
 
 ## Issues ##
 
 If you want to report a bug or request a new feature, the most direct
 method is to
-[create an issue](https://github.com/cisagov/ScubaGear/issues) in
+[create an issue](https://github.com/danysgit/m365-hole-puncher/issues) in
 this repository. We recommend that you first search through existing
 open and closed issues to check if your particular issue has already
 been reported.
@@ -32,7 +32,7 @@ We have `Bug Report` and `Idea` templates.
 ## Pull Requests (PR) ##
 
 If you choose to [submit a pull
-request](https://github.com/cisagov/ScubaGear/pulls), it must pass
+request](https://github.com/danysgit/m365-hole-puncher/pulls), it must pass
 several style, format, and sanity checks in our continuous
 integration (CI) pipeline before it can be merged. Your pull request
 may fail these checks, and that's OK. If you want you can stop there

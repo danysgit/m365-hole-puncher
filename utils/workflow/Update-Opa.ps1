@@ -1,4 +1,4 @@
-using module '..\..\PowerShell\ScubaGear\Modules\ScubaConfig\ScubaConfig.psm1'
+using module '..\..\PowerShell\HolePuncher\Modules\ScubaConfig\ScubaConfig.psm1'
 
 function Set-OPAVersionDoc {
     <#
@@ -82,7 +82,7 @@ function Confirm-OpaUpdateRequirements {
 function Update-OpaVersion {
     <#
         .SYNOPSIS
-            Update OPA version in ScubaGear config file
+            Update OPA version in HolePuncher config file
         .PARAMETER RepoPath
             Path to the repo
         .PARAMETER CurrentOpaVersion
@@ -104,7 +104,7 @@ function Update-OpaVersion {
 
     Write-Warning "Updating OPA versions and compatible OPA versions in ScubaConfigDefaults.json..."
 
-    $ScubaConfigDefaultsPath = Join-Path -Path $RepoPath -ChildPath 'PowerShell/ScubaGear/schemas/ScubaConfigDefaults.json'
+    $ScubaConfigDefaultsPath = Join-Path -Path $RepoPath -ChildPath 'PowerShell/HolePuncher/schemas/ScubaConfigDefaults.json'
 
     if (-not (Test-Path -PathType Leaf -Path $ScubaConfigDefaultsPath)) {
         throw "Fatal Error: Couldn't find ScubaConfigDefaults.json at path $ScubaConfigDefaultsPath"
@@ -134,7 +134,7 @@ function Update-OpaVersion {
 
     # Move the previous default to the end of compatibleOpaVersions
     $Versions = @($ConfigDefaults.metadata.compatibleOpaVersions) | Where-Object { $_ -ne $PreviousDefault }
-    # Check to prevent outdated patch versions from being listed as ScubaGear compatible
+    # Check to prevent outdated patch versions from being listed as HolePuncher compatible
     if (-not $IsPreviousPatchVersion) {
         $Versions += $PreviousDefault
     }
@@ -154,7 +154,7 @@ function Update-OpaVersion {
 function Invoke-UnitTestsWithNewOPAVersion {
     <#
     .SYNOPSIS
-    Run ScubaGear OPA unit tests with the latest version of an OPA executable
+    Run HolePuncher OPA unit tests with the latest version of an OPA executable
     .PARAMETER LatestOpaVersion
     The new version in ScubaConfig used to update
     #>
@@ -225,9 +225,9 @@ function New-OpaUpdatePr {
     $Motivation = '<!-- Why is this change required\? -->'
     $Testing = '<!-- No need to be super long or detailed, the purpose of this section is to ensure the various testing scenarios are documented -->'
     $RemoveHeader = '# <!-- Use the title to describe PR changes in the imperative mood --> #'
-    $NewDescription = "- This pull request was created by a GitHub Action to bump ScubaGear's Open Policy Agent (OPA) executable version dependency.`n - Please fill out the rest of the template that the Action did not cover. `n"
+    $NewDescription = "- This pull request was created by a GitHub Action to bump HolePuncher's Open Policy Agent (OPA) executable version dependency.`n - Please fill out the rest of the template that the Action did not cover. `n"
     $NewMotivation = "- Bump to the latest OPA version v$($LatestOpaVersion) `n"
-    $NewTesting = "- Rego Unit Test results for OPA v$($LatestOpaVersion): `n $($UnitTestResults) `n - A smoke test is also being run against this branch. Check the [latest smoke test](https://github.com/cisagov/ScubaGear/actions/workflows/run_smoke_test.yaml) targeting branch: $($OpaVersionBumpBranch)"
+    $NewTesting = "- Rego Unit Test results for OPA v$($LatestOpaVersion): `n $($UnitTestResults) `n - A smoke test is also being run against this branch. Check the [latest smoke test](https://github.com/danysgit/m365-hole-puncher/actions/workflows/run_smoke_test.yaml) targeting branch: $($OpaVersionBumpBranch)"
 
     $PrTemplateContent = (Get-Content -Path $PRTemplatePath) | ForEach-Object {
         $DescriptionRegex = $_ -match $Description

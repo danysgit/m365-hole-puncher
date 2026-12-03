@@ -34,7 +34,7 @@ jobs:
             - name: Commit changes if the mapping changed
               id: commit
               run: |
-                  $MappingPath = 'PowerShell/ScubaGear/Modules/CreateReport/MicrosoftLicenseToProductNameMappings.csv'
+                  $MappingPath = 'PowerShell/HolePuncher/Modules/CreateReport/MicrosoftLicenseToProductNameMappings.csv'
                   git add -- $MappingPath
 
                   $Changed = git diff --cached --name-only

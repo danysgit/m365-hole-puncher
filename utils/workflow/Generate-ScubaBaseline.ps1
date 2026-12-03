@@ -7,20 +7,20 @@
     generate the machine-readable ScubaBaselines.json from the authoritative markdown baseline files.
 
     The script:
-    - Parses all baseline markdown files in PowerShell/ScubaGear/baselines/
+    - Parses all baseline markdown files in PowerShell/HolePuncher/baselines/
     - Extracts policy details, exclusion mappings, and metadata
     - Generates a versioned JSON output file
-    - Places the file in the PowerShell/ScubaGear/schemas/ directory for inclusion in the module package
+    - Places the file in the PowerShell/HolePuncher/schemas/ directory for inclusion in the module package
 
     This ensures the machine-readable SCBs are always in sync with the markdown source of truth.
 
 .PARAMETER OutputPath
     The path where the ScubaBaselines.json file will be created.
-    Defaults to 'PowerShell/ScubaGear/schemas/ScubaBaselines.json' (relative to repository root).
+    Defaults to 'PowerShell/HolePuncher/schemas/ScubaBaselines.json' (relative to repository root).
 
 .PARAMETER BaselineDirectory
     The directory containing the baseline markdown files.
-    Defaults to 'PowerShell/ScubaGear/baselines' (relative to repository root).
+    Defaults to 'PowerShell/HolePuncher/baselines' (relative to repository root).
 
 .PARAMETER Validate
     If specified, validates the generated JSON against the schema and outputs validation results.
@@ -40,10 +40,10 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory=$false)]
-    [string]$OutputPath = "PowerShell/ScubaGear/schemas/ScubaBaselines.json",
+    [string]$OutputPath = "PowerShell/HolePuncher/schemas/ScubaBaselines.json",
 
     [Parameter(Mandatory=$false)]
-    [string]$BaselineDirectory = "PowerShell/ScubaGear/baselines",
+    [string]$BaselineDirectory = "PowerShell/HolePuncher/baselines",
 
     [Parameter(Mandatory=$false)]
     [switch]$Validate
@@ -69,7 +69,7 @@ if (-not (Test-Path $BaselineDirectoryPath)) {
 }
 
 # Import the baseline schema helper module
-$ModulePath = Join-Path $RepoRoot "PowerShell\ScubaGear\Modules\Support\ScubaBaselineSchemaHelper.psm1"
+$ModulePath = Join-Path $RepoRoot "PowerShell\HolePuncher\Modules\Support\ScubaBaselineSchemaHelper.psm1"
 if (-not (Test-Path $ModulePath)) {
     throw "Baseline schema helper module not found: $ModulePath"
 }

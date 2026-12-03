@@ -1,4 +1,4 @@
-# ScubaGear Parameters
+# HolePuncher Parameters
 
 The `Invoke-SCuBA` cmdlet has several command-line parameters, which are described below.
 
@@ -54,13 +54,13 @@ Invoke-SCuBA -ProductNames teams `
 
 ## ConfigFilePath
 
-**ConfigFilePath** is the path of a [configuration file](configuration.md) that ScubaGear parses for input parameters.
+**ConfigFilePath** is the path of a [configuration file](configuration.md) that HolePuncher parses for input parameters.
 
 | Parameter   | Value                                 |
 |-------------|---------------------------------------|
 | Optional    | Yes                                   |
 | Datatype    | String                                |
-| Default     | Directory where ScubaGear is executed |
+| Default     | Directory where HolePuncher is executed |
 | Config File | No                                    |
 
 Here's an example using `-ConfigFilePath`:
@@ -71,7 +71,7 @@ Invoke-SCuBA -ProductNames teams `
   -ConfigFilePath C:\users\johndoe\Documents\scuba\config.json
 ```
 
-If `-ConfigFilePath` is specified, default values will be used for any parameters that are not added to the config file. These default values are shown in the [full config file](https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/Sample-Config-Files/full_config.yaml).
+If `-ConfigFilePath` is specified, default values will be used for any parameters that are not added to the config file. These default values are shown in the [full config file](https://github.com/danysgit/m365-hole-puncher/blob/main/PowerShell/HolePuncher/Sample-Config-Files/full_config.yaml).
 
 More information about the configuration file can be found on the [configuration page](configuration.md).
 
@@ -96,7 +96,7 @@ Invoke-SCuBA -ProductNames teams `
 
 ## DisconnectOnExit
 
-**DisconnectOnExit** deletes the authentication tokens from your local machine that were used to connect to the Microsoft APIs when ScubaGear finishes, including when it stops because of an error. This is the default, so each run signs in again, and a run can never reuse the previous run's tenant or credentials. Set it to `$false` (`-DisconnectOnExit:$false`, or `DisconnectOnExit: false` in a configuration file) to keep the session so another run in the same PowerShell window signs in silently. When you keep the session, run `Disconnect-SCuBATenant` before switching tenants, credentials, or between interactive and service principal authentication. The name of this parameter is a misnomer.
+**DisconnectOnExit** deletes the authentication tokens from your local machine that were used to connect to the Microsoft APIs when HolePuncher finishes, including when it stops because of an error. This is the default, so each run signs in again, and a run can never reuse the previous run's tenant or credentials. Set it to `$false` (`-DisconnectOnExit:$false`, or `DisconnectOnExit: false` in a configuration file) to keep the session so another run in the same PowerShell window signs in silently. When you keep the session, run `Disconnect-SCuBATenant` before switching tenants, credentials, or between interactive and service principal authentication. The name of this parameter is a misnomer.
 
 | Parameter   | Value  |
 |-------------|--------|
@@ -113,7 +113,7 @@ Invoke-SCuBA -ProductNames teams `
 
 ## KeepIndividualJSON
 
-**KeepIndividualJSON** Keeps the individual JSON files (e.g., `TeamsReport.json`) in the `IndividualReports` folder along with `ProviderSettingsExport.json` without combining the results in to one uber JSON file named the `ScubaResults.json`. The parameter is for backwards compatibility with older versions of ScubaGear.
+**KeepIndividualJSON** Keeps the individual JSON files (e.g., `TeamsReport.json`) in the `IndividualReports` folder along with `ProviderSettingsExport.json` without combining the results in to one uber JSON file named the `ScubaResults.json`. The parameter is for backwards compatibility with older versions of HolePuncher.
 
 | Parameter   | Value  |
 |-------------|--------|
@@ -123,7 +123,7 @@ Invoke-SCuBA -ProductNames teams `
 | Config File | No     |
 
 ```powershell
-# Outputs legacy ScubaGear individual JSON output
+# Outputs legacy HolePuncher individual JSON output
 Invoke-SCuBA -ProductNames teams `
   -KeepIndividualJSON
 ```
@@ -131,7 +131,7 @@ Invoke-SCuBA -ProductNames teams `
 
 ## LogIn
 
-**LogIn** enforces or bypasses authentication. If `$true`, ScubaGear will prompt the user to provide credentials to establish a connection to the specified M365 products in the `ProductNames` variable. If `$false`, it will use the previously issued authentication token, if it has not expired.
+**LogIn** enforces or bypasses authentication. If `$true`, HolePuncher will prompt the user to provide credentials to establish a connection to the specified M365 products in the `ProductNames` variable. If `$false`, it will use the previously issued authentication token, if it has not expired.
 
 | Parameter   | Value   |
 |-------------|---------|
@@ -274,7 +274,7 @@ Invoke-SCuBA -ProductNames teams `
 
 ## OutJsonFileName
 
-**OutJsonFileName** specifies the base file name of the uber output JSON file that is created after a ScubaGear run. This should only be the base file name; the report UUID as well as the extension, `.json`, will automatically be added.
+**OutJsonFileName** specifies the base file name of the uber output JSON file that is created after a HolePuncher run. This should only be the base file name; the report UUID as well as the extension, `.json`, will automatically be added.
 
 | Parameter   | Value          |
 |-------------|----------------|
@@ -313,7 +313,7 @@ Invoke-SCuBA -ProductNames teams `
 
 ## OutProviderFileName
 
-**OutProviderFileName** is the name the JSON file that contains all of the information that ScubaGear extracted from the products.
+**OutProviderFileName** is the name the JSON file that contains all of the information that HolePuncher extracted from the products.
 
 | Parameter   | Value                    |
 |-------------|--------------------------|
@@ -328,7 +328,7 @@ Invoke-SCuBA -ProductNames teams `
   -OutProviderFileName mysettings
 ```
 
-> **Note**: ScubaGear will automatically add the `.json` to this filename.
+> **Note**: HolePuncher will automatically add the `.json` to this filename.
 
 ## OutRegoFileName
 
@@ -347,7 +347,7 @@ Invoke-SCuBA -ProductNames teams `
   -OutRegoFileName myregooutput
 ```
 
-> **Note**: ScubaGear will automatically add the the `.json` to this filename.
+> **Note**: HolePuncher will automatically add the the `.json` to this filename.
 
 ## OutReportName
 
@@ -366,7 +366,7 @@ Invoke-SCuBA -ProductNames teams `
   -OutReportName myreport
 ```
 
-> **Note**: ScubaGear will automatically add the `.html` to this filename.
+> **Note**: HolePuncher will automatically add the `.html` to this filename.
 
 ## PreferredDnsResolvers
 
@@ -398,7 +398,7 @@ Invoke-SCuBA -ProductNames exo `
 
 ## ProductNames
 
-**ProductNames** provides one or more M365 shortened product names that ScubaGear will assess.
+**ProductNames** provides one or more M365 shortened product names that HolePuncher will assess.
 
 | Parameter   | Value                                                  |
 |-------------|--------------------------------------------------------|
@@ -418,7 +418,7 @@ The list of acceptable values are:
 | SharePoint Online and OneDrive for Business | sharepoint        |
 | Microsoft Teams                             | teams             |
 | Power BI                                    | powerbi           |
-| All ScubaGear products at once              | *                 |
+| All HolePuncher products at once              | *                 |
 
 ```powershell
 # Assess a single product
@@ -430,17 +430,17 @@ Invoke-SCuBA -ProductNames aad
 Invoke-SCuBA -ProductNames aad, teams, exo
 ```
 
->**Note**: If you pass * ScubaGear will run all products during execution.
+>**Note**: If you pass * HolePuncher will run all products during execution.
 
 ```powershell
-# Assess all ScubaGear products
+# Assess all HolePuncher products
 Invoke-SCuBA -ProductNames *
 ```
 
->**Note**: If you do not pass ProductNames at all, ScubaGear will run all products *except* for Power Platform and Power BI.
+>**Note**: If you do not pass ProductNames at all, HolePuncher will run all products *except* for Power Platform and Power BI.
 
 ```powershell
-# Assess all ScubaGear products except for Power Platform and Power BI
+# Assess all HolePuncher products except for Power Platform and Power BI
 Invoke-SCuBA
 ```
 
@@ -467,22 +467,6 @@ Invoke-SCuBA -ProductNames teams `
   -Quiet
 ```
 
-## SilenceBODWarnings
-
-**SilenceBODWarnings** silences warnings relating to BOD submissions requirements, e.g., the requirement to document `OrgName` in the config file.
-
-| Parameter   | Value  |
-|-------------|--------|
-| Optional    | Yes    |
-| Datatype    | Switch |
-| Default     | n/a    |
-| Config File | No     |
-
-```powershell
-# Silence warning related to BOD submission requirements
-Invoke-SCuBA -SilenceBODWarnings
-```
-
 ## SkipDoH
 
 **SkipDoH** allows the user to disable the DoH fallback which would normally be
@@ -506,7 +490,7 @@ Invoke-SCuBA -ProductNames exo `
 
 ## Version
 
-**Version** writes the current ScubaGear version to the console.  ScubaGear will not be run.  When the `Version` parameter is used, no other parameters should be included.
+**Version** writes the current HolePuncher version to the console.  HolePuncher will not be run.  When the `Version` parameter is used, no other parameters should be included.
 
 | Parameter   | Value  |
 |-------------|--------|
@@ -522,7 +506,7 @@ Invoke-SCuBA -Version
 
 ## Transcript
 
-**Transcript** enables PowerShell transcript logging to capture all console output in addition to the debug logs that are always created. Debug logs are automatically generated for every ScubaGear run; the `-Transcript` parameter adds a transcript file for complete console capture.
+**Transcript** enables PowerShell transcript logging to capture all console output in addition to the debug logs that are always created. Debug logs are automatically generated for every HolePuncher run; the `-Transcript` parameter adds a transcript file for complete console capture.
 
 | Parameter   | Value  |
 |-------------|--------|
@@ -542,8 +526,8 @@ Debug logs are always created in a `DebugLogs` subfolder within the output direc
 ```
 M365BaselineConformance_2026_02_06_14_30_45\
     ├── DebugLogs\
-    │   ├── ScubaGear-DebugLog-<timestamp>.log      (always created)
-    │   └── ScubaGear-Transcript-<timestamp>.log    (only when -Transcript is used)
+    │   ├── HolePuncher-DebugLog-<timestamp>.log      (always created)
+    │   └── HolePuncher-Transcript-<timestamp>.log    (only when -Transcript is used)
     ├── ProviderSettingsExport.json
     ├── ScubaResults.json
     └── BaselineReports.html
@@ -559,9 +543,9 @@ The debug log captures:
 
 ## Muting the Version Check Warnings
 
-To prevent ScubaGear from trying to determine if a newer release is available and emitting a warning at import time, set the environment variable `SCUBAGEAR_SKIP_VERSION_CHECK` to any non-whitespace value.
+To prevent HolePuncher from trying to determine if a newer release is available and emitting a warning at import time, set the environment variable `SCUBAGEAR_SKIP_VERSION_CHECK` to any non-whitespace value.
 
 ```powershell
-# Prevent ScubaGear from emitting the version update notification.
+# Prevent HolePuncher from emitting the version update notification.
 $env:SCUBAGEAR_SKIP_VERSION_CHECK = $true
 ```

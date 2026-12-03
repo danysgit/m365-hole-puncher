@@ -89,7 +89,7 @@ function Remove-NonReleaseFiles {
 function Publish-ScubaGearModule {
   <#
     .Description
-      Publish ScubaGear module to private package repository
+      Publish HolePuncher module to private package repository
     .Parameter AzureKeyVaultUrl
       The URL of the key vault with the code signing certificate
     .Parameter CertificateName
@@ -195,13 +195,13 @@ function Publish-ScubaGearModule {
       $Parameters.Add('NuGetApiKey', $NuGetApiKey)
     }
 
-    Write-Warning "The ScubaGear module will be published..."
+    Write-Warning "The HolePuncher module will be published..."
     # The -Force parameter is only required if the new version is less than or equal to
     # the current version, which is typically only true when testing.
     Publish-Module @Parameters -Force
   }
   catch {
-    Write-Error "An error occurred when publishing ScubaGear.  Exiting..."
+    Write-Error "An error occurred when publishing HolePuncher.  Exiting..."
     Write-Error "Error details: $($_.Exception.Message)`n$($_.ScriptStackTrace)"
     exit 1
   }
@@ -272,7 +272,7 @@ function Edit-ManifestFile {
     $PrereleaseTag
  )
 
-  $ManifestFilePath = Join-Path -Path $ModuleDestinationPath -ChildPath "ScubaGear.psd1"
+  $ManifestFilePath = Join-Path -Path $ModuleDestinationPath -ChildPath "HolePuncher.psd1"
 
   Write-Warning "The manifest file path is $ManifestFilePath"
 
@@ -301,8 +301,8 @@ function Edit-ManifestFile {
   Write-Warning "The module version is $ModuleVersion"
   Write-Warning "The prerelease tag is $PrereleaseTag" # Can be empty
 
-  $ProjectUri = "https://github.com/cisagov/ScubaGear"
-  $LicenseUri = "https://github.com/cisagov/ScubaGear/blob/main/LICENSE"
+  $ProjectUri = "https://github.com/danysgit/m365-hole-puncher"
+  $LicenseUri = "https://github.com/danysgit/m365-hole-puncher/blob/main/LICENSE"
   # Tags cannot contain spaces
   $Tags = 'CISA', 'O365', 'M365', 'AzureAD', 'Configuration', 'Exchange', 'Report', 'Security', 'SharePoint', 'Defender', 'Teams', 'PowerPlatform', 'OneDrive'
 
@@ -413,7 +413,7 @@ function New-FileList {
 function Use-AzureSignTool {
   <#
     .SYNOPSIS
-      AzureSignTool is a utility for signing code that is used to secure ScubaGear.
+      AzureSignTool is a utility for signing code that is used to secure HolePuncher.
       https://github.com/vcsjones/AzureSignTool
       Throws an error if there was an error signing the files.
   #>
@@ -502,7 +502,7 @@ function New-ScubaCatalogFile {
     $ModuleDestinationPath
   )
 
-  $CatalogFileName = 'ScubaGear.cat'
+  $CatalogFileName = 'HolePuncher.cat'
   $CatalogFilePath = Join-Path -Path $ModuleDestinationPath -ChildPath $CatalogFileName
 
   if (Test-Path -Path $CatalogFilePath -PathType Leaf) {

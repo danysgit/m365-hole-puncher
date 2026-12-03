@@ -51,7 +51,7 @@ I tested with:
 - [ ] Changes are limited to a single goal - *eschew scope creep!*
 - [ ] Changes are sized such that they do not touch excessive number of files.
 - [ ] *All* future TODOs are captured in issues, which are referenced in code comments.
-- [ ] These code changes follow the ScubaGear [content style guide](https://github.com/cisagov/ScubaGear/blob/main/CONTENTSTYLEGUIDE.md).
+- [ ] These code changes follow the HolePuncher [content style guide](https://github.com/danysgit/m365-hole-puncher/blob/main/CONTENTSTYLEGUIDE.md).
 - [ ] Related issues these changes resolve are linked preferably via [closing keywords](https://docs.github.com/en/issues/tracking-your-work-with-issues/linking-a-pull-request-to-an-issue#linking-a-pull-request-to-an-issue-using-a-keyword).
 - [ ] All relevant type-of-change labels added.
 - [ ] All relevant project fields are set.

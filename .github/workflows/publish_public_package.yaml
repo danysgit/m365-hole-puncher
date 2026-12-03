@@ -76,7 +76,7 @@ jobs:
           $Parameters = Set-PublishParameters `
             -AzureKeyVaultUrl '${{ steps.key-vault-info.outputs.key-vault-url }}' `
             -CertificateName '${{ steps.key-vault-info.outputs.certificate-name }}' `
-            -ModuleSourcePath 'repo/PowerShell/ScubaGear' `
+            -ModuleSourcePath 'repo/PowerShell/HolePuncher' `
             -ApiKey $ApiKey `
             -IsPrerelease ('true' -eq '${{ inputs.IsPrerelease }}') `
             -PrereleaseTag '${{ inputs.PrereleaseTag }}' `

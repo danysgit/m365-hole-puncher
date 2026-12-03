@@ -33,9 +33,9 @@ Describe "Remove-NonReleaseFiles" {
 }
 
 Describe "Copy-ModuleToTempLocation" {
-  It "copies the ScubaGear module to the specified location" {
+  It "copies the HolePuncher module to the specified location" {
     $Location = Get-Location
-    $ModuleSourcePath = Join-Path -Path $Location -ChildPath "/PowerShell/ScubaGear"
+    $ModuleSourcePath = Join-Path -Path $Location -ChildPath "/PowerShell/HolePuncher"
     Write-Warning "The module location is $ModuleSourcePath"
     $NumberOfFilesInSource = (Get-ChildItem $ModuleSourcePath -Recurse -File | Measure-Object).Count;
     $TheTempLocation = $env:TEMP
@@ -59,7 +59,7 @@ Describe "Edit-ManifestFile" {
     ForEach ($FilePath in $global:ModuleDestinationPath) {
       Write-Warning "File path is $FilePath"
     }
-    $ManifestFilePath = Join-Path -Path $global:ModuleDestinationPath -ChildPath "ScubaGear.psd1"
+    $ManifestFilePath = Join-Path -Path $global:ModuleDestinationPath -ChildPath "HolePuncher.psd1"
     Write-Warning "The manifest file path is $ManifestFilePath"
     # Verify that the manifest file exists
     if (Test-Path -Path $ManifestFilePath) {
@@ -69,7 +69,7 @@ Describe "Edit-ManifestFile" {
       -ModuleDestinationPath $global:ModuleDestinationPath `
       -OverrideModuleVersion '1.2.3' `
       -PrereleaseTag 'HelloWorld'
-    Import-LocalizedData -BaseDirectory $global:ModuleDestinationPath -FileName ScubaGear.psd1 -BindingVariable UpdatedManifest
+    Import-LocalizedData -BaseDirectory $global:ModuleDestinationPath -FileName HolePuncher.psd1 -BindingVariable UpdatedManifest
     $Version = [version]$UpdatedManifest.ModuleVersion
     $Version.Major | Should -BeExactly 1
     $Version.Minor | Should -BeExactly 2
@@ -81,12 +81,12 @@ Describe "Edit-ManifestFile" {
   It "catches invalid PowerShell versions" {
     $Location = Get-Location
     # Old folder
-    $ModuleFolderPath = Join-Path -Path $Location -ChildPath "/PowerShell/ScubaGear"
+    $ModuleFolderPath = Join-Path -Path $Location -ChildPath "/PowerShell/HolePuncher"
     # New folder
-    $ManifestFilePath = Join-Path -Path $global:ModuleDestinationPath -ChildPath "ScubaGear.psd1"
+    $ManifestFilePath = Join-Path -Path $global:ModuleDestinationPath -ChildPath "HolePuncher.psd1"
     Write-Warning "The manifest file path is $ManifestFilePath"
     # 99.1 is an intentionally invalid number
-    Get-Content "$ModuleFolderPath\ScubaGear.psd1" | ForEach-Object { $_ -replace '5.1', '99.1' } | Set-Content $ManifestFilePath
+    Get-Content "$ModuleFolderPath\HolePuncher.psd1" | ForEach-Object { $_ -replace '5.1', '99.1' } | Set-Content $ManifestFilePath
     $AnErrorWasCaught = $false
     # This function should throw an error.
     try {
@@ -108,7 +108,7 @@ Describe "New-ArrayOfFilePaths" {
   It "should copy of the files paths into the array" {
     # Pick any location, doesn't matter.
     $Location = Get-Location
-    $SourcePath = Join-Path -Path $Location -ChildPath "/PowerShell/ScubaGear/Modules/Connection"
+    $SourcePath = Join-Path -Path $Location -ChildPath "/PowerShell/HolePuncher/Modules/Connection"
     # For this location, count the PowerShell files.
     # There are 2 (at this time).
     # Create an array with the method

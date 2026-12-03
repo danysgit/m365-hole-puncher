@@ -3,14 +3,14 @@
 ## Overview
 
 `Invoke-SCuBADiff` compares two `ScubaResults.json` files produced by earlier
-ScubaGear runs — a **before** file and an **after** file — and reports how each
+HolePuncher runs — a **before** file and an **after** file — and reports how each
 policy's result changed between them. It is an offline, post-hoc analysis
 command: it performs no authentication, makes no `Connect-*` calls, and never
 contacts a tenant.
 
 It produces three artifacts:
 
-1. **`DiffResults.json`** — a machine-readable delta describing every policy diff's between ScubaGear runs, carrying a top-level `SchemaVersion` for downstream consumers.
+1. **`DiffResults.json`** — a machine-readable delta describing every policy diff's between HolePuncher runs, carrying a top-level `SchemaVersion` for downstream consumers.
 2. **`DiffResults.csv`** — the same delta flattened to one row per policy, for
    spreadsheets and other tabular tooling. See [The CSV](#the-csv).
 3. **`DiffReport.html`** — a self-contained HTML report that highlights the
@@ -18,19 +18,19 @@ It produces three artifacts:
 
 ## Sample output
 
-A sample of all three artifacts ships with ScubaGear in
-[Sample-Reports/DiffReports](../../PowerShell/ScubaGear/Sample-Reports/DiffReports/README.md).
+A sample of all three artifacts ships with HolePuncher in
+[Sample-Reports/DiffReports](../../PowerShell/HolePuncher/Sample-Reports/DiffReports/README.md).
 It diffs the sanitized v1.6.0 sample report against the sanitized v2.0.0 sample
 report, so it shows the Defender and EXO to Security Suite migration alongside
 `NewPolicy`, `RemovedPolicy`, and `PolicyVersionUpdate` records:
 
-- [DiffReport.html](../../PowerShell/ScubaGear/Sample-Reports/DiffReports/DiffReport.html)
-- [DiffResults.json](../../PowerShell/ScubaGear/Sample-Reports/DiffReports/DiffResults.json)
-- [DiffResults.csv](../../PowerShell/ScubaGear/Sample-Reports/DiffReports/DiffResults.csv)
+- [DiffReport.html](../../PowerShell/HolePuncher/Sample-Reports/DiffReports/DiffReport.html)
+- [DiffResults.json](../../PowerShell/HolePuncher/Sample-Reports/DiffReports/DiffResults.json)
+- [DiffResults.csv](../../PowerShell/HolePuncher/Sample-Reports/DiffReports/DiffResults.csv)
 
 `Copy-SCuBASampleReport` copies the sample, together with the other sample
 reports, out of the installed module. The folder's README lists the source
-files, the ScubaGear version, and the command used to generate the sample.
+files, the HolePuncher version, and the command used to generate the sample.
 
 ## Usage
 
@@ -101,7 +101,7 @@ trailing version suffix removed (`MS.AAD.1.1v1` → `MS.AAD.1.1`):
   `RemovedPolicy` (only in *before*). A base ID present in the before file but
   absent from the after file corresponds to a policy that was removed from the
   baseline — see the baselines'
-  [removedpolicies.md](../../PowerShell/ScubaGear/baselines/removedpolicies.md).
+  [removedpolicies.md](../../PowerShell/HolePuncher/baselines/removedpolicies.md).
 
   > **Note:** `RemovedPolicy` is inferred purely from presence — a base ID that
   > appears in the before file but not the after file. That usually means the
@@ -126,7 +126,7 @@ of those as a `RemovedPolicy` under Defender or EXO alongside an unrelated
 compared against its replacement.
 
 The table is derived from
-[scuba-baseline-policy-migrations.csv](../../PowerShell/ScubaGear/mappings/scuba-baseline-policy-migrations.csv),
+[scuba-baseline-policy-migrations.csv](../../PowerShell/HolePuncher/mappings/scuba-baseline-policy-migrations.csv),
 restricted to the rows whose New ID is a single Security Suite policy that no
 other row also claims. Across the table the mapping is one-to-one:
 
@@ -329,7 +329,7 @@ Diff column):
 
 Removed-policy rows are greyed out like manual checks. Policies removed from the
 baselines are tracked in
-[removedpolicies.md](../../PowerShell/ScubaGear/baselines/removedpolicies.md).
+[removedpolicies.md](../../PowerShell/HolePuncher/baselines/removedpolicies.md).
 
 ## Annotations (Fail → Fail)
 
@@ -347,7 +347,7 @@ is consulted.
 
 ## False positives (results marked incorrect)
 
-When an operator marks a policy result as incorrect (a false positive), ScubaGear
+When an operator marks a policy result as incorrect (a false positive), HolePuncher
 rewrites that control's `Result` to the literal `"Incorrect result"`. The diff
 recognizes this marking and reports the change in the marking itself:
 
@@ -438,7 +438,7 @@ appears with a leading quote in the file.
 ## Example workflow
 
 ```powershell
-# 1. Run ScubaGear at two points in time (or on two tenants).
+# 1. Run HolePuncher at two points in time (or on two tenants).
 Invoke-SCuBA -ProductNames * -OutPath C:\Runs\Baseline
 # ... later ...
 Invoke-SCuBA -ProductNames * -OutPath C:\Runs\Current

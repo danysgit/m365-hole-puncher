@@ -26,4 +26,4 @@ jobs:
       - name: Execute markdown checks
         run: |
           $PSVersionTable
-          Invoke-Pester PowerShell\ScubaGear\Testing\Unit\PowerShell\CreateReport -Output Detailed
+          Invoke-Pester PowerShell\HolePuncher\Testing\Unit\PowerShell\CreateReport -Output Detailed

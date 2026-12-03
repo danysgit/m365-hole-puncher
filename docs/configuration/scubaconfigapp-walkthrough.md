@@ -1,12 +1,12 @@
 # SCuBAGear Configuration Editor - Step-by-Step Walkthrough
 
-This guide walks you through every step of creating a ScubaGear configuration file using the SCuBAGear Configuration Editor (ScubaConfigApp), from launching the application to saving your final YAML.
+This guide walks you through every step of creating a HolePuncher configuration file using the SCuBAGear Configuration Editor (ScubaConfigApp), from launching the application to saving your final YAML.
 
 ---
 
 ## Before You Begin
 
-- ScubaGear must be installed. Run `Install-ScubaDependencies` if you haven't already.
+- HolePuncher must be installed. Run `Install-ScubaDependencies` if you haven't already.
 - You must have PowerShell 5.1 or later on a Windows machine with a graphical desktop.
 - To use **Graph-assisted lookups** (auto-populate users and groups), launch with `-Online`. See [Using the -Online Mode](#using-the--online-mode) for a full walkthrough of what this enables. The signed-in account must have the following Microsoft Graph **delegated** permissions:
 
@@ -19,7 +19,7 @@ This guide walks you through every step of creating a ScubaGear configuration fi
 
   These are delegated (user-context) permissions. The account you sign in with must be granted consent for all four, either via admin consent or user consent. A **Global Reader** role is typically sufficient for read access.
 
->TIP: To use **Run ScubaGear** from within the app, you must configure Application Authentication (non-interactive mode) - see [Step 7](#step-7-configure-advanced-settings).
+>TIP: To use **Run HolePuncher** from within the app, you must configure Application Authentication (non-interactive mode) - see [Step 7](#step-7-configure-advanced-settings).
 
 ---
 
@@ -28,7 +28,7 @@ This guide walks you through every step of creating a ScubaGear configuration fi
 Open a PowerShell window and run:
 
 ```powershell
-Import-Module ScubaGear
+Import-Module HolePuncher
 Start-SCuBAConfigApp
 ```
 
@@ -49,7 +49,7 @@ The **Main** tab collects organization information and product selection. It mus
 | Field | Required | Description |
 |-------|----------|-------------|
 | Tenant Domain | **Yes** | Your M365 tenant primary domain, e.g. `contoso.onmicrosoft.com` or a verified custom domain such as `example.com` |
-| Organization Name | **Yes** (BOD submissions) | Human-readable org name, e.g. `Department of Example` |
+| Organization Name | No | Human-readable org name, e.g. `Department of Example` |
 | Org Unit Name | No | Sub-unit, e.g. `Office of IT` |
 | Description | No | Free-text note about this configuration |
 
@@ -80,7 +80,7 @@ Check at least one product under **Select at least one product**:
 
 Navigate to the **Exclusions** tab.
 
-Exclusions tell ScubaGear evaluation process to validate the specific policy with additional items defined such as specific users, groups, domains, etc. Only products that support exclusions will appear as sub-tabs (e.g., AAD, EXO, Security Suite).
+Exclusions tell HolePuncher evaluation process to validate the specific policy with additional items defined such as specific users, groups, domains, etc. Only products that support exclusions will appear as sub-tabs (e.g., AAD, EXO, Security Suite).
 
 ### 3a. Navigate to the Product Sub-Tab
 
@@ -102,7 +102,7 @@ Use the **search box** at the top to filter by policy name or ID, or use the **c
 
 ### 3d. View the Baseline Policy Reference
 
-A **View Baseline Policies** button is available on every policy card, on every tab. Click it at any time to open the **ScubaGear Baseline Policies** panel alongside the app. The panel opens pre-navigated to that policy so you can review the requirement, rationale, and implementation guidance while you configure it.
+A **View Baseline Policies** button is available on every policy card, on every tab. Click it at any time to open the **HolePuncher Baseline Policies** panel alongside the app. The panel opens pre-navigated to that policy so you can review the requirement, rationale, and implementation guidance while you configure it.
 
 The panel shows:
 
@@ -116,18 +116,18 @@ The panel shows:
 
 The viewer stays in sync - selecting a different policy in the left pane navigates the viewer to that policy automatically. You can also browse the full policy list independently using the product buttons and search field in the viewer. The panel can remain open while you work through all your cards.
 
-![ScubaGear Baseline Policy Viewer panel](../images/scubaconfigapp_policyviewersplitscreen.png)
+![HolePuncher Baseline Policy Viewer panel](../images/scubaconfigapp_policyviewersplitscreen.png)
 
 > **Tip:** Snap the Policy Viewer to the right and the ConfigApp to the left for side-by-side viewing. Requires a minimum resolution of 1280x1024 at 100% DPI scaling; 1920x1200 or higher is recommended.
 
 > **Standalone mode:** You can also launch the viewer as a separate, independent process without opening the full ConfigApp:
 > ```powershell
-> Import-Module ScubaGear
+> Import-Module HolePuncher
 > Show-SCuBABaselinePolicyViewer
 > ```
 > This is useful for reading baseline guidance outside of a configuration session, or for sharing with team members who do not need to edit a config file.
 
-![ScubaGear Baseline Policy Viewer](../images/scubabaselinepolicyviewer.png)
+![HolePuncher Baseline Policy Viewer](../images/scubabaselinepolicyviewer.png)
 
 
 ### 3e. Look for the Green Dot 🟢
@@ -222,16 +222,16 @@ These settings apply across all products and assessments:
 
 ---
 
-## Step 7 - Configure Advanced Settings *(required for Run ScubaGear)*
+## Step 7 - Configure Advanced Settings *(required for Run HolePuncher)*
 
 Navigate to the **Advanced** tab.
 
-### 7a. Application Authentication *(required to Run ScubaGear from within the app)*
+### 7a. Application Authentication *(required to Run HolePuncher from within the app)*
 
-> Due to Windows Authentication Manager (WAM) changes, ScubaGear can no longer run interactively **within the app**. **You must configure a service principal with a certificate.**
+> Due to Windows Authentication Manager (WAM) changes, HolePuncher can no longer run interactively **within the app**. **You must configure a service principal with a certificate.**
 
 1. Enable the **Application Settings** toggle.
-2. Enter your **Application (Client) ID** - the GUID of your registered ScubaGear service principal.
+2. Enter your **Application (Client) ID** - the GUID of your registered HolePuncher service principal.
    - Click the browse icon to search registered applications from Microsoft Graph (requires `-Online`).
 3. Enter the **Certificate Thumbprint** - the 40-character hex thumbprint of the certificate in your local personal store.
    - Click **Select Certificate** to browse your certificate store.
@@ -239,7 +239,7 @@ Navigate to the **Advanced** tab.
 ### 7b. Output Configuration *(optional)*
 
 1. Enable the **Output Configuration** toggle.
-2. Set **Output Path** to where ScubaGear should write results (default: current directory).
+2. Set **Output Path** to where HolePuncher should write results (default: current directory).
 3. Adjust file name prefixes if needed.
 
 ### 7c. OPA Configuration *(optional)*
@@ -248,7 +248,7 @@ Only needed if your OPA binary is not in the default path.
 
 ### 7d. General Settings *(optional)*
 
-- **Log In**: Keep checked to allow ScubaGear to authenticate during execution.
+- **Log In**: Keep checked to allow HolePuncher to authenticate during execution.
 - **Disconnect on Exit**: Uncheck to remain connected after execution.
 
 ---
@@ -296,11 +296,11 @@ A success message confirms the file was saved.
 ![ScubaConfigUI Preview](../images/scubaconfigapp_preview.png)
 ---
 
-## Step 10 - Run ScubaGear from the App *(optional)*
+## Step 10 - Run HolePuncher from the App *(optional)*
 
-Navigate to the **Run ScubaGear** tab.
+Navigate to the **Run HolePuncher** tab.
 
-> **Prerequisite:** Application Authentication must be configured (see [Step 7a](#7a-application-authentication-required-to-run-scubagear-from-within-the-app)). The **Run ScubaGear** button will be disabled with an explanatory message if credentials are missing.
+> **Prerequisite:** Application Authentication must be configured (see [Step 7a](#7a-application-authentication-required-to-run-scubagear-from-within-the-app)). The **Run HolePuncher** button will be disabled with an explanatory message if credentials are missing.
 
 ![ScubaConfigUI App Auth](../images/scubaconfigapp_advanced_appauth.png)
 
@@ -308,7 +308,6 @@ Navigate to the **Run ScubaGear** tab.
 
 Optionally adjust:
 
-- **Silence BOD Warnings** - suppress Binding Operational Directive warnings in output
 - **Dark Mode** - generate the HTML report in dark mode
 - **Quiet Mode** - suppress the report from opening automatically
 - **UUID Truncation** - control how much of UUIDs are shown in report file names
@@ -316,10 +315,10 @@ Optionally adjust:
 ### 10b. Start the Assessment
 
 1. Verify the status bar shows a green **Ready** message.
-2. Click **Run ScubaGear**.
-3. A progress window appears with real-time output from ScubaGear.
+2. Click **Run HolePuncher**.
+3. A progress window appears with real-time output from HolePuncher.
 4. Wait for completion - assessments typically take 5–45 minutes depending on tenant size and number of products selected.
-5. When complete the *Run ScubaGear* button will be green and the Scuba report will open in default browser (behind the app)
+5. When complete the *Run HolePuncher* button will be green and the Scuba report will open in default browser (behind the app)
 
 ![ScubaConfigUI App Auth](../images/scubaconfigapp_run.png)
 
@@ -353,8 +352,8 @@ See the [Indicator Reference](#indicator-reference) section at the end of this g
 
 For each failing or warning policy:
 1. Note the **Control ID** and **Details** text.
-2. Follow the remediation guidance in the [ScubaGear baselines documentation](../../PowerShell/ScubaGear/baselines/).
-3. After remediation, run ScubaGear again (Step 10) to confirm the fix.
+2. Follow the remediation guidance in the [HolePuncher baselines documentation](../../PowerShell/HolePuncher/baselines/).
+3. After remediation, run HolePuncher again (Step 10) to confirm the fix.
 
 ---
 
@@ -372,7 +371,7 @@ Each policy card header shows one of three dot states:
 
 > **Migration pending (orange card border):** When a legacy YAML is imported and the app auto-migrates a policy, the card is highlighted with an orange border and the label *⚠ Auto-migrated - please review and save* until you open the card, verify the values, and click **Save**. The card may already show a green dot (data was pre-populated) but the orange border means the data has not been human-reviewed yet. **Preview & Generate is blocked until all orange cards are saved.**
 
-### Run ScubaGear Status Bar
+### Run HolePuncher Status Bar
 
 | Indicator | Meaning |
 |-----------|----------|
@@ -399,7 +398,7 @@ These apply to assessment results in the **Report Summary** tab, not to policy c
 |---------|-------------|-----|
 | Navigating away with a yellow dot | Your exclusion/annotation/omission is lost | Click **Save** before changing tabs |
 | Clicking the Preview tab without pressing **Preview & Generate** | Stale YAML is displayed | Always click the **Preview & Generate** button |
-| Not enabling Application Settings before running | Run ScubaGear button stays disabled | Configure App ID and Certificate Thumbprint in Advanced tab |
+| Not enabling Application Settings before running | Run HolePuncher button stays disabled | Configure App ID and Certificate Thumbprint in Advanced tab |
 | Setting an expiration date in the past for omissions | Policy re-enters assessment immediately | Use a future date or leave blank for permanent omission |
 
 ---
@@ -418,11 +417,11 @@ The app pre-populates all fields from the file. Make your changes, then follow S
 
 ## Migrating a Legacy Configuration File
 
-If your YAML file was created before the Microsoft Security Suite baseline was introduced (ScubaGear 1.8.0), it may contain old policy IDs from the `Defender` and `Exo` baselines that have since been moved, renamed, or removed. When you load that file, the app **automatically migrates** any recognized legacy policy settings and shows you a migration report before you proceed.
+If your YAML file was created before the Microsoft Security Suite baseline was introduced (HolePuncher 1.8.0), it may contain old policy IDs from the `Defender` and `Exo` baselines that have since been moved, renamed, or removed. When you load that file, the app **automatically migrates** any recognized legacy policy settings and shows you a migration report before you proceed.
 
 ### What Gets Migrated
 
-The migration covers exclusions, annotations, and omissions. The complete list of mappings is maintained in [`PowerShell/ScubaGear/mappings/scuba-baseline-policy-migrations.csv`](../../PowerShell/ScubaGear/mappings/scuba-baseline-policy-migrations.csv). To check what a specific old policy maps to, search that file by the old policy ID.
+The migration covers exclusions, annotations, and omissions. The complete list of mappings is maintained in [`PowerShell/HolePuncher/mappings/scuba-baseline-policy-migrations.csv`](../../PowerShell/HolePuncher/mappings/scuba-baseline-policy-migrations.csv). To check what a specific old policy maps to, search that file by the old policy ID.
 
 ### How to Import a Legacy File
 
@@ -506,7 +505,7 @@ If you no longer need that policies configured, you can Dismiss the review. This
 
 If you load an old file and no migration dialog appears, one of the following is true:
 - The file does not contain any recognized legacy policy IDs (already up to date).
-- The migration CSV could not be found - check that [`scuba-baseline-policy-migrations.csv`](../../PowerShell/ScubaGear/mappings/scuba-baseline-policy-migrations.csv) exists in the installed ScubaGear module.
+- The migration CSV could not be found - check that [`scuba-baseline-policy-migrations.csv`](../../PowerShell/HolePuncher/mappings/scuba-baseline-policy-migrations.csv) exists in the installed HolePuncher module.
 - An error occurred during import - check the **Debug** tab for details.
 
 ---
@@ -584,4 +583,4 @@ The value is still present in the configuration so you can decide what to do wit
 
 - [Configuration File Reference](configuration.md) - manual YAML format documentation
 - [ScubaConfigApp Module Reference](scubaconfigapp.md) - function parameters and module overview
-- [ScubaGear Execution](../execution/execution.md) - running ScubaGear from the command line
+- [HolePuncher Execution](../execution/execution.md) - running HolePuncher from the command line

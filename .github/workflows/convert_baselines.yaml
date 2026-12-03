@@ -24,7 +24,7 @@ jobs:
             --standalone
             -f markdown
             -t plain
-            PowerShell/ScubaGear/baselines/aad.md
+            PowerShell/HolePuncher/baselines/aad.md
             --output=baselines/aad.txt
       - name: Convert Exchange to Text
         uses: docker://pandoc/core:3.9.0.2
@@ -33,7 +33,7 @@ jobs:
             --standalone
             -f markdown
             -t plain
-            PowerShell/ScubaGear/baselines/exo.md
+            PowerShell/HolePuncher/baselines/exo.md
             --output=baselines/exo.txt
       - name: Convert Power BI to Text
         uses: docker://pandoc/core:3.9.0.2
@@ -42,7 +42,7 @@ jobs:
             --standalone
             -f markdown
             -t plain
-            PowerShell/ScubaGear/baselines/powerbi.md
+            PowerShell/HolePuncher/baselines/powerbi.md
             --output=baselines/powerbi.txt
       - name: Convert Power Platform to Text
         uses: docker://pandoc/core:3.9.0.2
@@ -51,7 +51,7 @@ jobs:
             --standalone
             -f markdown
             -t plain
-            PowerShell/ScubaGear/baselines/powerplatform.md
+            PowerShell/HolePuncher/baselines/powerplatform.md
             --output=baselines/powerflatform.txt
       - name: Convert Sharepoint to Text
         uses: docker://pandoc/core:3.9.0.2
@@ -60,7 +60,7 @@ jobs:
             --standalone
             -f markdown
             -t plain
-            PowerShell/ScubaGear/baselines/sharepoint.md
+            PowerShell/HolePuncher/baselines/sharepoint.md
             --output=baselines/sharepoint.txt
       - name: Convert Teams to Text
         uses: docker://pandoc/core:3.9.0.2
@@ -69,18 +69,18 @@ jobs:
             --standalone
             -f markdown
             -t plain
-            PowerShell/ScubaGear/baselines/teams.md
+            PowerShell/HolePuncher/baselines/teams.md
             --output=baselines/teams.txt
       - name: Install HTML converter
         run: npm i markdown-to-html-cli -g
       - name: Convert to HTML
         run: |
-          markdown-to-html --source PowerShell/ScubaGear/baselines/aad.md --output baselines/aad.html
-          markdown-to-html --source PowerShell/ScubaGear/baselines/exo.md --output baselines/exo.html
-          markdown-to-html --source PowerShell/ScubaGear/baselines/powerbi.md --output baselines/powerbi.html
-          markdown-to-html --source PowerShell/ScubaGear/baselines/powerplatform.md --output baselines/powerplatform.html
-          markdown-to-html --source PowerShell/ScubaGear/baselines/sharepoint.md --output baselines/sharepoint.html
-          markdown-to-html --source PowerShell/ScubaGear/baselines/teams.md --output baselines/teams.html
+          markdown-to-html --source PowerShell/HolePuncher/baselines/aad.md --output baselines/aad.html
+          markdown-to-html --source PowerShell/HolePuncher/baselines/exo.md --output baselines/exo.html
+          markdown-to-html --source PowerShell/HolePuncher/baselines/powerbi.md --output baselines/powerbi.html
+          markdown-to-html --source PowerShell/HolePuncher/baselines/powerplatform.md --output baselines/powerplatform.html
+          markdown-to-html --source PowerShell/HolePuncher/baselines/sharepoint.md --output baselines/sharepoint.html
+          markdown-to-html --source PowerShell/HolePuncher/baselines/teams.md --output baselines/teams.html
       - name: Upload
         uses: actions/upload-artifact@v7
         with:

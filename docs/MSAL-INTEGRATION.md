@@ -34,7 +34,7 @@ flowchart TD
     end
 ```
 
-The cache entries illustrate delegated and certificate authentication alternatives. A scan uses its selected authentication mode; the two certificate application IDs are fictional examples, not built-in ScubaGear client IDs.
+The cache entries illustrate delegated and certificate authentication alternatives. A scan uses its selected authentication mode; the two certificate application IDs are fictional examples, not built-in HolePuncher client IDs.
 
 - **`Session` describes the current Graph connection.** `TokenParameters` holds the Graph scopes, tenant, and either a delegated `ClientId` or certificate `AppID` and thumbprint. `Account` identifies the selected user for delegated authentication and is null for certificate authentication. `Organization` caches the tenant's `/beta/organization` record the first time `Resolve-ScubaOrganization` reads it, so `Connect-Tenant`, `Get-AADTenantDetail`, the Power Platform provider, and the risky permissions helpers share one Graph call per session; it is discarded with the session. `Get-ScubaGearContext` uses this session to query Graph for the tenant, username, application name, and other context. Access and refresh tokens are held in MSAL's caches rather than in `Session`.
 - **`MsalAppCache` retains the MSAL application objects that own the token caches.** `Get-MsalAccessToken` chooses `PUB:<ClientId>` for delegated authentication or `SP:<AppID>` for certificate authentication. The dictionary values are application objects, not access tokens. Each object retains its own token cache, allowing later requests to acquire tokens without starting a new browser authorization when cached credentials suffice. Cache contents are not copied between application objects.
@@ -53,7 +53,7 @@ The delegated client IDs come from `AuthenticationClientIdHashtable` in `ScubaCo
 
 During discovery, `Connect-GraphHelper` obtains the initial Graph token and discovers the tenant. Its next token request uses the same `PUB:<ClientId>` entry for the tenant connection. Only after both steps succeed does it publish `Session`. Later `Invoke-ScubaGraphRequest` calls read the session's token parameters and ask `Get-MsalAccessToken` for a token from that same application. Other products supply their own token parameters and use the Graph session's selected user account for delegated authentication.
 
-`Session` does not hold a direct reference to a cached application or its token cache. The relationship runs through `Get-MsalAccessToken`, which derives the cache key from the requested `ClientId` or `AppID`. `Disconnect-SCuBATenant` calls `Disconnect-ScubaGraph` to set `Session` to null and empty `MsalAppCache`. Just before clearing, `Disconnect-ScubaGraph` saves a `LastRun` record in `$Global:ScubaGearState` with the account or app, authentication type, tenant, environment, and disconnect time. `LastRun` holds no tokens, is not written to the report or debug log, and lets `Get-ScubaGearContext` show which credentials the most recent run used after the session is gone. Disconnect before changing tenants or credentials. ScubaGear does this at the end of every run by default, so an explicit call is only needed when `-DisconnectOnExit:$false` keeps the session.
+`Session` does not hold a direct reference to a cached application or its token cache. The relationship runs through `Get-MsalAccessToken`, which derives the cache key from the requested `ClientId` or `AppID`. `Disconnect-SCuBATenant` calls `Disconnect-ScubaGraph` to set `Session` to null and empty `MsalAppCache`. Just before clearing, `Disconnect-ScubaGraph` saves a `LastRun` record in `$Global:ScubaGearState` with the account or app, authentication type, tenant, environment, and disconnect time. `LastRun` holds no tokens, is not written to the report or debug log, and lets `Get-ScubaGearContext` show which credentials the most recent run used after the session is gone. Disconnect before changing tenants or credentials. HolePuncher does this at the end of every run by default, so an explicit call is only needed when `-DisconnectOnExit:$false` keeps the session.
 
 ## Restoration checkpoint
 
@@ -64,20 +64,20 @@ During discovery, `Connect-GraphHelper` obtains the initial Graph token and disc
 
 Files modified before this integration began:
 
-- `PowerShell/ScubaGear/Modules/Connection/ConnectHelpers.psm1`
-- `PowerShell/ScubaGear/Modules/Connection/Connection.psm1`
-- `PowerShell/ScubaGear/Modules/Orchestrator.psm1`
-- `PowerShell/ScubaGear/schemas/ScubaConfigDefaults.json`
-- `PowerShell/ScubaGear/schemas/ScubaConfigSchema.json`
-- `PowerShell/ScubaGear/Modules/Support/Support.psm1`
-- `PowerShell/ScubaGear/Sample-Config-Files/full_config.yaml`
-- `PowerShell/ScubaGear/Testing/Unit/PowerShell/Connection/Connect-GraphHelper.Tests.ps1`
-- `PowerShell/ScubaGear/Testing/Unit/PowerShell/Connection/Connect-Tenant.Tests.ps1`
-- `PowerShell/ScubaGear/Testing/Unit/PowerShell/Orchestrator/Connect-Tenant.Tests.ps1`
-- `PowerShell/ScubaGear/Testing/Unit/PowerShell/Orchestrator/Invoke-Scuba.Tests.ps1`
-- `PowerShell/ScubaGear/Testing/Unit/PowerShell/ScubaConfig/ScubaConfig.JsonDefaults.Tests.ps1`
-- `PowerShell/ScubaGear/Testing/Unit/PowerShell/ScubaConfig/ScubaConfig.JsonSchema.Tests.ps1`
-- `PowerShell/ScubaGear/Testing/Unit/PowerShell/Support/New-SCuBAConfig.Tests.ps1`
+- `PowerShell/HolePuncher/Modules/Connection/ConnectHelpers.psm1`
+- `PowerShell/HolePuncher/Modules/Connection/Connection.psm1`
+- `PowerShell/HolePuncher/Modules/Orchestrator.psm1`
+- `PowerShell/HolePuncher/schemas/ScubaConfigDefaults.json`
+- `PowerShell/HolePuncher/schemas/ScubaConfigSchema.json`
+- `PowerShell/HolePuncher/Modules/Support/Support.psm1`
+- `PowerShell/HolePuncher/Sample-Config-Files/full_config.yaml`
+- `PowerShell/HolePuncher/Testing/Unit/PowerShell/Connection/Connect-GraphHelper.Tests.ps1`
+- `PowerShell/HolePuncher/Testing/Unit/PowerShell/Connection/Connect-Tenant.Tests.ps1`
+- `PowerShell/HolePuncher/Testing/Unit/PowerShell/Orchestrator/Connect-Tenant.Tests.ps1`
+- `PowerShell/HolePuncher/Testing/Unit/PowerShell/Orchestrator/Invoke-Scuba.Tests.ps1`
+- `PowerShell/HolePuncher/Testing/Unit/PowerShell/ScubaConfig/ScubaConfig.JsonDefaults.Tests.ps1`
+- `PowerShell/HolePuncher/Testing/Unit/PowerShell/ScubaConfig/ScubaConfig.JsonSchema.Tests.ps1`
+- `PowerShell/HolePuncher/Testing/Unit/PowerShell/Support/New-SCuBAConfig.Tests.ps1`
 - `docs/configuration/parameters.md`
 
 To inspect the committed baseline without changing the current worktree:
@@ -88,21 +88,21 @@ git worktree add ..\SCUBA2305-pre-msal 721e7e1e544c8ec507a0b0b9c02c73e73ff10550
 
 ## Compatibility decision
 
-ScubaGear pins `Microsoft.Identity.Client` 4.89.0. The signed assemblies are not bundled in the repo; they are downloaded from NuGet on first use and cached under `~/.scubagear/MSAL/<version>/net462`, mirroring how the OPA executable is handled. Interactive authentication uses the system browser only (loopback redirect); the WAM broker and its native runtime are not used. Newer MSAL versions are advisory until signature and hash integrity validation passes.
+HolePuncher pins `Microsoft.Identity.Client` 4.89.0. The signed assemblies are not bundled in the repo; they are downloaded from NuGet on first use and cached under `~/.scubagear/MSAL/<version>/net462`, mirroring how the OPA executable is handled. Interactive authentication uses the system browser only (loopback redirect); the WAM broker and its native runtime are not used. Newer MSAL versions are advisory until signature and hash integrity validation passes.
 
 On the first interactive scan, `Connect-GraphHelper -Discovery` signs in with the first-party Microsoft Graph PowerShell client and MSAL's `WithMultiCloudSupport` option at the public `organizations` authority. The returned tenant ID selects the tenant. `Get-MsalAccessToken` caches one delegated MSAL application per client ID under `PUB:<ClientId>`, so discovery, the tenant-specific connection, and subsequent Graph requests automatically reuse the same object and its token cache. Callers do not supply cache keys. The global Graph session is published only after discovery and tenant-specific authentication succeed. Interactive scans reuse the established session on later scans when `-DisconnectOnExit:$false` keeps it.
 
 The Graph session (`$Global:ScubaGearState.Session`) stores the Graph endpoint, token-request parameters, and selected MSAL account. Graph REST requests use this context to obtain a token from MSAL before sending each request. Access and refresh tokens are held separately in MSAL, not in this session hashtable. When the session is kept with `-DisconnectOnExit:$false`, later scans reuse the Graph context without repeating automatic discovery. A later scan that adds `aad` acquires any additional required Graph scopes before updating the session's token request parameters. Explicit disconnect clears both the context and cached credentials; call `Disconnect-SCuBATenant` before switching tenants or credentials.
 
-Each MSAL application retains its own token cache in memory through `$Global:ScubaGearState.MsalAppCache`; ScubaGear does not copy or serialize token caches between applications. Product requests use the selected Graph account to keep the same user across products. Separate client IDs may require browser authorization on the first request; later requests in the same scan, and later scans when the session is kept, reuse each application's cached credentials. A Graph HTTP 401 triggers a forced token refresh using the same Graph application object. App-only certificate authentication continues to use its separate MSAL application cache. Tokens are not written to disk.
+Each MSAL application retains its own token cache in memory through `$Global:ScubaGearState.MsalAppCache`; HolePuncher does not copy or serialize token caches between applications. Product requests use the selected Graph account to keep the same user across products. Separate client IDs may require browser authorization on the first request; later requests in the same scan, and later scans when the session is kept, reuse each application's cached credentials. A Graph HTTP 401 triggers a forced token refresh using the same Graph application object. App-only certificate authentication continues to use its separate MSAL application cache. Tokens are not written to disk.
 
 Once Graph has selected an account, product clients pass that `IAccount` directly to `AcquireTokenSilent`, even if the new client's `GetAccountsAsync` would return no accounts. Account enumeration is only used when there is no selected Graph account. A missing per-client account listing does not prove that silent acquisition is impossible; MSAL performs the credential lookup. If the silent request fails, verbose diagnostics include the underlying MSAL error code when available. Browser SSO is the fallback only for `MsalUiRequiredException`, including missing refresh credentials (`no_tokens_found`) and consent or MFA requirements. Other failures propagate to the error handler without opening the browser.
 
 #### Retries, cancellation, and Ctrl-C
 
-`Get-MsalAccessToken` makes up to three attempts, but only for transient failures: service timeouts or unavailability (`request_timeout`, `temporarily_unavailable`, `service_not_available`, HTTP 408/429/5xx) and network or connection errors. Failures that need the user to act are never retried, because a retry would show the same prompt again. These include a cancelled or timed-out sign-in, wrong credentials, a consent that the signed-in user cannot grant, Conditional Access blocks, and an unusable app registration. ScubaGear prints a short explanation for the common cases and stops.
+`Get-MsalAccessToken` makes up to three attempts, but only for transient failures: service timeouts or unavailability (`request_timeout`, `temporarily_unavailable`, `service_not_available`, HTTP 408/429/5xx) and network or connection errors. Failures that need the user to act are never retried, because a retry would show the same prompt again. These include a cancelled or timed-out sign-in, wrong credentials, a consent that the signed-in user cannot grant, Conditional Access blocks, and an unusable app registration. HolePuncher prints a short explanation for the common cases and stops.
 
-Requests are cancellable. The wait for MSAL runs in short slices, so Ctrl-C stops the sign-in and releases the local redirect listener instead of freezing the PowerShell window. An interactive browser sign-in that is abandoned (for example, the tab was closed) is cancelled after five minutes. When the browser opens, ScubaGear prints what it is waiting for: if Entra shows "Need admin approval", the sign-in cannot finish until a Global Administrator approves the permissions, and the browser never returns to ScubaGear, so the message also explains how to cancel and when ScubaGear stops waiting.
+Requests are cancellable. The wait for MSAL runs in short slices, so Ctrl-C stops the sign-in and releases the local redirect listener instead of freezing the PowerShell window. An interactive browser sign-in that is abandoned (for example, the tab was closed) is cancelled after five minutes. When the browser opens, HolePuncher prints what it is waiting for: if Entra shows "Need admin approval", the sign-in cannot finish until a Global Administrator approves the permissions, and the browser never returns to HolePuncher, so the message also explains how to cancel and when HolePuncher stops waiting.
 
 When cache-only acquisition fails after an account has been selected for the scan (`Session.Account`), the browser request supplies that account with `WithAccount` and uses `Prompt.NoPrompt`. This omits MSAL's default forced account selector and lets Entra reuse the browser sign-in session. The browser can still open for each client; this is browser SSO rather than cache-only acquisition. An account that was only found by listing the MSAL cache, with no account selected for the scan, is still tried silently, but it is not passed to the browser, so Entra shows its account picker and the user can choose a different account instead of being steered to the cached one. Consent and authentication-policy requirements can still display additional UI. The first request, without a selected account, retains the SDK's default account-selection behavior. `-Verbose` is forwarded explicitly through orchestration, connection, discovery, and Graph helpers so token-acquisition diagnostics remain visible across script-module boundaries.
 

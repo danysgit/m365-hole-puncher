@@ -1,4 +1,4 @@
-$UtilityModulePath = Join-Path -Path $PSScriptRoot -ChildPath "../../../PowerShell/ScubaGear/Modules/Utility/Utility.psm1" -Resolve
+$UtilityModulePath = Join-Path -Path $PSScriptRoot -ChildPath "../../../PowerShell/HolePuncher/Modules/Utility/Utility.psm1" -Resolve
 Import-Module $UtilityModulePath -Function Get-Utf8NoBom, Set-Utf8NoBom, Get-HttpResponseDetails, Get-HttpRetryInfo
 
 function Get-FunctionalTestHeaderValue {
@@ -205,7 +205,7 @@ function Invoke-FunctionalExoRestRequest {
     "Prefer"            = "odata.maxpagesize=1000"
     "X-ResponseFormat"  = "json"
     "client-request-id" = [guid]::NewGuid().ToString()
-    "User-Agent"        = "ScubaGear-FunctionalTest"
+    "User-Agent"        = "HolePuncher-FunctionalTest"
   }
 
   $Body = @{
@@ -645,8 +645,8 @@ function Set-ExoRemoteDomainAutoForwardEnabled {
   }
 
   # Allow time for the write to propagate to all EXO backend replicas before
-  # ScubaGear's independent REST session reads tenant state. Without this,
-  # ScubaGear may read a replica that hasn't received the update yet.
+  # HolePuncher's independent REST session reads tenant state. Without this,
+  # HolePuncher may read a replica that hasn't received the update yet.
   Start-Sleep -Seconds 90
 }
 
@@ -666,7 +666,7 @@ function Set-ExoTransportConfigSmtpClientAuthenticationDisabled {
   } -FailureMessage "Failed to observe SmtpClientAuthenticationDisabled=$SmtpClientAuthenticationDisabled after update."
 
   # Allow time for the write to propagate to all EXO backend replicas before
-  # ScubaGear's independent REST session reads tenant state.
+  # HolePuncher's independent REST session reads tenant state.
   Start-Sleep -Seconds 60
 }
 
@@ -681,7 +681,7 @@ function New-ExoSharingPolicy {
 
   New-SharingPolicy -Name $Name -Domains $Domains | Out-Null
 
-  # Wait for the policy to become visible so ScubaGear's provider call sees it.
+  # Wait for the policy to become visible so HolePuncher's provider call sees it.
   Wait-FunctionalExoCondition -Condition {
     @(Get-SharingPolicy | Where-Object {
         [string]$_.Name -eq $Name -or [string]$_.Identity -eq $Name
@@ -689,7 +689,7 @@ function New-ExoSharingPolicy {
   } -FailureMessage "Failed to observe new sharing policy '$Name' after creation."
 
   # Allow time for the write to propagate to all EXO backend replicas before
-  # ScubaGear's independent REST session reads tenant state.
+  # HolePuncher's independent REST session reads tenant state.
   Start-Sleep -Seconds 60
 }
 
@@ -779,7 +779,7 @@ function New-ExoExternalSenderWarningRule {
 
   New-TransportRule $Name -FromScope 'NotInOrganization' -PrependSubject '[External] ' | Out-Null
 
-  # Wait for the rule to become visible so ScubaGear's provider call sees it.
+  # Wait for the rule to become visible so HolePuncher's provider call sees it.
   Wait-FunctionalExoCondition -Condition {
     @(Get-TransportRule | Where-Object {
         [string]$_.Name -eq $Name -and [string]$_.State -eq 'Enabled'
@@ -837,7 +837,7 @@ function Set-ExoOrganizationAuditDisabled {
   } -FailureMessage "Set-ExoOrganizationAuditDisabled: Tenant AuditDisabled did not reach '$AuditDisabled' after waiting. Tenant policy prohibits this change - this test cannot complete in this environment."
 
   # Allow extra time for the write to propagate to all EXO replicas before
-  # ScubaGear's independent REST session reads tenant state.
+  # HolePuncher's independent REST session reads tenant state.
   Start-Sleep -Seconds 60
 }
 
@@ -1067,7 +1067,7 @@ function Set-ExoRemoteDomainAutoForwardEnabled {
         } -FailureMessage "Failed to observe at least one remote domain with AutoForwardEnabled=true after update."
     }
     # Allow time for the write to propagate to all EXO backend replicas before
-    # ScubaGear's independent REST session reads tenant state.
+    # HolePuncher's independent REST session reads tenant state.
     Start-Sleep -Seconds 60
 }
 
@@ -1097,7 +1097,7 @@ function New-ExoSharingPolicy {
         Remove-SharingPolicy -Identity $ExistingId
     }
     New-SharingPolicy -Name $Name -Domains $Domains | Out-Null
-    # Wait for the policy to become visible so ScubaGear's provider call sees it.
+    # Wait for the policy to become visible so HolePuncher's provider call sees it.
     Wait-FunctionalExoCondition -Condition {
         @(Get-SharingPolicy | Where-Object {
             [string]$_.Name -eq $Name -or [string]$_.Identity -eq $Name
@@ -1127,7 +1127,7 @@ function Disable-ExoExternalSenderWarningRules {
         } |
         Disable-TransportRule
 
-    # Wait for change to propagate to all EXO replicas before ScubaGear reads state
+    # Wait for change to propagate to all EXO replicas before HolePuncher reads state
     Wait-FunctionalExoCondition -Condition {
         @(Get-TransportRule | Where-Object {
             [string]$_.State -eq 'Enabled' -and
@@ -1194,7 +1194,7 @@ function Set-ExoOrganizationAuditDisabled {
         (ConvertTo-FunctionalExoBoolean -Value $Cfg.AuditDisabled) -eq $AuditDisabled
     } -FailureMessage "Set-ExoOrganizationAuditDisabled: Tenant AuditDisabled did not reach '$AuditDisabled' after waiting. Tenant policy prohibits this change - this test cannot complete in this environment."
     # Allow extra time for the write to propagate to all EXO replicas before
-    # ScubaGear's independent REST session reads tenant state.
+    # HolePuncher's independent REST session reads tenant state.
     Start-Sleep -Seconds 60
 }
 
@@ -1896,7 +1896,7 @@ function Set-SPOTenant {
         if ($RestBody.Count -gt 1) {
             Invoke-SPOTenantPost -Headers $Headers -Body ($RestBody | ConvertTo-Json -Depth 5)
             # Read-your-writes: block until the dependent settings are visible so the
-            # subsequent ScubaGear assessment doesn't read stale (pre-change) values.
+            # subsequent HolePuncher assessment doesn't read stale (pre-change) values.
             Wait-SPOTenantSettings -Expected $RestBody
         }
         return
@@ -1921,7 +1921,7 @@ function Set-SPOTenant {
 
     Invoke-SPOTenantPost -Headers $Headers -Body ($Body | ConvertTo-Json -Depth 5)
     # Read-your-writes: block until the settings are visible so the subsequent
-    # ScubaGear assessment doesn't read stale (pre-change) values.
+    # HolePuncher assessment doesn't read stale (pre-change) values.
     Wait-SPOTenantSettings -Expected $Body
 }
 
@@ -2426,7 +2426,7 @@ function LoadRegoOutput() {
     .SYNOPSIS
       Wrapper function to load the Rego output within the given folder.
     .PARAMETER OutputFolder
-      The folder containing the outputs of a ScubaGear run.
+      The folder containing the outputs of a HolePuncher run.
   #>
   [CmdletBinding()]
   param (

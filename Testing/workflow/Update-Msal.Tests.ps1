@@ -7,7 +7,7 @@ BeforeAll {
             [string]$MsalVersion = '4.82.0'
         )
 
-        $moduleRoot = Join-Path $Root 'PowerShell/ScubaGear'
+        $moduleRoot = Join-Path $Root 'PowerShell/HolePuncher'
         New-Item -Path $moduleRoot -ItemType Directory -Force | Out-Null
         @"
 `$ModuleList = @()
@@ -41,7 +41,7 @@ Describe 'MSAL dependency updates' {
             $manifestPath = Get-MsalManifestPath -RepoRoot '.'
 
             [IO.Path]::IsPathRooted($manifestPath) | Should -BeTrue
-            $manifestPath | Should -Be (Join-Path $TestDrive 'PowerShell/ScubaGear/RequiredVersions.ps1')
+            $manifestPath | Should -Be (Join-Path $TestDrive 'PowerShell/HolePuncher/RequiredVersions.ps1')
         }
         finally {
             Pop-Location

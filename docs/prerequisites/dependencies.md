@@ -1,13 +1,13 @@
 # Dependencies
 
-Before [executing](../execution/execution.md) ScubaGear, its dependencies must be installed:
+Before [executing](../execution/execution.md) HolePuncher, its dependencies must be installed:
 
 ```powershell
 # Install the minimum required dependencies
 Install-ScubaDependencies
 ```
 
-> **Note**: ScubaGear utilizes several libraries from Microsoft to read data about their product configurations.  At least one of these libraries is tied to PowerShell 5.  Until Microsoft updates their library, ScubaGear will continue to use PowerShell 5.  As this version is only available on Windows, ScubaGear will only run on Windows.
+> **Note**: HolePuncher utilizes several libraries from Microsoft to read data about their product configurations.  At least one of these libraries is tied to PowerShell 5.  Until Microsoft updates their library, HolePuncher will continue to use PowerShell 5.  As this version is only available on Windows, HolePuncher will only run on Windows.
 
 > **Note**: `Install-ScubaDependencies` was previously named `Initialize-SCuBA`. The old name is retained as a backward-compatible alias, so existing scripts continue to work.
 
@@ -17,7 +17,7 @@ Install-ScubaDependencies
 
 ## PowerShell Module Dependencies
 
-The following PowerShell modules are required for ScubaGear to function properly. These modules and their version constraints are defined in [RequiredVersions.ps1](https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/RequiredVersions.ps1):
+The following PowerShell modules are required for HolePuncher to function properly. These modules and their version constraints are defined in [RequiredVersions.ps1](https://github.com/danysgit/m365-hole-puncher/blob/main/PowerShell/HolePuncher/RequiredVersions.ps1):
 
 | Module Name                                   | Minimum Version | Maximum Version  | Purpose                                      |
 |:---------------------------------------------:|:---------------:|:----------------:|:---------------------------------------------|
@@ -27,7 +27,7 @@ The following PowerShell modules are required for ScubaGear to function properly
 
 > **Note**: The maximum versions are updated to the latest available versions on a scheduled basis.
 
-ScubaGear does not bundle the Microsoft Authentication Library (MSAL). The pinned version, package hashes, expected assembly hashes, and required Authenticode signer are declared in [RequiredVersions.ps1](https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/RequiredVersions.ps1) (`$MsalDependency`). The signed assemblies are downloaded from NuGet on first use and cached under `~/.scubagear/MSAL/<version>/net462`. Every assembly is verified by SHA-256 and Microsoft Authenticode signature before it is loaded, both at install time and at runtime.
+HolePuncher does not bundle the Microsoft Authentication Library (MSAL). The pinned version, package hashes, expected assembly hashes, and required Authenticode signer are declared in [RequiredVersions.ps1](https://github.com/danysgit/m365-hole-puncher/blob/main/PowerShell/HolePuncher/RequiredVersions.ps1) (`$MsalDependency`). The signed assemblies are downloaded from NuGet on first use and cached under `~/.scubagear/MSAL/<version>/net462`. Every assembly is verified by SHA-256 and Microsoft Authenticode signature before it is loaded, both at install time and at runtime.
 
 ## MSAL Installation
 
@@ -42,13 +42,13 @@ To force a re-download over an existing cache, use `Install-MsalForScuBA -Force`
 
 ### Offline / air-gapped installation
 
-For hosts without internet access, pre-stage the assemblies and point ScubaGear at them with the `ScubaGearMsalPath` environment variable. Copy the DLLs listed in `$MsalDependency.Files` into a folder and set:
+For hosts without internet access, pre-stage the assemblies and point HolePuncher at them with the `ScubaGearMsalPath` environment variable. Copy the DLLs listed in `$MsalDependency.Files` into a folder and set:
 
 ```powershell
 $env:ScubaGearMsalPath = "D:\offline\msal\net462"
 ```
 
-ScubaGear validates the pre-staged files against the pinned hashes and signer before loading them; it will not download when a valid set is already present.
+HolePuncher validates the pre-staged files against the pinned hashes and signer before loading them; it will not download when a valid set is already present.
 
 ## OPA Installation
 
@@ -65,16 +65,16 @@ If that fails, you can manually download the OPA executable.
 
 * Go to the [OPA download site](https://www.openpolicyagent.org/docs/latest/#running-opa).
 
-* In the upper left corner, select a version of OPA that is compatible with ScubaGear.
+* In the upper left corner, select a version of OPA that is compatible with HolePuncher.
 
 ![version](../images/opa_version.png)
 
 [![OPA Latest Version](https://img.shields.io/github/v/release/open-policy-agent/opa?label=OPA%20Latest%20Version&color=blue)](https://github.com/open-policy-agent/opa/releases)
 [![OPA Tested Version](https://img.shields.io/badge/SCuBA%20OPA%20Tested%20Version-v1.23.0-green)](https://github.com/open-policy-agent/opa/releases/tag/v1.23.0)
 
-> **Note**: You can also find the default supported version in the ScubaGear module: go to the [ScubaConfig](https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/Modules/ScubaConfig/ScubaConfig.psm1) file, look for the variable `$ScubaDefaults`, and find its parameter `DefaultOPAVersion`.
+> **Note**: You can also find the default supported version in the HolePuncher module: go to the [ScubaConfig](https://github.com/danysgit/m365-hole-puncher/blob/main/PowerShell/HolePuncher/Modules/ScubaConfig/ScubaConfig.psm1) file, look for the variable `$ScubaDefaults`, and find its parameter `DefaultOPAVersion`.
 
-> **Note**: To find older supported versions, go to the [Support](https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/Modules/Support/Support.psm1) file, and find the constant named `$ACCEPTABLEVERSIONS`.
+> **Note**: To find older supported versions, go to the [Support](https://github.com/danysgit/m365-hole-puncher/blob/main/PowerShell/HolePuncher/Modules/Support/Support.psm1) file, and find the constant named `$ACCEPTABLEVERSIONS`.
 
 * Using the navigation menu on the left side, click `Introduction`, then `Running OPA`, and then `Download OPA`.
 
@@ -90,7 +90,7 @@ To verify that OPA is working, use the following command to check the version:
 .\opa_windows_amd64.exe version
 ```
 
-> **Note**: If ScubaGear is having trouble finding the OPA executable in the `Tools` folder, place the OPA executable in the directory from which you are executing `Invoke-SCuBA`. ScubaGear will also attempt to look in the current executing directory for the OPA executable.
+> **Note**: If HolePuncher is having trouble finding the OPA executable in the `Tools` folder, place the OPA executable in the directory from which you are executing `Invoke-SCuBA`. HolePuncher will also attempt to look in the current executing directory for the OPA executable.
 
 Once the dependencies have been installed, you are ready to set the [permissions](permissions.md).
 

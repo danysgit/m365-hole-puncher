@@ -34,7 +34,7 @@ compliant devices that matches Microsoft's recommendations and will help to miti
 phones and devices must be enrolled in Intune to use that policy.
 
 -   [Scuba Entra ID policy
-    MS.AAD.3.7v1](https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#msaad37v1)
+    MS.AAD.3.7v1](https://github.com/danysgit/m365-hole-puncher/blob/main/PowerShell/HolePuncher/baselines/aad.md#msaad37v1)
 
 ## Approach
 
@@ -46,9 +46,9 @@ phones and devices must be enrolled in Intune to use that policy.
 4.  Create the Scuba Conditional Access policies that enforce MFA, such
     as Entra ID policy 3.1.
     -   Exclude the security group from the MFA policy.
-5.  Document the excluded security group in the ScubaGear configuration
+5.  Document the excluded security group in the HolePuncher configuration
     file.
-6.  Execute ScubaGear with the configuration file containing the
+6.  Execute HolePuncher with the configuration file containing the
     approved exclusion.
 
 > **Note:** The examples in this document use the group name
@@ -133,15 +133,15 @@ group created earlier.
 ![Scuba MFA Conditional Access policy excluding Conference Room
 Phones](../images/approvedexclusionwalkthrough-step-08.png)
 
-## Document the Excluded Group in the ScubaGear Configuration File
+## Document the Excluded Group in the HolePuncher Configuration File
 
-In your ScubaGear configuration file, create a `CapExclusions` section
+In your HolePuncher configuration file, create a `CapExclusions` section
 for each Scuba MFA policy from which you excluded the special group. In
 the `Groups` section, add the unique identifier of the excluded
 Microsoft Entra group.
 
-See the [ScubaGear Entra ID configuration
-documentation](https://github.com/cisagov/ScubaGear/blob/main/docs/configuration/configuration.md#entra-id-configuration).
+See the [HolePuncher Entra ID configuration
+documentation](https://github.com/danysgit/m365-hole-puncher/blob/main/docs/configuration/configuration.md#entra-id-configuration).
 
 Example for Entra MFA policy 3.1:
 
@@ -153,14 +153,14 @@ Aad:
         - "11111111-1111-1111-1111-111111111111" # Conference Room Phones group
 ```
 
-You can also use the [ScubaGear Config
-App](https://github.com/cisagov/ScubaGear/blob/main/docs/configuration/scubaconfigapp.md)
+You can also use the [HolePuncher Config
+App](https://github.com/danysgit/m365-hole-puncher/blob/main/docs/configuration/scubaconfigapp.md)
 to define exclusions with the visual editor.
 
-## Execute ScubaGear with the Updated Configuration File
+## Execute HolePuncher with the Updated Configuration File
 
-Execute ScubaGear and pass the path to the configuration file. The
-documented exclusion signals to ScubaGear that it should not fail the
+Execute HolePuncher and pass the path to the configuration file. The
+documented exclusion signals to HolePuncher that it should not fail the
 policy when it finds that specific group's identifier in the
 configuration file.
 

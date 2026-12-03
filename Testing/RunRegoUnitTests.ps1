@@ -70,14 +70,14 @@ if ($OPAPath) {
     $OPAExe = Join-Path -Path $OPAPath -ChildPath 'opa_windows_amd64.exe'
 }
 $ScriptName = $MyInvocation.MyCommand
-$RootPath = Join-Path -Path $PSScriptRoot -ChildPath '../PowerShell/ScubaGear'
+$RootPath = Join-Path -Path $PSScriptRoot -ChildPath '../PowerShell/HolePuncher'
 
 if ($RunAsInstalled) {
-    if ($null -ne (Get-Module -Name ScubaGear)) {
-        $RootPath = Split-Path (Get-Module -Name ScubaGear).Path -Parent
+    if ($null -ne (Get-Module -Name HolePuncher)) {
+        $RootPath = Split-Path (Get-Module -Name HolePuncher).Path -Parent
     }
     else {
-        Write-Error "ScubaGear is not installed.  You cannot use RunAsInstalled switch." -ErrorAction 'Stop'
+        Write-Error "HolePuncher is not installed.  You cannot use RunAsInstalled switch." -ErrorAction 'Stop'
     }
 }
 

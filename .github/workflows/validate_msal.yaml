@@ -3,8 +3,8 @@ name: Validate pinned MSAL dependencies
 on:
   pull_request:
     paths:
-      - 'PowerShell/ScubaGear/RequiredVersions.ps1'
-      - 'PowerShell/ScubaGear/Modules/Connection/**'
+      - 'PowerShell/HolePuncher/RequiredVersions.ps1'
+      - 'PowerShell/HolePuncher/Modules/Connection/**'
       - 'utils/workflow/Update-Msal.ps1'
       - '.github/workflows/validate_msal.yaml'
   workflow_dispatch:

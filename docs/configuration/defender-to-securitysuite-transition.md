@@ -1,6 +1,6 @@
 # Transitioning from Defender to the Security Suite Baseline
 
-Recent versions of ScubaGear consolidate the Microsoft Defender baseline (and several Exchange Online and Microsoft Teams policies) into a new **Security Suite** baseline. As part of this change:
+Recent versions of HolePuncher consolidate the Microsoft Defender baseline (and several Exchange Online and Microsoft Teams policies) into a new **Security Suite** baseline. As part of this change:
 
 - The **`defender`** product has been **renamed to `securitysuite`**.
 - Many `MS.DEFENDER.*`, `MS.EXO.*`, and `MS.TEAMS.*` policies were **decoupled and migrated** into new `MS.SECURITYSUITE.*` policies. Some old policies map to a single combined Security Suite policy, some were split across several new policies, and a few were removed entirely.
@@ -14,7 +14,7 @@ If you have existing configuration files that reference `defender` or any of the
 
 The authoritative list of what changed is the migration mapping file included in the repository:
 
-[`PowerShell/ScubaGear/mappings/scuba-baseline-policy-migrations.csv`](../../PowerShell/ScubaGear/mappings/scuba-baseline-policy-migrations.csv)
+[`PowerShell/HolePuncher/mappings/scuba-baseline-policy-migrations.csv`](../../PowerShell/HolePuncher/mappings/scuba-baseline-policy-migrations.csv)
 
 Each row describes how an old policy maps to the Security Suite baseline:
 
@@ -33,7 +33,7 @@ Refer to this file whenever you need to find the new ID for a specific old polic
 - **`MS.DEFENDER.*` policies** are now covered by `MS.SECURITYSUITE.*` policies (preset/EOP protection, impersonation protection, safe attachments, DLP, alerts, and audit logging).
 - **`MS.EXO.8` – `MS.EXO.17` policies** (DLP, attachment filtering, malware scanning, impersonation, anti-spam, safe links, alerts, and audit logging) were moved into the Security Suite baseline.
 - **`MS.TEAMS.6` – `MS.TEAMS.8` policies** (DLP and malware scanning for Teams) were moved into the Security Suite baseline.
-- A small number of `SHOULD` policies that could not be assessed by ScubaGear were **removed** (`New ID` = `None`).
+- A small number of `SHOULD` policies that could not be assessed by HolePuncher were **removed** (`New ID` = `None`).
 
 ## Steps to update a YAML configuration file
 
@@ -62,7 +62,7 @@ ProductNames:
 ```
 
 > [!NOTE]
-> Beginning in release 2.0.0, Defender is no longer accepted in assessments performed with ScubaGear. Updating a configuration that used Defender to instead use Security Suite is necessary to align configurations with the removal of Defender from the ScubaGear platform.
+> Beginning in release 2.0.0, Defender is no longer accepted in assessments performed with HolePuncher. Updating a configuration that used Defender to instead use Security Suite is necessary to align configurations with the removal of Defender from the HolePuncher platform.
 
 ### 2. Rename the product exclusion section
 
@@ -88,7 +88,7 @@ SecuritySuite:
 
 ### 3. Update migrated policy IDs in exclusions, annotations, and omissions
 
-Look up each old policy ID in [`scuba-baseline-policy-migrations.csv`](../../PowerShell/ScubaGear/mappings/scuba-baseline-policy-migrations.csv) and replace it with the corresponding `New ID` under `AnnotatePolicy`, `OmitPolicy`, and any product exclusion section.
+Look up each old policy ID in [`scuba-baseline-policy-migrations.csv`](../../PowerShell/HolePuncher/mappings/scuba-baseline-policy-migrations.csv) and replace it with the corresponding `New ID` under `AnnotatePolicy`, `OmitPolicy`, and any product exclusion section.
 
 **Before:**
 
@@ -115,19 +115,19 @@ OmitPolicy:
 
 ### 4. Remove any policies marked as removed
 
-If the `New ID` for an old policy is `None`, the policy has been removed and is no longer assessed by ScubaGear. Delete any exclusions, annotations, or omissions that reference it.
+If the `New ID` for an old policy is `None`, the policy has been removed and is no longer assessed by HolePuncher. Delete any exclusions, annotations, or omissions that reference it.
 
 ### 5. Validate the updated configuration
 
-Re-run ScubaGear (or the configuration validator) against your updated file to confirm there are no remaining Defender migration warnings. See [Validator warnings](#validator-warnings) below.
+Re-run HolePuncher (or the configuration validator) against your updated file to confirm there are no remaining Defender migration warnings. See [Validator warnings](#validator-warnings) below.
 
 ## Validator warnings
 
-When ScubaGear loads a configuration file, the built-in configuration validator checks for deprecated Defender usage and prints warnings to the console. The validator uses two prefixes:
+When HolePuncher loads a configuration file, the built-in configuration validator checks for deprecated Defender usage and prints warnings to the console. The validator uses two prefixes:
 
 `Defender migration warning:` for Defender-wide deprecations:
 
-- **Deprecated product name** - `ProductNames` no longer contains `defender`. ScubaGear will instead accept `securitysuite`, and since release 2.0.0 requires that the configuration be updated to remove and replace `defender` with `securitysuite` in order for ScubaGear to run.
+- **Deprecated product name** - `ProductNames` no longer contains `defender`. HolePuncher will instead accept `securitysuite`, and since release 2.0.0 requires that the configuration be updated to remove and replace `defender` with `securitysuite` in order for HolePuncher to run.
 - **Deprecated `Defender` section** - the configuration still contains a top-level `Defender:` section. Move the settings under `SecuritySuite:`.
 
 `Policy migration warning:` for individual policy IDs referenced in the configuration:
@@ -149,7 +149,7 @@ WARNING: Configuration validation found 1 warning:
 
 ## Related documentation
 
-- [ScubaGear Configuration File](configuration.md)
+- [HolePuncher Configuration File](configuration.md)
 - [Configuration UI](scubaconfigapp.md)
 - [Parameters](parameters.md)
-- [Security Suite baseline](../../PowerShell/ScubaGear/baselines/securitysuite.md)
+- [Security Suite baseline](../../PowerShell/HolePuncher/baselines/securitysuite.md)

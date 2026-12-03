@@ -119,11 +119,11 @@ Describe 'Get-PreviousReleaseTag' {
             )
         }
 
-        Get-PreviousReleaseTag -Owner 'cisagov' -Repository 'ScubaGear' -Version '1.9.0' | Should -Be 'v1.8.0'
+        Get-PreviousReleaseTag -Owner 'cisagov' -Repository 'HolePuncher' -Version '1.9.0' | Should -Be 'v1.8.0'
     }
 
     It 'throws when the version cannot be parsed' {
-        { Get-PreviousReleaseTag -Owner 'cisagov' -Repository 'ScubaGear' -Version 'next' } |
+        { Get-PreviousReleaseTag -Owner 'cisagov' -Repository 'HolePuncher' -Version 'next' } |
             Should -Throw '*Unable to parse release version*'
     }
 
@@ -134,7 +134,7 @@ Describe 'Get-PreviousReleaseTag' {
             )
         }
 
-        { Get-PreviousReleaseTag -Owner 'cisagov' -Repository 'ScubaGear' -Version '1.0.0' } |
+        { Get-PreviousReleaseTag -Owner 'cisagov' -Repository 'HolePuncher' -Version '1.0.0' } |
             Should -Throw '*Unable to find a published release older than v1.0.0*'
     }
 }
@@ -143,7 +143,7 @@ Describe 'Get-ReleaseNotesCompareHeadRef' {
     It 'uses an explicit compare head when provided' {
         Get-ReleaseNotesCompareHeadRef `
             -Owner 'cisagov' `
-            -Repository 'ScubaGear' `
+            -Repository 'HolePuncher' `
             -CurrentTag 'v1.9.0' `
             -CompareHeadRefInput ' release/1.9.0 ' `
             -RefName 'main' | Should -Be 'release/1.9.0'
@@ -156,7 +156,7 @@ Describe 'Get-ReleaseNotesCompareHeadRef' {
 
         Get-ReleaseNotesCompareHeadRef `
             -Owner 'cisagov' `
-            -Repository 'ScubaGear' `
+            -Repository 'HolePuncher' `
             -CurrentTag 'v1.9.0' `
             -CompareHeadRefInput '' `
             -RefName 'main' | Should -Be 'v1.9.0'
@@ -164,12 +164,12 @@ Describe 'Get-ReleaseNotesCompareHeadRef' {
 
     It 'falls back to the workflow branch when the tag does not exist' {
         Mock -CommandName Invoke-GitHubApi -MockWith {
-            throw 'GitHub API GET repos/cisagov/ScubaGear/git/ref/tags/v1.9.0 failed with status 404 : Not Found'
+            throw 'GitHub API GET repos/cisagov/HolePuncher/git/ref/tags/v1.9.0 failed with status 404 : Not Found'
         }
 
         Get-ReleaseNotesCompareHeadRef `
             -Owner 'cisagov' `
-            -Repository 'ScubaGear' `
+            -Repository 'HolePuncher' `
             -CurrentTag 'v1.9.0' `
             -CompareHeadRefInput '' `
             -RefName 'main' | Should -Be 'main'
@@ -215,7 +215,7 @@ Describe 'New-ReleaseNotes' {
         $Body = New-ReleaseNotes `
             -Version '1.9.0' `
             -Owner 'cisagov' `
-            -Repository 'ScubaGear' `
+            -Repository 'HolePuncher' `
             -CompareHeadRef '' `
             -RefName 'main' `
             -ServerUrl 'https://github.com' `
@@ -228,7 +228,7 @@ Describe 'New-ReleaseNotes' {
         $Body | Should -Match 'No baseline updates included in this release'
         $Body | Should -Match '## Dependencies'
         $Body | Should -Match '\* Bump opa by @dependabot\[bot\] in #12'
-        $Body | Should -Match '\*\*Full Changelog\*\*: https://github.com/cisagov/ScubaGear/compare/v1.8.0\.\.\.main'
+        $Body | Should -Match '\*\*Full Changelog\*\*: https://github.com/danysgit/m365-hole-puncher/compare/v1.8.0\.\.\.main'
         $Body | Should -Not -Match '## Bugs Fixed'
         Test-Path -Path $OutputPath | Should -Be $true
         Get-Content -Path $OutputPath -Raw | Should -Be $Body

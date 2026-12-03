@@ -1,11 +1,11 @@
 # Service Principal Workflows
 
-This guide provides step-by-step workflows for common Service Principal management tasks in ScubaGear.
+This guide provides step-by-step workflows for common Service Principal management tasks in HolePuncher.
 
 ## Overview
 
-The benefits of using the ScubaGear Service Principal module include:
-- Automated configuration of all required ScubaGear permissions
+The benefits of using the HolePuncher Service Principal module include:
+- Automated configuration of all required HolePuncher permissions
 - Built-in validation and auditing
 - Reduced risk of misconfiguration
 
@@ -24,11 +24,11 @@ The benefits of using the ScubaGear Service Principal module include:
 ## Scope and Intended Use
 
 > [!IMPORTANT]
-> **This module is designed exclusively for ScubaGear.**
- - ✅ Creates a service principal for ScubaGear assessments
- - ✅ Manages ScubaGear product permissions (Entra, Exchange, SharePoint, Teams, SecuritySuite, Power Platform)
+> **This module is designed exclusively for HolePuncher.**
+ - ✅ Creates a service principal for HolePuncher assessments
+ - ✅ Manages HolePuncher product permissions (Entra, Exchange, SharePoint, Teams, SecuritySuite, Power Platform)
  - ✅ Handles certificate management
- - ✅ Audits and fixes ScubaGear Service Principal permission issues
+ - ✅ Audits and fixes HolePuncher Service Principal permission issues
  - ❌ NOT for general service principal management
  - ❌ NOT for other applications or custom permission sets
 
@@ -36,7 +36,7 @@ The benefits of using the ScubaGear Service Principal module include:
 
 Before using the Service Principal module, ensure you have:
 
-1. **ScubaGear module** installed (see [Installation Guide](../installation/github.md))
+1. **HolePuncher module** installed (see [Installation Guide](../installation/github.md))
 2. **Permissions Required** (Entra ID roles and Microsoft Graph API delegated permissions)
 
     > [!NOTE]
@@ -55,7 +55,7 @@ Before using the Service Principal module, ensure you have:
 
 ## Initial Setup Workflow
 
-**Goal:** Create a new service principal with all necessary permissions for ScubaGear automation.
+**Goal:** Create a new service principal with all necessary permissions for HolePuncher automation.
 
 ### Step 1: Plan Your Configuration
 
@@ -86,7 +86,7 @@ Create the Service Principal:
 ```powershell
 $NewSP = New-ScubaGearServicePrincipal `
     -ProductNames 'aad', 'exo', 'sharepoint', 'teams', 'securitysuite', 'powerplatform' `
-    -ServicePrincipalName "ScubaGear-Production"
+    -ServicePrincipalName "HolePuncher-Production"
 ```
 
 **Save the output:** The `$NewSP` variable contains critical information:
@@ -129,7 +129,7 @@ Invoke-Scuba `
 
 ## Audit Existing Service Principal
 
-**Goal:** Check if an existing service principal has correct permissions for ScubaGear.
+**Goal:** Check if an existing service principal has correct permissions for HolePuncher.
 
 ### Step 1: Run Permission Audit
 
@@ -151,7 +151,7 @@ $Audit
 - `MissingPermissions` - Permissions that need to be added
 - `ExtraPermissions` - Permissions that should be removed
 - `MissingRoles` - Directory roles that need assignment
-- `DelegatedPermissions` - Delegated permissions to remove (ScubaGear requires application permissions only for non-interactive execution)
+- `DelegatedPermissions` - Delegated permissions to remove (HolePuncher requires application permissions only for non-interactive execution)
 - `PowerPlatformRegistered` - Whether Power Platform is properly registered
 - `FixPermissionIssues` - Command to fix issues
 - `Status` - Summary of issues found
@@ -243,7 +243,7 @@ $NewCert = New-ScubaGearAppCert `
 
 ### Step 3: Test New Certificate
 
-Test ScubaGear execution with the new certificate:
+Test HolePuncher execution with the new certificate:
 
 ```powershell
 # Test with new certificate

@@ -23,4 +23,4 @@ jobs:
         run: |
           # Source the function
           . utils/workflow/Invoke-PesterTests.ps1
-          Invoke-PesterTests -Path 'PowerShell/ScubaGear/Testing/Unit/PowerShell'
+          Invoke-PesterTests -Path 'PowerShell/HolePuncher/Testing/Unit/PowerShell'

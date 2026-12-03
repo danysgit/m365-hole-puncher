@@ -224,15 +224,15 @@ Describe "Test-PublishedModule" {
                 # Use AllowPrerelease parameter to suppress PSSA warnings
                 $null = $AllowPrerelease
 
-                if ($Name -eq "ScubaGear") {
+                if ($Name -eq "HolePuncher") {
                     if ($RequiredVersion -eq "1.0.0-alpha1") {
                         return @{
-                            Name = "ScubaGear"
+                            Name = "HolePuncher"
                             Version = "1.0.0-alpha1"
                         }
                     } elseif (-not $RequiredVersion) {
                         return @{
-                            Name = "ScubaGear"
+                            Name = "HolePuncher"
                             Version = "1.0.0"
                         }
                     }
@@ -293,7 +293,7 @@ Describe "Get-PSGalleryApiKey" {
                 param()
                 # Parse arguments looking for the secret ID
                 $arguments = $args -join " "
-                if ($arguments -like "*ScubaGear-PSGAllery-API-Key*") {
+                if ($arguments -like "*HolePuncher-PSGAllery-API-Key*") {
                     return "test-api-key-12345"
                 } elseif ($arguments -like "*custom-secret*") {
                     return "custom-api-key-67890"
@@ -336,7 +336,7 @@ Describe "Get-PSGalleryApiKey" {
             function global:az {
                 param()
                 $arguments = $args -join " "
-                if ($arguments -like "*ScubaGear-PSGAllery-API-Key*") {
+                if ($arguments -like "*HolePuncher-PSGAllery-API-Key*") {
                     return "test-api-key-12345"
                 } elseif ($arguments -like "*custom-secret*") {
                     return "custom-api-key-67890"
@@ -373,7 +373,7 @@ Describe "Integration Tests" {
         It "should work with realistic workflow scenario" {
             # Simulate the workflow steps
             $testRoot = Join-Path -Path $TestDrive -ChildPath "workflow-test"
-            $testModule = Join-Path -Path $testRoot -ChildPath "PowerShell\ScubaGear"
+            $testModule = Join-Path -Path $testRoot -ChildPath "PowerShell\HolePuncher"
             $gitDir = Join-Path -Path $testRoot -ChildPath ".git"
 
             # Setup test structure

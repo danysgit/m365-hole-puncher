@@ -7,7 +7,7 @@ The `Get-M365UnifiedTenantSettings` cmdlet, which retrieves organization-wide Te
 - `Exchange.ManageAsApp`
 
 ## Affected Policies
-This limitation impacts the following ScubaGear policies:
+This limitation impacts the following HolePuncher policies:
 - **MS.TEAMS.5.1v2** - Block third-party apps by default
 - **MS.TEAMS.5.2v2** - Block custom apps by default
 - **MS.TEAMS.5.3v2** - User consent for apps accessing data
@@ -28,12 +28,12 @@ When you need to validate org-wide app settings:
 # Connect with user credentials instead of certificate
 Connect-MicrosoftTeams
 
-# Run ScubaGear
+# Run HolePuncher
 Invoke-SCuBA -ProductNames teams -OutPath "C:\ScubaResults"
 ```
 
 ### Option 2: Run with Certificate Auth (Legacy Validation Only)
-ScubaGear will automatically fall back to validating legacy app permission policies:
+HolePuncher will automatically fall back to validating legacy app permission policies:
 
 ```powershell
 # Certificate-based auth (automated scenarios)
@@ -46,7 +46,7 @@ Invoke-SCuBA -ProductNames teams `
 
 **Result:** Policies 5.1v2, 5.2v2, and 5.3v2 will validate using `Get-CsTeamsAppPermissionPolicy` only. The report will note: "Get-M365UnifiedTenantSettings requires interactive authentication; falling back to legacy policy validation."
 
-## How ScubaGear Handles This
+## How HolePuncher Handles This
 
 1. **Attempts to call** `Get-M365UnifiedTenantSettings`
 2. **If it fails** (with cert auth), the error is logged but execution continues
@@ -83,9 +83,9 @@ Microsoft should enable application-only authentication for this API by:
 
 ## Related Issues
 - Microsoft Teams PowerShell Module version: 7.3.1
-- This is not a ScubaGear bug, but a Microsoft API design limitation
+- This is not a HolePuncher bug, but a Microsoft API design limitation
 - Similar limitations exist for other Teams Admin Center "Org-wide settings"
 
 ## Further Reading
 - [Teams App Permission Policies](https://learn.microsoft.com/microsoftteams/teams-app-permission-policies)
-- [ScubaGear Teams Baseline](../../baselines/teams.md)
+- [HolePuncher Teams Baseline](../../baselines/teams.md)

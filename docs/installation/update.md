@@ -1,9 +1,9 @@
-# ScubaGear Update Instructions
+# HolePuncher Update Instructions
 
-ScubaGear releases new versions regularly. This guide provides detailed instructions for updating ScubaGear to the latest version, whether you installed it via PSGallery or from a GitHub release.
+HolePuncher releases new versions regularly. This guide provides detailed instructions for updating HolePuncher to the latest version, whether you installed it via PSGallery or from a GitHub release.
 
 ## Table of Contents
-- [1. Updating ScubaGear](#1-updating-scubagear)
+- [1. Updating HolePuncher](#1-updating-scubagear)
   - [Verify Status](#verify-if-update-is-needed)
   - [Option 1: Updating via PSGallery](#option-1-updating-via-psgallery-recommended)
   - [Option 2: Updating via GitHub Release](#option-2-updating-via-github-release)
@@ -15,11 +15,11 @@ ScubaGear releases new versions regularly. This guide provides detailed instruct
   - [Troubleshooting](#troubleshooting)
   - [Additional Resources](#additional-resources)
 
-# 1. Updating ScubaGear
-There are multiple ways to update ScubaGear, the below two options are the most common. PSGallery is the preferred option.
+# 1. Updating HolePuncher
+There are multiple ways to update HolePuncher, the below two options are the most common. PSGallery is the preferred option.
 
 The current version that should be installed is:<br>
-[![ScubaGear Latest Version](https://img.shields.io/github/v/release/cisagov/ScubaGear?label=ScubaGear%20Latest%20Version&color=blue)](https://github.com/cisagov/ScubaGear/releases)
+[![HolePuncher Latest Version](https://img.shields.io/github/v/release/cisagov/HolePuncher?label=HolePuncher%20Latest%20Version&color=blue)](https://github.com/danysgit/m365-hole-puncher/releases)
 
 > [!NOTE]
 > All options should be run under Windows PowerShell (version 5.1). **Do not attempt to install modules using PowerShell 7.x**.<br>
@@ -27,7 +27,7 @@ The current version that should be installed is:<br>
 
 ## Verify if update is needed
 
-**What this does:**  Checks the status of the ScubaGear module and related dependencies. Results are reported for the ScubaGear module and all related dependencies - see the [Dependency Updating section of this page](#2-dependency-updating) for details.
+**What this does:**  Checks the status of the HolePuncher module and related dependencies. Results are reported for the HolePuncher module and all related dependencies - see the [Dependency Updating section of this page](#2-dependency-updating) for details.
 
 **Prerequisites:**
 - Internet connection to check latest versions
@@ -36,21 +36,21 @@ The current version that should be installed is:<br>
 1. Open PowerShell.
 2. Run one of the following commands:
 ```powershell
-# The below will check in PSGallery for the latest ScubaGear version
-PS C:\Users\ScubaGear> Test-ScubaGearVersion
+# The below will check in PSGallery for the latest HolePuncher version
+PS C:\Users\HolePuncher> Test-ScubaGearVersion
 ```
 
 ```powershell
-# The below will check in the ScubaGear GitHub repo for the latest version
-PS C:\Users\ScubaGear> Test-ScubaGearVersion -CheckGitHub
+# The below will check in the HolePuncher GitHub repo for the latest version
+PS C:\Users\HolePuncher> Test-ScubaGearVersion -CheckGitHub
 ```
 
 > [!NOTE]
-> If the `Test-ScubaGearVersion` command is not recognized, ScubaGear may not be installed or the module may not be imported. Try running `Import-Module ScubaGear` first, or refer to the installation guides if ScubaGear is not installed: [PSGallery Installation](psgallery.md) | [GitHub Installation](github.md)
+> If the `Test-ScubaGearVersion` command is not recognized, HolePuncher may not be installed or the module may not be imported. Try running `Import-Module HolePuncher` first, or refer to the installation guides if HolePuncher is not installed: [PSGallery Installation](psgallery.md) | [GitHub Installation](github.md)
 
 **If you see this error:**
 ```powershell
-PS C:\Users\ScubaGear> Test-ScubaGearVersion
+PS C:\Users\HolePuncher> Test-ScubaGearVersion
 Test-ScubaGearVersion : The term 'Test-ScubaGearVersion' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
 At line:1 char:1
 + Test-ScubaGearVersion
@@ -58,7 +58,7 @@ At line:1 char:1
    + CategoryInfo          : ObjectNotFound: (test-ScubaGearVersion:String) [], CommandNotFoundException
    + FullyQualifiedErrorId : CommandNotFoundException
 ```
-**Solution:** ScubaGear is not installed or not loaded. Use the installation links above to install ScubaGear first.
+**Solution:** HolePuncher is not installed or not loaded. Use the installation links above to install HolePuncher first.
 
 3. **Interpret your results** using the table below:
 
@@ -72,9 +72,9 @@ At line:1 char:1
 
 **System Current:**
    ```powershell
-   PS C:\Users\ScubaGear> Test-ScubaGearVersion
+   PS C:\Users\HolePuncher> Test-ScubaGearVersion
 
-   Component                 : ScubaGear
+   Component                 : HolePuncher
    CurrentVersion            : 1.6.0
    LatestVersion             : 1.6.0
    Status                    : Up to Date
@@ -85,9 +85,9 @@ At line:1 char:1
 
 **Update Available:**
    ```powershell
-   PS C:\Users\ScubaGear> Test-ScubaGearVersion
+   PS C:\Users\HolePuncher> Test-ScubaGearVersion
 
-   Component                 : ScubaGear
+   Component                 : HolePuncher
    CurrentVersion            : 1.5.0
    LatestVersion             : 1.6.0
    Status                    : Update Available
@@ -98,9 +98,9 @@ At line:1 char:1
 
 **Multiple Versions Installed:**
    ```powershell
-   PS C:\Users\ScubaGear> Test-ScubaGearVersion
+   PS C:\Users\HolePuncher> Test-ScubaGearVersion
 
-   Component                 : ScubaGear
+   Component                 : HolePuncher
    CurrentVersion            : 1.6.0
    LatestVersion             : 1.6.0
    Status                    : Needs attention
@@ -111,7 +111,7 @@ At line:1 char:1
 
 ## Option 1: Updating via PSGallery (Recommended)
 
-**What it does:** Removes all existing ScubaGear versions and installs the latest from PSGallery.
+**What it does:** Removes all existing HolePuncher versions and installs the latest from PSGallery.
 
 **Use this when:**
 - You want the most reliable update method
@@ -120,23 +120,23 @@ At line:1 char:1
 - You're updating from any previous version
 
 > [!IMPORTANT]
-> Close all PowerShell windows that may have the ScubaGear module loaded to avoid issues.
+> Close all PowerShell windows that may have the HolePuncher module loaded to avoid issues.
 
 
 1. Open PowerShell.
 2. Run the following command to update:
    ```powershell
-   PS C:\Users\ScubaGear> Update-ScubaGear
-   Updating ScubaGear from PSGallery...
-   Removing all existing ScubaGear versions...
-   Installing latest ScubaGear from PSGallery...
-   ScubaGear updated to version 1.6.0
+   PS C:\Users\HolePuncher> Update-ScubaGear
+   Updating HolePuncher from PSGallery...
+   Removing all existing HolePuncher versions...
+   Installing latest HolePuncher from PSGallery...
+   HolePuncher updated to version 1.6.0
    ```
 3. You can verify the above was successful by running the below command.
    ```powershell
-   PS C:\Users\ScubaGear> Test-ScubaGearVersion
+   PS C:\Users\HolePuncher> Test-ScubaGearVersion
 
-   Component                 : ScubaGear
+   Component                 : HolePuncher
    CurrentVersion            : 1.6.0
    LatestVersion             : 1.6.0
    Status                    : Up to Date
@@ -147,7 +147,7 @@ At line:1 char:1
 
 ## Option 2: Updating via GitHub Release
 
-**What it does:** Downloads and installs the latest ScubaGear release directly from GitHub.
+**What it does:** Downloads and installs the latest HolePuncher release directly from GitHub.
 
 **Use this when:**
 - PSGallery is not accessible in your environment
@@ -158,16 +158,16 @@ At line:1 char:1
 1. Open PowerShell.
 2. Run the following commands to update from GitHub.
     ```powershell
-   PS C:\Users\ScubaGear> Update-ScubaGear -Source GitHub
+   PS C:\Users\HolePuncher> Update-ScubaGear -Source GitHub
     ```
 3. The output should look similar to the below.
    ```powershell
-   PS C:\Users\ScubaGear> Update-ScubaGear -Source GitHub
-   Updating ScubaGear from GitHub...
-   Removing all existing ScubaGear versions...
-   Downloading ScubaGear 1.6.0 from GitHub...
-   Installing ScubaGear 1.6.0...
-   ScubaGear 1.6.0 installed successfully from GitHub
+   PS C:\Users\HolePuncher> Update-ScubaGear -Source GitHub
+   Updating HolePuncher from GitHub...
+   Removing all existing HolePuncher versions...
+   Downloading HolePuncher 1.6.0 from GitHub...
+   Installing HolePuncher 1.6.0...
+   HolePuncher 1.6.0 installed successfully from GitHub
    ```
 
 # 2. Dependency Updating
@@ -179,12 +179,12 @@ Removing old modules and ensuring different versions don't exist minimizes poten
 
 ## Option A: Reset All Dependencies
 
-**What it does:** Removes and reinstalls all ScubaGear dependencies for a clean baseline.
+**What it does:** Removes and reinstalls all HolePuncher dependencies for a clean baseline.
 
 **Use this when:**
 - You have dependency conflicts
 - You want to ensure all modules are current and properly installed
-- You're troubleshooting ScubaGear issues
+- You're troubleshooting HolePuncher issues
 
 > [!IMPORTANT]
 > This removes ALL existing dependency modules and reinstalls them. If other applications depend on specific module versions, use Option B instead to avoid breaking them.
@@ -193,9 +193,9 @@ Removing old modules and ensuring different versions don't exist minimizes poten
 > You'll be prompted before any modules are removed.
 
 1. Open PowerShell.
-2. Run the following command to remove all ScubaGear dependencies and reinstall.
+2. Run the following command to remove all HolePuncher dependencies and reinstall.
 ```powershell
-   PS C:\Users\ScubaGear> Reset-ScubaGearDependencies
+   PS C:\Users\HolePuncher> Reset-ScubaGearDependencies
 ```
 
 ## Option B: Install/Update Dependencies Only
@@ -204,27 +204,27 @@ Removing old modules and ensuring different versions don't exist minimizes poten
 
 **Use this when:**
 - You want to ensure dependencies are current
-- Other applications share PowerShell modules with ScubaGear
+- Other applications share PowerShell modules with HolePuncher
 - You prefer a less aggressive approach to dependency management
 - You're doing routine maintenance
 
 1. Open PowerShell.
-2. Run the following command to install all ScubaGear dependencies.
+2. Run the following command to install all HolePuncher dependencies.
    ```powershell
-   PS C:\Users\ScubaGear> Install-ScubaDependencies -Scope CurrentUser
+   PS C:\Users\HolePuncher> Install-ScubaDependencies -Scope CurrentUser
    ```
 
 # 3. Support and Resources
 
 ## Troubleshooting
 
-**What this covers:** Common issues and resolution steps for ScubaGear updates.
+**What this covers:** Common issues and resolution steps for HolePuncher updates.
 
 **Try these steps:**
 - Close out all PowerShell sessions to ensure no modules are loaded
 - If you encounter issues after updating, ensure all old dependencies are removed
-- Check the [ScubaGear Wiki](https://github.com/cisagov/ScubaGear/wiki) for additional help
-- If problems persist, open an issue on the [ScubaGear Issues page](https://github.com/cisagov/ScubaGear/issues)
+- Check the [HolePuncher Wiki](https://github.com/danysgit/m365-hole-puncher/wiki) for additional help
+- If problems persist, open an issue on the [HolePuncher Issues page](https://github.com/danysgit/m365-hole-puncher/issues)
 
 
 > [!IMPORTANT]
@@ -233,6 +233,6 @@ Removing old modules and ensuring different versions don't exist minimizes poten
 ## Additional Resources
 
 **Available resources:**
-- [ScubaGear Documentation](https://github.com/cisagov/ScubaGear/wiki) - Complete user guides and technical documentation
-- [ScubaGear Releases](https://github.com/cisagov/ScubaGear/releases) - Latest versions and release notes
-- [ScubaGear Issues](https://github.com/cisagov/ScubaGear/issues) - Report bugs or request features
+- [HolePuncher Documentation](https://github.com/danysgit/m365-hole-puncher/wiki) - Complete user guides and technical documentation
+- [HolePuncher Releases](https://github.com/danysgit/m365-hole-puncher/releases) - Latest versions and release notes
+- [HolePuncher Issues](https://github.com/danysgit/m365-hole-puncher/issues) - Report bugs or request features

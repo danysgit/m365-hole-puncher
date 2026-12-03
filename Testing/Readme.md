@@ -1,7 +1,7 @@
-# ScubaGear Functional Testing Automation <!-- omit in toc --> 
-ScubaGear repository consists of an automation suite to help test the functionality of the ScubaGear tool itself. The test automation is geared towards contributors who want to execute functional test orchestrator as part of their development/testing activity.
+# HolePuncher Functional Testing Automation <!-- omit in toc --> 
+HolePuncher repository consists of an automation suite to help test the functionality of the HolePuncher tool itself. The test automation is geared towards contributors who want to execute functional test orchestrator as part of their development/testing activity.
 
-This README outlines the ScubaGear software test automation and its usage. The document also contains instructions for adding new functional tests to existing automation suite.
+This README outlines the HolePuncher software test automation and its usage. The document also contains instructions for adding new functional tests to existing automation suite.
 
 ## Table of Contents <!-- omit in toc -->
 
@@ -29,7 +29,7 @@ This README outlines the ScubaGear software test automation and its usage. The d
 
 ## Functional Testing Prerequisites ##
 
-Running the ScubaGear functional test automation requires a Windows computer or VM. This development system should be setup with Pester, Selenium, Chrome and PowerShell 5. The repository provides a few utility scripts to install and update these prerequisite components.
+Running the HolePuncher functional test automation requires a Windows computer or VM. This development system should be setup with Pester, Selenium, Chrome and PowerShell 5. The repository provides a few utility scripts to install and update these prerequisite components.
 
 ### Windows System with Chrome ###
 
@@ -39,7 +39,7 @@ Functional testing needs to be run on a Windows system with the Chrome browser i
 
 "Pester is a testing and mocking framework for PowerShell." ([Pester Quick Start](https://pester.dev/docs/quick-start))
 
-On your Windows development system, install an updated Pester module by running the following command from the root of the ScubaGear directory (viz. C:\UserN\ScubaGear\\):
+On your Windows development system, install an updated Pester module by running the following command from the root of the HolePuncher directory (viz. C:\UserN\HolePuncher\\):
 
 ```
 Install-Module -Name Pester -Force -SkipPublisherCheck
@@ -61,9 +61,9 @@ Automation also needs to update Selenium and install latest Chrome driver, to do
 
 ### Service Principal Account ###
 
-Functional testing of ScubaGear can be executed in two modes: interactive mode, using your personal tenant credentials, and non-interactive mode, using a service principal and certificate thumbprint. ScubaGear developer and testing team members are provided with credentials for each test tenant that can be used for interactive mode testing. 
+Functional testing of HolePuncher can be executed in two modes: interactive mode, using your personal tenant credentials, and non-interactive mode, using a service principal and certificate thumbprint. HolePuncher developer and testing team members are provided with credentials for each test tenant that can be used for interactive mode testing. 
 
-In addition, they should also be setup to use the "ScubaGear Functional Test Orchestrator" service principal app.  To do this, provide your end-system certificate and thumbprint to the tenant Global Administrator. The Global Administrator will provide you with an AppID that will be needed in subsequent test execution steps. 
+In addition, they should also be setup to use the "HolePuncher Functional Test Orchestrator" service principal app.  To do this, provide your end-system certificate and thumbprint to the tenant Global Administrator. The Global Administrator will provide you with an AppID that will be needed in subsequent test execution steps. 
 
 #### Generating client certificate on the test system
 In order to use functional testing service principal, your test system need to be setup with a client certificate. Use the following powershell script to generate client certificate:
@@ -86,7 +86,7 @@ Once the certificate is created, provide it to the tenant administrator to align
 
 ## Functional Testing Structure ##
 
-ScubaGear functional testing suite has two main components: the orchestrator and product test plans.
+HolePuncher functional testing suite has two main components: the orchestrator and product test plans.
 
 ### Functional test orchestrator ### 
 
@@ -100,7 +100,7 @@ Functional test orchestrator (`/Testing/Functional/Products/Products.tests.ps1`)
 
 ### Product test plans ###
 
-Each of the ScubaGear supported products should have one or more test plans. Each test plan is defined by a YAML file and consists of multiple test cases for each secure configuration policy. Test cases are defined for both non-compliant and compliant use cases. The objective of functional testing is to test every possible non-compliant/compliant configuration for a policy and ensure that ScubaGear is correctly identifying it as a policy failure/pass. 
+Each of the HolePuncher supported products should have one or more test plans. Each test plan is defined by a YAML file and consists of multiple test cases for each secure configuration policy. Test cases are defined for both non-compliant and compliant use cases. The objective of functional testing is to test every possible non-compliant/compliant configuration for a policy and ensure that HolePuncher is correctly identifying it as a policy failure/pass. 
 
 The development teams for each product are responsible for maintaining these test plans and ensuring that they are accurate and complete. Note that each product has at least one test plan associated with it. There can be multiple test plans for a product; these additional test plans are used to capture unique configurations based on tenant type and/or PowerShell variant. To differentiate among the test plans, they use the following naming convention:
 ```
@@ -132,7 +132,7 @@ $Config = New-PesterConfiguration -Hashtable $PesterConfig
 
 Invoke-Pester -Configuration $Config
 ```
-Copy the above utility script and save it into a file named "RunFunctionalTest.ps1" on your system. Save this file in a folder named FunctionalTesting that is at the same level in your directory tree as ScubaGear as shown below.
+Copy the above utility script and save it into a file named "RunFunctionalTest.ps1" on your system. Save this file in a folder named FunctionalTesting that is at the same level in your directory tree as HolePuncher as shown below.
 ![Functional testing folder location](/images/FunctionalTestingFolder.png)
 
 
@@ -147,8 +147,8 @@ To customize your functional testing, define the values for various parameters i
 - TenantDomain: FQDN of the test tenant. Modify the TenantDomain value based on test domain (viz. `MyTenant.onmicrosoft.com`).
 - TenantDisplayName: The display name tag of the tenant. Modify the TenantDisplayName value to the display name of your target tenant (refer to the Scuba M365 Tenants Metadata.docx file in Slack)
 - AppID: The Application ID of the service principal obtained from the test tenant. The AAD application portal will have this unique application id for the functional testing service principal.
-- ProductName: Name of the ScubaGear product that is being tested for functionality. Modify the ProductName value to the desired product (Viz. `aad`, `exo`, `teams` etc.)
-- (Optionsal) Variant: For testing the ScubaGear product on a specific variant, provide the variant parameter. Ensure that this optional parameter value matches with product's test plans. For example AAD product has a g3 tenant specific test plan named as `aad.g3.testplan`. By providing the `g3` value for the variant, you can run the g3 specific test plan in addition to the default AAD test plan. 
+- ProductName: Name of the HolePuncher product that is being tested for functionality. Modify the ProductName value to the desired product (Viz. `aad`, `exo`, `teams` etc.)
+- (Optionsal) Variant: For testing the HolePuncher product on a specific variant, provide the variant parameter. Ensure that this optional parameter value matches with product's test plans. For example AAD product has a g3 tenant specific test plan named as `aad.g3.testplan`. By providing the `g3` value for the variant, you can run the g3 specific test plan in addition to the default AAD test plan. 
 
 
 
@@ -241,9 +241,9 @@ Invoke-Pester -Configuration $Config
 
 ## Adding New Functional Tests ##
 
-Whenever there is a code change to ScubaGear, the development team should assess if the changes require a new functional test. If so, test cases should be added to the appropriate product test plan; if necessary, a new test plan should be added. For code changes related to existing policies, if the update exposes additional configuration options, then new test cases should be added for each new non-compliant and compliant configuration options. For code changes related to new policies or new features, test cases should be added for each possible non-compliant and compliant configuration option. The non-compliant test cases should be added first followed by the compliant test case. This is to ensure that at the end of the functional test run, the test tenant is left in a compliant state. See the example section below for additional guidance. 
+Whenever there is a code change to HolePuncher, the development team should assess if the changes require a new functional test. If so, test cases should be added to the appropriate product test plan; if necessary, a new test plan should be added. For code changes related to existing policies, if the update exposes additional configuration options, then new test cases should be added for each new non-compliant and compliant configuration options. For code changes related to new policies or new features, test cases should be added for each possible non-compliant and compliant configuration option. The non-compliant test cases should be added first followed by the compliant test case. This is to ensure that at the end of the functional test run, the test tenant is left in a compliant state. See the example section below for additional guidance. 
 
-The checklist below should be used by the development team when it adds a new feature or updates an existing policy.  The goal of the list below is to ensure consistency of automated functional testing and overall quality of ScubaGear.
+The checklist below should be used by the development team when it adds a new feature or updates an existing policy.  The goal of the list below is to ensure consistency of automated functional testing and overall quality of HolePuncher.
 
 - [ ] Ensure that all non-compliant configuration options for the affected policy are tested.
 - [ ] Ensure that all compliant configuration options for the affected policy are tested.
@@ -414,7 +414,7 @@ If you are trying to run the test orchestrator as a service principal and your c
 ![service-principal-error](/images/service-principal.png)
 
 ### Setup Documentation for System Admins ###
-The following resources are for M365 tenant admins to provide additional information on setting up the infrastructure (service principals, user provisioning, etc.) for functional testing of ScubaGear.
+The following resources are for M365 tenant admins to provide additional information on setting up the infrastructure (service principals, user provisioning, etc.) for functional testing of HolePuncher.
 
 - How to [setup an AAD application](./docs/aad-service-principal.md) in the tenant using a service principal to run the automated functional test orchestrator
 

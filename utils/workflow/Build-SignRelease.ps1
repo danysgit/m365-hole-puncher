@@ -1,7 +1,7 @@
 function New-ModuleSignature {
   <#
     .SYNOPSIS
-      Sign the ScubaGear module.
+      Sign the HolePuncher module.
     .PARAMETER $AzureKeyVaultUrl
       The URL for the KeyVault in Azure.
     .PARAMETER $CertificateName
@@ -64,7 +64,7 @@ function New-ModuleSignature {
     -AzureKeyVaultUrl $AzureKeyVaultUrl `
     -CertificateName $CertificateName `
     -FileList $FileListFileName
-  # These next 2 lines are what create the ScubaGear GitHub release artifact
-  Move-Item -Path $RootFolderName -Destination "ScubaGear-$ReleaseVersion" -Force
-  Compress-Archive -Path "ScubaGear-$ReleaseVersion" -DestinationPath "ScubaGear-$ReleaseVersion.zip"
+  # These next 2 lines are what create the HolePuncher GitHub release artifact
+  Move-Item -Path $RootFolderName -Destination "HolePuncher-$ReleaseVersion" -Force
+  Compress-Archive -Path "HolePuncher-$ReleaseVersion" -DestinationPath "HolePuncher-$ReleaseVersion.zip"
 }

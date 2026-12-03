@@ -20,7 +20,7 @@ Describe "Check installation via PSGallery documentation location" {
 }
 
 # Sanity check test
-Describe "Make ScubaGear Module version change" {
+Describe "Make HolePuncher Module version change" {
     InModuleScope Set-ScubaGearModuleVersion {
         It 'Should not crash' {
             Mock -CommandName Get-Content {}

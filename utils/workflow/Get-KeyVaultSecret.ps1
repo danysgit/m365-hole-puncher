@@ -5,7 +5,7 @@
     Shared functions for Azure Key Vault operations
 .DESCRIPTION
     Provides reusable functions for parsing Key Vault configuration and
-    retrieving secrets, used across multiple ScubaGear workflows.
+    retrieving secrets, used across multiple HolePuncher workflows.
 #>
 
 function Get-KeyVaultInfo {

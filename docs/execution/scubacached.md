@@ -1,8 +1,8 @@
-# ScubaGear Cached Execution
+# HolePuncher Cached Execution
 
 ## Overview
 
-`Invoke-SCuBACached` is a specialized version of the main ScubaGear function designed for development and testing workflows. It differs from `Invoke-SCuBA` in two key ways:
+`Invoke-SCuBACached` is a specialized version of the main HolePuncher function designed for development and testing workflows. It differs from `Invoke-SCuBA` in two key ways:
 
 ### Output Folder Structure
 
@@ -48,8 +48,7 @@ This function is particularly useful for:
 `
 Invoke-SCuBACached [-ExportProvider <Boolean>] [-ProductNames <String[]>] [-OPAPath <String>] [-LogIn <Boolean>] [-Version] [-AppID <String>]
     [-CertificateThumbprint <String>] [-Organization <String>] [-OutPath <String>] [-OutProviderFileName <String>] [-OutRegoFileName <String>] [-OutReportName <String>]
-    [-KeepIndividualJSON] [-OutJsonFileName <String>] [-OutCsvFileName <String>] [-OutActionPlanFileName <String>] [-Quiet] [-DarkMode] [-SilenceBODWarnings]
-    [-NumberOfUUIDCharactersToTruncate <Int32>] [<CommonParameters>]
+    [-KeepIndividualJSON] [-OutJsonFileName <String>] [-OutCsvFileName <String>] [-OutActionPlanFileName <String>] [-Quiet] [-DarkMode] [-NumberOfUUIDCharactersToTruncate <Int32>] [<CommonParameters>]
 `
 
 ### ExportProvider
@@ -115,14 +114,14 @@ When using `-ExportProvider $false`, the following conditions must be met:
 The output directory must contain one of the following:
 
 1. **Individual provider file**: `ProviderSettingsExport.json` (or custom name specified by `-OutProviderFileName`)
-2. **Consolidated results file**: `ScubaResults_<guid>.json` file from a previous ScubaGear run
+2. **Consolidated results file**: `ScubaResults_<guid>.json` file from a previous HolePuncher run
 
 ### File Location
 
-Files must be located in the path specified by the `-OutPath` parameter. If no `-OutPath` is specified, ScubaGear will look in the current directory.
+Files must be located in the path specified by the `-OutPath` parameter. If no `-OutPath` is specified, HolePuncher will look in the current directory.
 
 > [!TIP]
-> ScubaGear results are usually exported in a `<path>\M365BaselineConformance_yyyy_MM_dd_hh_mm_ss` folder format.
+> HolePuncher results are usually exported in a `<path>\M365BaselineConformance_yyyy_MM_dd_hh_mm_ss` folder format.
 
 ### Product Compatibility
 
@@ -314,7 +313,7 @@ Invoke-SCuBACached -ProductNames exo, securitysuite -ExportProvider $false -OutP
 
 **Functional Testing and CI/CD Pipelines**
 
-The ScubaGear functional test pipeline makes extensive use of `Invoke-SCuBACached` to:
+The HolePuncher functional test pipeline makes extensive use of `Invoke-SCuBACached` to:
 
 - Manipulate cached JSON files to test baseline policies that can't be tested safely in live environments
 - Simulate specific configuration scenarios (e.g., MFA conditional access policies, risky settings)
@@ -339,10 +338,10 @@ The ScubaGear functional test pipeline makes extensive use of `Invoke-SCuBACache
 
 ## Version Compatibility
 
-The cached mode works with provider data from the same major version of ScubaGear. When upgrading ScubaGear versions:
+The cached mode works with provider data from the same major version of HolePuncher. When upgrading HolePuncher versions:
 
 - **Minor version updates**: Cached data typically remains compatible
 - **Major version updates**: May require fresh data export due to schema changes
 - **Cross-version analysis**: Not recommended; re-export data with the new version
 
-Check the [release notes](https://github.com/cisagov/ScubaGear/releases) for version-specific compatibility information.
+Check the [release notes](https://github.com/danysgit/m365-hole-puncher/releases) for version-specific compatibility information.

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title>Hole Puncher for Microsoft 365: Security Configuration Review</title>
+        {MAIN_CSS}
+        {PARENT_CSS}
+        {JSON_SCRIPT_TAGS}
+        {JS_FILES}
+    </head>
+    <body>
+        <main>
+            <header>
+                <a href="" title="Return to the report summary" class="brand">Hole Puncher <span>for Microsoft 365</span></a>
+            </header>
+            <div id="toggle-container">
+                <p id="toggle-text">Light mode</p>
+                <label class="switch">
+                    <input id="toggle" type="checkbox" autocomplete="off" onclick="toggleDarkMode()" aria-labelledby="toggle-text">
+                    <span class="slider round"></span>
+                </label>
+            </div>
+            {COVER}
+            {EXEC_SUMMARY}
+            <h1>Baseline Conformance Reports</h1>
+            {TENANT_DETAILS}
+            {TABLES}
+            <footer>
+                Report generated with Hole Puncher for Microsoft 365 {MODULE_VERSION}
+                <br></br>
+                <span class="uuid">Report UUID: {REPORT_UUID}</span>
+            </footer>
+        </main>
+   </body>
+</html>

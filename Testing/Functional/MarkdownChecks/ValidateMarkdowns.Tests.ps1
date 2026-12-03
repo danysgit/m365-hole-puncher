@@ -1,5 +1,5 @@
-$CreateReportModulePath = Join-Path -Path $PSScriptRoot -ChildPath "../../../PowerShell/ScubaGear/Modules/CreateReport/CreateReport.psm1"
-$BaselinePath = Join-Path -Path $PSScriptRoot -ChildPath "../../../PowerShell/ScubaGear/baselines"
+$CreateReportModulePath = Join-Path -Path $PSScriptRoot -ChildPath "../../../PowerShell/HolePuncher/Modules/CreateReport/CreateReport.psm1"
+$BaselinePath = Join-Path -Path $PSScriptRoot -ChildPath "../../../PowerShell/HolePuncher/baselines"
 $MarkdownCases = @(
     @{Product = "aad"; MarkdownFileName = "aad.md"; BaselinePath = $BaselinePath}
     @{Product = "securitysuite"; MarkdownFileName = "securitysuite.md"; BaselinePath = $BaselinePath}

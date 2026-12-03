@@ -1,6 +1,6 @@
 # Scuba Config Analyzer for Developers
 
-This guide is for **ScubaGear developers**. It explains how the `Start-SCuBAConfigAnalyzer`
+This guide is for **HolePuncher developers**. It explains how the `Start-SCuBAConfigAnalyzer`
 cmdlet's baseline rules relate to the Rego policies, and exactly what a developer must do to
 keep the two in sync when a policy implementation changes.
 
@@ -10,7 +10,7 @@ keep the two in sync when a policy implementation changes.
 ## Why this document exists
 
 The analyzer needs a machine-readable description of "what makes a control pass" so it can
-tell a tenant admin *what to change* to pass ScubaGear. Today that description lives in a JSON
+tell a tenant admin *what to change* to pass HolePuncher. Today that description lives in a JSON
 schema that is authored **in parallel** with the Rego. Because the same pass conditions are
 expressed twice (once in Rego, once in JSON), the two can drift apart if only one is updated.
 This document defines the maintenance contract that prevents that drift, and a CI test enforces
@@ -20,10 +20,10 @@ the structural half of it automatically.
 
 | File | Role |
 | --- | --- |
-| `PowerShell/ScubaGear/Rego/<Product>Config.rego` | **Authoritative.** The pass/fail logic ScubaGear actually runs via OPA. |
-| `PowerShell/ScubaGear/schemas/ScubaGearResultsBaselineSchema.json` | Per-control validation logic the analyzer reads (`requirements`, `requiredSettings`, `remediationSteps`, `buildInstructions`). **This is the file that must be kept in sync with Rego.** |
-| `PowerShell/ScubaGear/Modules/ScubaConfigApp/ScubaConfigAnalyzer/ScubaGearAnalyzerSchema_en-US.json` | Analyzer-only rules (product map, friendly names, Graph operations, CA condition interpretation). Rarely changes for a policy edit. |
-| `PowerShell/ScubaGear/Modules/ScubaConfigApp/ScubaConfigAnalyzer/ScubaConfigAnalyzerEngine.psm1` | A generic **interpreter** of the two JSON files. It is not policy-specific and normally does **not** change when a policy changes. |
+| `PowerShell/HolePuncher/Rego/<Product>Config.rego` | **Authoritative.** The pass/fail logic HolePuncher actually runs via OPA. |
+| `PowerShell/HolePuncher/schemas/ScubaGearResultsBaselineSchema.json` | Per-control validation logic the analyzer reads (`requirements`, `requiredSettings`, `remediationSteps`, `buildInstructions`). **This is the file that must be kept in sync with Rego.** |
+| `PowerShell/HolePuncher/Modules/ScubaConfigApp/ScubaConfigAnalyzer/ScubaGearAnalyzerSchema_en-US.json` | Analyzer-only rules (product map, friendly names, Graph operations, CA condition interpretation). Rarely changes for a policy edit. |
+| `PowerShell/HolePuncher/Modules/ScubaConfigApp/ScubaConfigAnalyzer/ScubaConfigAnalyzerEngine.psm1` | A generic **interpreter** of the two JSON files. It is not policy-specific and normally does **not** change when a policy changes. |
 
 The engine hard-codes nothing about individual policies. To add or change a control you edit the
 JSON, not the `.psm1`.
@@ -31,7 +31,7 @@ JSON, not the `.psm1`.
 ### Adding an exclusion field
 
 The analyzer's exclusion fields are defined in
-[`ScubaConfigAnalyzer_Control_en-US.json`](../../PowerShell/ScubaGear/Modules/ScubaConfigApp/ScubaConfigAnalyzer_Control_en-US.json):
+[`ScubaConfigAnalyzer_Control_en-US.json`](../../PowerShell/HolePuncher/Modules/ScubaConfigApp/ScubaConfigAnalyzer_Control_en-US.json):
 
 - `exclusionDefinitions.<type>.fields` declares the named fields copied into findings
   and emitted in YAML. Each field uses `value` as its key, falling back to `name`.
@@ -46,7 +46,7 @@ field names. Adding a named field with an existing detector value format require
 JSON changes, not edits to those PowerShell helpers. A detector that finds values
 for an undeclared field reports a metadata error rather than silently losing them.
 New value formats or evaluation semantics may still require interpreter changes,
-and ScubaGear's authoritative Rego checks must support the new exclusion.
+and HolePuncher's authoritative Rego checks must support the new exclusion.
 
 Non-Conditional-Access (provider) exclusion types declare their detectors under
 `exclusionDefinitions.<type>.analysis.detectors`. Each detector has a `flagWhen`
@@ -63,8 +63,8 @@ tells you how urgent a given sync gap is.
 
 | Mode | Cmdlet / entry point | Where the pass/fail verdict comes from | Effect of JSON drift |
 | --- | --- | --- | --- |
-| **Offline** | `Invoke-ScubaConfigAnalysis` (reads an existing `ScubaResults_*.json`) | ScubaGear's own Rego verdict, read straight from the results file (`$control.Result`). | The JSON only drives remediation guidance and exclusion detection. Drift can produce **worse advice**, but it can **never flip the pass/fail verdict** - that always comes from ScubaGear. |
-| **Live** | `Invoke-ScubaTenantScan` (reads Microsoft Graph directly, no ScubaGear run) | Derived from the JSON `requirements` via `Get-ScAActionClassification` → `Get-ScAPolicyAnalysis`. | The JSON **is** the pass/fail logic - a re-implementation of the Rego. Drift here **can produce a wrong verdict.** |
+| **Offline** | `Invoke-ScubaConfigAnalysis` (reads an existing `ScubaResults_*.json`) | HolePuncher's own Rego verdict, read straight from the results file (`$control.Result`). | The JSON only drives remediation guidance and exclusion detection. Drift can produce **worse advice**, but it can **never flip the pass/fail verdict** - that always comes from HolePuncher. |
+| **Live** | `Invoke-ScubaTenantScan` (reads Microsoft Graph directly, no HolePuncher run) | Derived from the JSON `requirements` via `Get-ScAActionClassification` → `Get-ScAPolicyAnalysis`. | The JSON **is** the pass/fail logic - a re-implementation of the Rego. Drift here **can produce a wrong verdict.** |
 
 Takeaway: the live-scan path is where sync matters most. When you change a Rego policy, treat the
 JSON update as required, and pay closest attention to controls that live-scan can evaluate
@@ -93,7 +93,7 @@ Paths are camelCase in the JSON; the engine navigates them case-insensitively so
 
 ### 1. The Rego (authoritative)
 
-From `PowerShell/ScubaGear/Rego/AADConfig.rego`:
+From `PowerShell/HolePuncher/Rego/AADConfig.rego`:
 
 ```rego
 LegacyAuthentication contains CAPolicy.DisplayName if {
@@ -121,7 +121,7 @@ LegacyAuthentication contains CAPolicy.DisplayName if {
 
 ### 2. The matching JSON control
 
-From `PowerShell/ScubaGear/schemas/ScubaGearResultsBaselineSchema.json`, the object whose
+From `PowerShell/HolePuncher/schemas/ScubaGearResultsBaselineSchema.json`, the object whose
 `id` is `MS.AAD.1.1v1`:
 
 ```json
@@ -203,7 +203,7 @@ they are not part of the JSON, just markers to show what changed):
   },
   "buildInstructions": {
     "payloadTemplate": {
-      "displayName": "ScubaGear: Block Legacy Authentication",
+      "displayName": "HolePuncher: Block Legacy Authentication",
       "state": "enabled",
       "conditions": {
         "users": { "includeUsers": ["All"], "excludeUsers": [], "excludeGroups": [] },
@@ -252,8 +252,8 @@ and asserts the **structural** half of the contract:
 
 CI cannot detect **semantic** drift (e.g. Rego adds a required `clientAppType` but the JSON keeps
 the old list), because it does not execute the Rego. That is what the change checklist above is
-for. If you want a stronger guard, add a fixture that runs ScubaGear against sample tenant data
-and asserts the analyzer's live-mode verdict matches ScubaGear's verdict for the same input.
+for. If you want a stronger guard, add a fixture that runs HolePuncher against sample tenant data
+and asserts the analyzer's live-mode verdict matches HolePuncher's verdict for the same input.
 
 ## Non–Conditional-Access controls
 

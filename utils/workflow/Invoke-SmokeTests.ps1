@@ -1,7 +1,7 @@
 function Invoke-SmokeTests {
     <#
         .SYNOPSIS
-            Runs the smoke tests for ScubaGear.
+            Runs the smoke tests for HolePuncher.
         .PARAMETER TestTenants
             Info about the tenants against which the smoke tests are conducted.
     #>
@@ -21,11 +21,11 @@ function Invoke-SmokeTests {
     # Install Selenium
     . utils/workflow/Install-SeleniumForTesting.ps1
     Install-SeleniumForTesting
-    # Install ScubaGear modules
-    Import-Module -Name .\PowerShell\ScubaGear\ScubaGear.psd1
+    # Install HolePuncher modules
+    Import-Module -Name .\PowerShell\HolePuncher\HolePuncher.psd1
     Install-ScubaDependencies
 
-    # ScubaGear currently requires the provisioning of a certificate for using a ServicePrincipal, rather than
+    # HolePuncher currently requires the provisioning of a certificate for using a ServicePrincipal, rather than
     # using Workload Identity Federation, which would ordinarily be preferred for calling Microsoft APIs from
     # GitHub actions.
     $Index = 1

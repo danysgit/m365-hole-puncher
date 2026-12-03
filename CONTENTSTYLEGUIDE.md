@@ -1,6 +1,6 @@
 # Content style guide for SCuBA <!-- omit in toc -->
 
-Welcome to the content style guide for ScubaGear!
+Welcome to the content style guide for HolePuncher!
 
 These guidelines are specific to style rules for PowerShell and OPA Rego code. For general style questions or guidance on topics not covered here, ask or go with best guess and bring up at a later meeting.
 
@@ -399,7 +399,7 @@ ExampleArray contains OtherVar.name if {
 
 ## README Formatting
 This section is for standardizing how to format the README and it's table of contents (toc) for legibility.
-The formatting guidelines described in the sections below take formatting syntax from the VSCode [Markdown All in One](https://marketplace.visualstudio.com/items?itemName=yzhang.markdown-all-in-one) extension into account. The extension is not required for ScubaGear development but is used as the basis of this guide.
+The formatting guidelines described in the sections below take formatting syntax from the VSCode [Markdown All in One](https://marketplace.visualstudio.com/items?itemName=yzhang.markdown-all-in-one) extension into account. The extension is not required for HolePuncher development but is used as the basis of this guide.
 To keep the README as a consistently formatted and compact resource for users, please follow the guidelines below.
 
 ### Character Limit
@@ -408,11 +408,11 @@ If the section header is at a level 2 or level 3 i.e.`## Getting Started` `### D
 This is to limit text stretching in the toc in the README.
 
 ### Omit the Section Headers Including and Above the Table of Contents
-Add the ` <!-- omit in toc -->` comment to the `## Table of Contents` and `# ScubaGear` headers.
+Add the ` <!-- omit in toc -->` comment to the `## Table of Contents` and `# HolePuncher` headers.
 
 **Example**
 ```
- # ScubaGear <!-- omit in toc -->
+ # HolePuncher <!-- omit in toc -->
 ```
 These sections are located above the table of contents and are thus unnecessary.
 The comment will prevent the Markdown All in One extension from auto formatting the README with these headers.

@@ -1,6 +1,6 @@
 # Debug Logging
 
-ScubaGear includes a debug logging module (`ScubaLogging`) that captures structured diagnostic information during every run. It writes timestamped log entries to a `DebugLogs` subfolder inside the output folder. Optionally, you can also enable PowerShell transcript logging to capture all console output.
+HolePuncher includes a debug logging module (`ScubaLogging`) that captures structured diagnostic information during every run. It writes timestamped log entries to a `DebugLogs` subfolder inside the output folder. Optionally, you can also enable PowerShell transcript logging to capture all console output.
 
 ## Overview
 
@@ -8,7 +8,7 @@ Debug logging is **always enabled** and captures:
 
 - Run invocation details (command line, parameters, products assessed)
 - System and PowerShell environment information
-- ScubaGear version and dependency module details
+- HolePuncher version and dependency module details
 - OPA executable information
 - Network connectivity checks
 - Phase timing for authentication, provider execution, Rego evaluation, and report creation
@@ -29,10 +29,10 @@ Invoke-SCuBA -ProductNames * -Transcript
 Invoke-SCuBA -ProductNames aad, teams -Transcript
 ```
 
-ScubaGear prints the log folder path at the start of the run:
+HolePuncher prints the log folder path at the start of the run:
 
 ```text
-ScubaGear logging enabled
+HolePuncher logging enabled
 Log folder: C:\ScubaResults\M365BaselineConformance_2026_03_11_11_18_27\DebugLogs
 ```
 
@@ -46,13 +46,13 @@ A `DebugLogs` subfolder is created inside the timestamped output folder:
 ```text
 M365BaselineConformance_2026_03_11_11_18_27\
   └── DebugLogs\
-      ├── ScubaGear-DebugLog-20260311-111827-956.log
-      └── ScubaGear-Transcript-20260311-111827-956.log  (only if -Transcript was used)
+      ├── HolePuncher-DebugLog-20260311-111827-956.log
+      └── HolePuncher-Transcript-20260311-111827-956.log  (only if -Transcript was used)
 ```
 
 ### Debug Log
 
-`ScubaGear-DebugLog-*.log` contains structured log entries in the following format:
+`HolePuncher-DebugLog-*.log` contains structured log entries in the following format:
 
 ```text
 [yyyy-MM-dd HH:mm:ss.fff] [Level  ] [Source              ] Message text
@@ -63,7 +63,7 @@ Each entry includes a high-precision timestamp, a severity level (`Debug`, `Info
 
 ### Transcript Log
 
-`ScubaGear-Transcript-*.log` captures all PowerShell console output during the run using `Start-Transcript`. It is more verbose than the debug log and includes all output written to the PowerShell host, including verbose and debug streams. Review the transcript when the debug log alone does not contain enough detail to diagnose an issue.
+`HolePuncher-Transcript-*.log` captures all PowerShell console output during the run using `Start-Transcript`. It is more verbose than the debug log and includes all output written to the PowerShell host, including verbose and debug streams. Review the transcript when the debug log alone does not contain enough detail to diagnose an issue.
 
 ## Generating a Debug Report
 
@@ -75,7 +75,7 @@ A markdown formatted report is generated automatically if ScubaLogging detects e
 
 | Parameter | Required | Description |
 |-----------|----------|-------------|
-| `-DebugLogPath` | Yes | Full path to the `ScubaGear-DebugLog-*.log` file to parse |
+| `-DebugLogPath` | Yes | Full path to the `HolePuncher-DebugLog-*.log` file to parse |
 | `-OutputPath` | No | If provided, the Markdown report is saved to this file path. When specified without `-PassThru`, the report is not displayed on screen |
 | `-FromScubaCached` | No | Pass this switch when the log was produced by `Invoke-SCuBACached`. It tells the report parser to match log entries against the `ScubaCached` source header instead of the default `Invoke-SCuBA` source header. Without it, the run summary and phase timing sections will be empty for cached runs |
 | `-PassThru` | No | When specified, the report is written to the pipeline (displayed on screen). Use this with `-OutputPath` to both save the report and display it on screen |
@@ -85,14 +85,14 @@ A markdown formatted report is generated automatically if ScubaLogging detects e
 Print the report to the console:
 
 ```powershell
-Get-ScubaDebugLogReport -DebugLogPath "C:\ScubaResults\M365BaselineConformance_2026_03_11_11_18_27\DebugLogs\ScubaGear-DebugLog-20260311-111827-956.log"
+Get-ScubaDebugLogReport -DebugLogPath "C:\ScubaResults\M365BaselineConformance_2026_03_11_11_18_27\DebugLogs\HolePuncher-DebugLog-20260311-111827-956.log"
 ```
 
 Save the report to a file **without** displaying it in terminal:
 
 ```powershell
 Get-ScubaDebugLogReport `
-    -DebugLogPath "C:\ScubaResults\M365BaselineConformance_2026_03_11_11_18_27\DebugLogs\ScubaGear-DebugLog-20260311-111827-956.log" `
+    -DebugLogPath "C:\ScubaResults\M365BaselineConformance_2026_03_11_11_18_27\DebugLogs\HolePuncher-DebugLog-20260311-111827-956.log" `
     -OutputPath   "C:\ScubaResults\M365BaselineConformance_2026_03_11_11_18_27\DebugLogs\ScubaGearDebugReport.md"
 ```
 
@@ -100,7 +100,7 @@ Save the report to a file and display it in terminal:
 
 ```powershell
 Get-ScubaDebugLogReport `
-    -DebugLogPath "C:\ScubaResults\M365BaselineConformance_2026_03_11_11_18_27\DebugLogs\ScubaGear-DebugLog-20260311-111827-956.log" `
+    -DebugLogPath "C:\ScubaResults\M365BaselineConformance_2026_03_11_11_18_27\DebugLogs\HolePuncher-DebugLog-20260311-111827-956.log" `
     -OutputPath   "C:\ScubaResults\M365BaselineConformance_2026_03_11_11_18_27\DebugLogs\ScubaGearDebugReport.md" `
     -PassThru
 ```
@@ -109,7 +109,7 @@ Generate a report from a log produced by `Invoke-SCuBACached`:
 
 ```powershell
 Get-ScubaDebugLogReport `
-    -DebugLogPath    "C:\ScubaResults\M365BaselineConformance_2026_03_11_11_18_27\DebugLogs\ScubaGear-DebugLog-20260311-111827-956.log" `
+    -DebugLogPath    "C:\ScubaResults\M365BaselineConformance_2026_03_11_11_18_27\DebugLogs\HolePuncher-DebugLog-20260311-111827-956.log" `
     -OutputPath      "C:\ScubaResults\M365BaselineConformance_2026_03_11_11_18_27\DebugLogs\ScubaGearDebugReport.md" `
     -FromScubaCached
 ```
@@ -120,9 +120,9 @@ The generated report includes the following sections:
 
 | Section | Contents |
 |---------|----------|
-| Run Summary | Start time, command line, ScubaGear version, products assessed, output folder |
+| Run Summary | Start time, command line, HolePuncher version, products assessed, output folder |
 | System Environment | OS name and build, PowerShell version and edition, .NET CLR version |
-| ScubaGear Installation | Loaded version and path, installed versions and paths, version mismatch warning if applicable |
+| HolePuncher Installation | Loaded version and path, installed versions and paths, version mismatch warning if applicable |
 | Module Loading Progression | Unified table showing when each required module was loaded (e.g., InitialLoad, PostAuthentication) with module names, versions, and paths |
 | OPA Executable | Version, path, and file size |
 | Network Connectivity | Internet connectivity, DNS resolution, proxy detection |
@@ -132,7 +132,7 @@ The generated report includes the following sections:
 | Comments / Additional Notes | Blank section for users to add context, observations, or notes when sharing the report |
 
 > [!TIP]
-> The transcript file is not parsed by `Get-ScubaDebugLogReport`. Open `ScubaGear-Transcript-*.log` directly when you need the full console output from the run.
+> The transcript file is not parsed by `Get-ScubaDebugLogReport`. Open `HolePuncher-Transcript-*.log` directly when you need the full console output from the run.
 
 ## Log Level Reference
 

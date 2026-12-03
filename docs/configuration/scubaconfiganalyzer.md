@@ -1,8 +1,8 @@
 # Config Analyzer (`Start-SCuBAConfigAnalyzer`)
 
 The Config Analyzer inspects a Microsoft 365 tenant's Conditional Access and related settings and
-tells you **exactly what to change to pass ScubaGear** - including generating a ready-to-use
-ScubaGear configuration file that waives justified exclusions (such as break-glass accounts).
+tells you **exactly what to change to pass HolePuncher** - including generating a ready-to-use
+HolePuncher configuration file that waives justified exclusions (such as break-glass accounts).
 
 It is part of the [ScubaConfigApp module](scubaconfigapp.md) and is launched with:
 
@@ -18,10 +18,10 @@ Start-SCuBAConfigAnalyzer
 For each failing or at-risk control it identifies:
 
 - the **root cause** (missing policy, wrong setting, or a config-waivable exclusion),
-- **how to make it pass** - one of: already passing, add exclusions to the ScubaGear config, fix
+- **how to make it pass** - one of: already passing, add exclusions to the HolePuncher config, fix
   the tenant setting, or create a new policy,
 - the **excluded users / groups / applications** it detected, resolved to friendly display names,
-- a generated **ScubaGear config YAML** block containing those exclusions.
+- a generated **HolePuncher config YAML** block containing those exclusions.
 
 ## What it does *not* do
 
@@ -33,30 +33,30 @@ For each failing or at-risk control it identifies:
 
 | Mode | How | Source of the pass/fail verdict | When to use |
 | --- | --- | --- | --- |
-| **Offline (analyze a prior run)** | Point it at an existing `ScubaResults_*.json` (`Invoke-ScubaConfigAnalysis`). | ScubaGear's own results - the verdict is authoritative. | After a normal ScubaGear run, to triage failures and auto-build a config with justified exclusions. |
-| **Live (scan the tenant now)** | Read Microsoft Graph directly (`Invoke-ScubaTenantScan`) - no ScubaGear run required. | The analyzer's own evaluation of the baseline rules (a predictive check). | A quick pre-check before running ScubaGear, or when you don't have a results file handy. |
+| **Offline (analyze a prior run)** | Point it at an existing `ScubaResults_*.json` (`Invoke-ScubaConfigAnalysis`). | HolePuncher's own results - the verdict is authoritative. | After a normal HolePuncher run, to triage failures and auto-build a config with justified exclusions. |
+| **Live (scan the tenant now)** | Read Microsoft Graph directly (`Invoke-ScubaTenantScan`) - no HolePuncher run required. | The analyzer's own evaluation of the baseline rules (a predictive check). | A quick pre-check before running HolePuncher, or when you don't have a results file handy. |
 
 > In live mode the verdict is **predictive**: it is computed from the analyzer's copy of the
-> baseline rules, not from OPA/Rego. Always confirm with a full ScubaGear run before treating a
+> baseline rules, not from OPA/Rego. Always confirm with a full HolePuncher run before treating a
 > live-mode "pass" as final.
 
 ## Primary use cases
 
-### 1. Triage a failed ScubaGear run and generate a config
+### 1. Triage a failed HolePuncher run and generate a config
 
-Run ScubaGear, then open the analyzer against the results. It groups the failures, shows which
+Run HolePuncher, then open the analyzer against the results. It groups the failures, shows which
 ones are waivable via configuration, and emits a `ScubaConfig` YAML with the detected exclusions
 (annotated with the display names of the excluded principals) so you can review and keep only the
 justified ones.
 
-### 2. Pre-check a tenant before running ScubaGear
+### 2. Pre-check a tenant before running HolePuncher
 
 Use live mode to see the likely failures and required changes without waiting for a full
 assessment. Useful during remediation to quickly gauge whether a change had the intended effect.
 
-### 3. Produce a starter ScubaGear configuration
+### 3. Produce a starter HolePuncher configuration
 
-Use the generated YAML as the starting point for your organization's ScubaGear config file,
+Use the generated YAML as the starting point for your organization's HolePuncher config file,
 adding justifications for each exclusion before committing it.
 
 ## Walkthrough: using the analyzer
@@ -71,7 +71,7 @@ The toolbar across the top controls the scan:
 - **Connect & Scan Tenant** - signs in to Microsoft Graph (and Exchange Online if a selected
   product needs it) and scans the tenant live.
 - **Load Results JSON...** - skips the sign-in and analyzes an existing `ScubaResults_*.json`
-  from a previous ScubaGear run. The configuration that run used is also read from the results
+  from a previous HolePuncher run. The configuration that run used is also read from the results
   file and carried into the generated YAML (see [Step 6](#step-6---take-the-configuration)).
 
 The header shows the tenant, how you are connected, the scan time, and the analyzer version.
@@ -98,7 +98,7 @@ Each row is one baseline control with its ID, its requirement text, and a colore
 Narrow the list with:
 
 - **Issues only** - hide controls that already pass.
-- **Configurable only** - show only controls a ScubaGear config file could make pass with
+- **Configurable only** - show only controls a HolePuncher config file could make pass with
   exclusions or allow-lists.
 - **Search** - filter by control ID or requirement text.
 
@@ -108,11 +108,11 @@ Click a row to open its detail on the right.
 
 For the selected control you get:
 
-- **Root cause** - a plain-language explanation of why it failed, the underlying ScubaGear
+- **Root cause** - a plain-language explanation of why it failed, the underlying HolePuncher
   detail, and the action the analyzer thinks is required (for example `ADD_EXCLUSIONS`,
   `FIX_POLICY`, or `CREATE_POLICY`).
 - **Recommendations** - what to do next in one or two sentences.
-- **View baseline policy** - opens the ScubaGear baseline text for this control so you can read
+- **View baseline policy** - opens the HolePuncher baseline text for this control so you can read
   the original requirement.
 - **Step-by-step remediation** - the portal steps to fix the tenant, shown when a tenant change
   is required.
@@ -154,14 +154,14 @@ explains that instead and points you at the remediation steps.
 
 ### Step 6 - Take the configuration
 
-The **Configuration YAML** tab assembles every control's exclusions into one ScubaGear
+The **Configuration YAML** tab assembles every control's exclusions into one HolePuncher
 configuration file.
 
 When the analysis came from a results file, the file also includes the configuration that
-ScubaGear run used, so it is complete enough to run again as-is:
+HolePuncher run used, so it is complete enough to run again as-is:
 
 - Settings such as `OrgName`, `ProductNames`, and output options are kept.
-  Settings left at their ScubaGear defaults are left out.
+  Settings left at their HolePuncher defaults are left out.
 - Exclusions already configured for any product are kept, including products you did not select
   in the toolbar. The analyzer's detected exclusions are added to the matching controls.
 - `OmitPolicy` and `AnnotatePolicy` entries are kept.
@@ -179,9 +179,9 @@ From there you can:
 The configuration is regenerated whenever you rescan or click **Use this
 policy**, so make your selections first and export last.
 
-### Step 7 - Verify with a real ScubaGear run
+### Step 7 - Verify with a real HolePuncher run
 
-Re-run ScubaGear with the exported configuration to confirm the results, especially after a live
+Re-run HolePuncher with the exported configuration to confirm the results, especially after a live
 scan - the analyzer's live verdict is predictive, not authoritative.
 
 ## Troubleshooting

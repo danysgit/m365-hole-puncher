@@ -31,7 +31,7 @@ Click Add Redirect URI and select Web, then enter the value "https://localhost" 
 
 Click on Manage > API permissions.
 Add the permissions needed for the following resources: Microsoft Graph, Office 365 Exchange Online, and SharePoint.
-Refer to the [ScubaGear non-interactive authentication permissions page](https://github.com/cisagov/ScubaGear/blob/main/docs/prerequisites/noninteractive.md) for a list of permissions that must be added. Make sure to add the permissions as Application permissions, not Delegated.
+Refer to the [HolePuncher non-interactive authentication permissions page](https://github.com/danysgit/m365-hole-puncher/blob/main/docs/prerequisites/noninteractive.md) for a list of permissions that must be added. Make sure to add the permissions as Application permissions, not Delegated.
 Once the permissions have been added, make sure to click on Grant admin consent at the top of the permissions page.
 
 ![image](./images/register-app-3.png)
@@ -60,7 +60,7 @@ This will create an "Enterprise Application" in the target tenant.
 
 ## Assign the necessary Entra user roles to the test orchestrator
 
-When a multi-tenant app is authorized (installed) in a tenant, the app will inherit the API permissions defined in the home tenant's application manifest (which we configured in the steps above). However the app needs some Entra roles in the target tenant that are required to A) execute ScubaGear and B) modify the tenant during the functional tests.
+When a multi-tenant app is authorized (installed) in a tenant, the app will inherit the API permissions defined in the home tenant's application manifest (which we configured in the steps above). However the app needs some Entra roles in the target tenant that are required to A) execute HolePuncher and B) modify the tenant during the functional tests.
 
 Go to the Entra Roles and Administrators page for each of the roles listed below and assign the service principal associated with the registered app we created earlier.
 
@@ -71,11 +71,11 @@ Go to the Entra Roles and Administrators page for each of the roles listed below
 
 ## PowerPlatform API configuration
 
-Follow [the steps at this page](https://github.com/cisagov/ScubaGear/blob/main/docs/prerequisites/noninteractive.md#power-platform-registration) to configure PowerPlatform for the functional test orchestrator.
+Follow [the steps at this page](https://github.com/danysgit/m365-hole-puncher/blob/main/docs/prerequisites/noninteractive.md#power-platform-registration) to configure PowerPlatform for the functional test orchestrator.
 
 ## Power BI API configuration
 
-Follow [the steps at this page](https://github.com/cisagov/ScubaGear/blob/main/docs/prerequisites/noninteractive.md#power-bi-tenant-setting) to configure Power BI for the functional test orchestrator.
+Follow [the steps at this page](https://github.com/danysgit/m365-hole-puncher/blob/main/docs/prerequisites/noninteractive.md#power-bi-tenant-setting) to configure Power BI for the functional test orchestrator.
 
 To create consistent configurations that are easy to manage across tenants follow these guidelines when setting up the functional test orchestrator to work with Power BI.
 

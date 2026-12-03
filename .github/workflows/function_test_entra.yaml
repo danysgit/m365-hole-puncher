@@ -76,10 +76,10 @@ jobs:
         uses: ./repo/.github/actions/get-thumbprint
         with:
           PfxPassword: ${{ secrets.PfxPassword }}
-      - name: Restore ScubaGear
+      - name: Restore HolePuncher
         uses: actions/cache/restore@v6
         with:
-          path: C:\Program Files\WindowsPowerShell\Modules\ScubaGear
+          path: C:\Program Files\WindowsPowerShell\Modules\HolePuncher
           key: scubagear-directory-
       - name: Restore Dependencies
         uses: actions/cache/restore@v6
@@ -131,10 +131,10 @@ jobs:
         uses: ./repo/.github/actions/get-thumbprint
         with:
           PfxPassword: ${{ secrets.PfxPassword }}
-      - name: Restore ScubaGear
+      - name: Restore HolePuncher
         uses: actions/cache/restore@v6
         with:
-          path: C:\Program Files\WindowsPowerShell\Modules\ScubaGear
+          path: C:\Program Files\WindowsPowerShell\Modules\HolePuncher
           key: scubagear-directory-
       - name: Restore Dependencies
         uses: actions/cache/restore@v6
@@ -183,10 +183,10 @@ jobs:
         uses: ./repo/.github/actions/get-thumbprint
         with:
           PfxPassword: ${{ secrets.PfxPassword }}
-      - name: Restore ScubaGear
+      - name: Restore HolePuncher
         uses: actions/cache/restore@v6
         with:
-          path: C:\Program Files\WindowsPowerShell\Modules\ScubaGear
+          path: C:\Program Files\WindowsPowerShell\Modules\HolePuncher
           key: scubagear-directory-
       - name: Restore Dependencies
         uses: actions/cache/restore@v6
@@ -238,10 +238,10 @@ jobs:
         uses: ./repo/.github/actions/get-thumbprint
         with:
           PfxPassword: ${{ secrets.PfxPassword }}
-      - name: Restore ScubaGear
+      - name: Restore HolePuncher
         uses: actions/cache/restore@v6
         with:
-          path: C:\Program Files\WindowsPowerShell\Modules\ScubaGear
+          path: C:\Program Files\WindowsPowerShell\Modules\HolePuncher
           key: scubagear-directory-
       - name: Restore Dependencies
         uses: actions/cache/restore@v6
@@ -290,10 +290,10 @@ jobs:
         uses: ./repo/.github/actions/get-thumbprint
         with:
           PfxPassword: ${{ secrets.PfxPassword }}
-      - name: Restore ScubaGear
+      - name: Restore HolePuncher
         uses: actions/cache/restore@v6
         with:
-          path: C:\Program Files\WindowsPowerShell\Modules\ScubaGear
+          path: C:\Program Files\WindowsPowerShell\Modules\HolePuncher
           key: scubagear-directory-
       - name: Restore Dependencies
         uses: actions/cache/restore@v6
@@ -345,10 +345,10 @@ jobs:
         uses: ./repo/.github/actions/get-thumbprint
         with:
           PfxPassword: ${{ secrets.PfxPassword }}
-      - name: Restore ScubaGear
+      - name: Restore HolePuncher
         uses: actions/cache/restore@v6
         with:
-          path: C:\Program Files\WindowsPowerShell\Modules\ScubaGear
+          path: C:\Program Files\WindowsPowerShell\Modules\HolePuncher
           key: scubagear-directory-
       - name: Restore Dependencies
         uses: actions/cache/restore@v6
@@ -397,10 +397,10 @@ jobs:
         uses: ./repo/.github/actions/get-thumbprint
         with:
           PfxPassword: ${{ secrets.PfxPassword }}
-      - name: Restore ScubaGear
+      - name: Restore HolePuncher
         uses: actions/cache/restore@v6
         with:
-          path: C:\Program Files\WindowsPowerShell\Modules\ScubaGear
+          path: C:\Program Files\WindowsPowerShell\Modules\HolePuncher
           key: scubagear-directory-
       - name: Restore Dependencies
         uses: actions/cache/restore@v6
@@ -452,10 +452,10 @@ jobs:
         uses: ./repo/.github/actions/get-thumbprint
         with:
           PfxPassword: ${{ secrets.PfxPassword }}
-      - name: Restore ScubaGear
+      - name: Restore HolePuncher
         uses: actions/cache/restore@v6
         with:
-          path: C:\Program Files\WindowsPowerShell\Modules\ScubaGear
+          path: C:\Program Files\WindowsPowerShell\Modules\HolePuncher
           key: scubagear-directory-
       - name: Restore Dependencies
         uses: actions/cache/restore@v6
@@ -504,11 +504,11 @@ jobs:
           server_port: 465
           username: ${{ secrets.NotifierUsername }}
           password: ${{ secrets.NotifierPassword }}
-          subject: "ScubaGear Functional Test Failure - Entra ID - branch: ${{ inputs.RefName || github.ref_name }}"
+          subject: "HolePuncher Functional Test Failure - Entra ID - branch: ${{ inputs.RefName || github.ref_name }}"
           to: ${{ steps.extract-email.outputs.emails }}
-          from: ${{ format('ScubaGear Notifier <{0}>', secrets.NotifierUsername) }}
+          from: ${{ format('HolePuncher Notifier <{0}>', secrets.NotifierUsername) }}
           body: |
-            ScubaGear Functional Test Failure
+            HolePuncher Functional Test Failure
 
             Product: Entra ID
             Branch: ${{ inputs.RefName || github.ref_name }}

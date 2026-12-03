@@ -1,4 +1,4 @@
-title = "ScubaGear config for the GitHub action named gitleaks"
+title = "HolePuncher config for the GitHub action named gitleaks"
 
 [extend]
 # useDefault will extend the base configuration with the default gitleaks config:

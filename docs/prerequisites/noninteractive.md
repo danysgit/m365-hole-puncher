@@ -1,16 +1,16 @@
 # Non-interactive Permissions
 
-Running ScubaGear in a non-interactive (automated) fashion requires an application with a service principal identity that has been assigned various permissions and roles, depending upon which M365 products are being tested, and associated with a certificate.
+Running HolePuncher in a non-interactive (automated) fashion requires an application with a service principal identity that has been assigned various permissions and roles, depending upon which M365 products are being tested, and associated with a certificate.
 
 > [!NOTE]
-> While there are many ways to authenticate with a service principal, ScubaGear only authenticates via a certificate identified by its certificate thumbprint.<br>
+> While there are many ways to authenticate with a service principal, HolePuncher only authenticates via a certificate identified by its certificate thumbprint.<br>
 
 ## Overview
 
-The table below lists the minimum permissions and roles required for ScubaGear to read configuration data for each supported product.
+The table below lists the minimum permissions and roles required for HolePuncher to read configuration data for each supported product.
 
 > [!IMPORTANT]
-> Permissions that have "write" privileges are included in the [Power Platform](https://learn.microsoft.com/en-us/power-platform/admin/powershell-create-service-principal#limitations-of-service-principals) and [SharePoint](https://learn.microsoft.com/en-us/graph/permissions-selected-overview?tabs=http#what-permissions-do-i-need-to-manage-permissions) permissions list below. Those permissions are the minimum required by ScubaGear to be able to read admin center configurations for those two services and is a limitation of the underlying APIs of these services.<br> ScubaGear itself **never uses these write privileges** for its assessments.
+> Permissions that have "write" privileges are included in the [Power Platform](https://learn.microsoft.com/en-us/power-platform/admin/powershell-create-service-principal#limitations-of-service-principals) and [SharePoint](https://learn.microsoft.com/en-us/graph/permissions-selected-overview?tabs=http#what-permissions-do-i-need-to-manage-permissions) permissions list below. Those permissions are the minimum required by HolePuncher to be able to read admin center configurations for those two services and is a limitation of the underlying APIs of these services.<br> HolePuncher itself **never uses these write privileges** for its assessments.
 
 | Product                 | API Permissions                                 | Role          | API Name                              | API APPID                             |
 | ----------------------- | ----------------------------------------------- | ------------- | ------------------------------------- | ------------------------------------- |
@@ -34,13 +34,13 @@ The table below lists the minimum permissions and roles required for ScubaGear t
 
 ## Service Principal Setup
 
-ScubaGear supports two setup approaches:
+HolePuncher supports two setup approaches:
 - **Automated**: Custom PowerShell functions handle all configuration automatically
 - **Manual**: You configure permissions, certificates, and roles yourself
 
 ### 1. Automated Setup (Recommended)
 > [!NOTE]
-> The custom PowerShell functions were **created exclusively for ScubaGear**. They configure service principals with the exact permissions and roles needed for ScubaGear assessments.
+> The custom PowerShell functions were **created exclusively for HolePuncher**. They configure service principals with the exact permissions and roles needed for HolePuncher assessments.
 
 **Get started with automated setup:**
 - [Service Principal Workflows](serviceprincipal-workflows.md#initial-setup-workflow) - Step-by-step guide
@@ -68,19 +68,19 @@ Assign the API permissions and roles listed in the [table above](#overview) base
 
 1. Generate a certificate or use an existing one
    ```powershell
-    # Example: Create a self-signed certificate for ScubaGear
-    $cert = New-SelfSignedCertificate -Subject "CN=ScubaGear-$(Get-Date -Format 'yyyyMMdd')" -CertStoreLocation "Cert:\CurrentUser\My" -KeyExportPolicy Exportable -KeyLength 2048 -NotAfter (Get-Date).AddDays(180)
+    # Example: Create a self-signed certificate for HolePuncher
+    $cert = New-SelfSignedCertificate -Subject "CN=HolePuncher-$(Get-Date -Format 'yyyyMMdd')" -CertStoreLocation "Cert:\CurrentUser\My" -KeyExportPolicy Exportable -KeyLength 2048 -NotAfter (Get-Date).AddDays(180)
     ```
 2. [Associate the certificate with the service principal](https://learn.microsoft.com/en-us/entra/identity-platform/howto-create-service-principal-portal#option-2-testing-only-create-and-upload-a-self-signed-certificate)
 3. Get the certificate thumbprint:
    ```powershell
    # List certificates in the correct location
-   Get-ChildItem Cert:\CurrentUser\My | Where-Object {$_.Subject -like "*ScubaGear*"} | Select-Object Thumbprint,Subject,NotBefore,NotAfter
+   Get-ChildItem Cert:\CurrentUser\My | Where-Object {$_.Subject -like "*HolePuncher*"} | Select-Object Thumbprint,Subject,NotBefore,NotAfter
    ```
 
 #### Step 4: Note Required Values
 
-Save these values for running ScubaGear:
+Save these values for running HolePuncher:
 - **Application (client) ID**
 - **Certificate thumbprint**
 
@@ -88,7 +88,7 @@ Continue to the [Power Platform Registration](#power-platform-registration) sect
 
 ## Power BI Tenant Setting
 
-The Power BI Admin portal must be configured to allow service principal access before ScubaGear can retrieve Power BI settings.
+The Power BI Admin portal must be configured to allow service principal access before HolePuncher can retrieve Power BI settings.
 
 > [!WARNING]
 > Do **not** add the `Tenant.Read.All` permission from the Power BI Service API to the App Registration. This permission conflicts with the tenant setting approach and will result in HTTP 500 errors. The security group and tenant setting described below is the only required configuration.
@@ -124,7 +124,7 @@ Invoke-SCuBA -ProductNames powerbi -AppID <app-id> -CertificateThumbprint <thumb
 > This section applies to **manual setup methods**. Power Platform requires an additional one-time registration step regardless of how you created your service principal.<br>
 > If you used the automated setup, you can skip to the verification step at the end of this section [Verify Registration](#step-3-verify-registration).
 
-The Service Principal must be registered with Power Platform using interactive authentication **before** running ScubaGear. This is a [limitation of Power Platform service principals](https://learn.microsoft.com/en-us/power-platform/admin/powershell-create-service-principal#limitations-of-service-principals).
+The Service Principal must be registered with Power Platform using interactive authentication **before** running HolePuncher. This is a [limitation of Power Platform service principals](https://learn.microsoft.com/en-us/power-platform/admin/powershell-create-service-principal#limitations-of-service-principals).
 
 ### Registration Steps
 

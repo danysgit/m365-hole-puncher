@@ -8,7 +8,7 @@ Describe "Update License Mapping" {
 
     It "Downloads, normalizes, and overwrites the mapping file in place" {
         $RepoRootPath = Join-Path -Path ([System.IO.Path]::GetTempPath()) -ChildPath ("license-mapping-repo-{0}" -f [guid]::NewGuid())
-        $MappingDir = Join-Path -Path $RepoRootPath -ChildPath 'PowerShell/ScubaGear/Modules/CreateReport'
+        $MappingDir = Join-Path -Path $RepoRootPath -ChildPath 'PowerShell/HolePuncher/Modules/CreateReport'
         $MappingPath = Join-Path -Path $MappingDir -ChildPath 'MicrosoftLicenseToProductNameMappings.csv'
         New-Item -ItemType Directory -Path $MappingDir -Force | Out-Null
         # Seed an existing (stale) mapping file, as would exist in a real checkout.
@@ -52,7 +52,7 @@ Describe "Update License Mapping" {
 
     It "Passes Test-LicenseMappingIsCurrent when the checked-in file matches Microsoft's latest" {
         $RepoRootPath = Join-Path -Path ([System.IO.Path]::GetTempPath()) -ChildPath ("license-mapping-current-{0}" -f [guid]::NewGuid())
-        $MappingDir = Join-Path -Path $RepoRootPath -ChildPath 'PowerShell/ScubaGear/Modules/CreateReport'
+        $MappingDir = Join-Path -Path $RepoRootPath -ChildPath 'PowerShell/HolePuncher/Modules/CreateReport'
         $MappingPath = Join-Path -Path $MappingDir -ChildPath 'MicrosoftLicenseToProductNameMappings.csv'
         New-Item -ItemType Directory -Path $MappingDir -Force | Out-Null
 
@@ -82,7 +82,7 @@ Describe "Update License Mapping" {
 
     It "Fails Test-LicenseMappingIsCurrent when the checked-in file is missing a product" {
         $RepoRootPath = Join-Path -Path ([System.IO.Path]::GetTempPath()) -ChildPath ("license-mapping-stale-{0}" -f [guid]::NewGuid())
-        $MappingDir = Join-Path -Path $RepoRootPath -ChildPath 'PowerShell/ScubaGear/Modules/CreateReport'
+        $MappingDir = Join-Path -Path $RepoRootPath -ChildPath 'PowerShell/HolePuncher/Modules/CreateReport'
         $MappingPath = Join-Path -Path $MappingDir -ChildPath 'MicrosoftLicenseToProductNameMappings.csv'
         New-Item -ItemType Directory -Path $MappingDir -Force | Out-Null
 

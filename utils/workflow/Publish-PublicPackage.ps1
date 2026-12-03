@@ -2,7 +2,7 @@
 
 <#
 .SYNOPSIS
-    Functions for publishing ScubaGear to public packages (PSGallery)
+    Functions for publishing HolePuncher to public packages (PSGallery)
 .DESCRIPTION
     This module contains functions extracted from the publish_public_package.yaml workflow
     to make the workflow logic testable and reusable.
@@ -202,10 +202,10 @@ function Test-PublishedModule {
             $RequiredVersion = "$ModuleVersion-$PrereleaseTag"
             Write-Verbose "Checking for prerelease version: $RequiredVersion"
 
-            $Module = Find-Module -Name ScubaGear -RequiredVersion $RequiredVersion -AllowPrerelease -ErrorAction Stop
+            $Module = Find-Module -Name HolePuncher -RequiredVersion $RequiredVersion -AllowPrerelease -ErrorAction Stop
         } else {
             Write-Verbose "Checking for latest stable version"
-            $Module = Find-Module -Name ScubaGear -ErrorAction Stop
+            $Module = Find-Module -Name HolePuncher -ErrorAction Stop
         }
 
         if ($Module) {
@@ -227,11 +227,11 @@ function Get-PSGalleryApiKey {
         Retrieves the PSGallery API key from Azure Key Vault
     .DESCRIPTION
         Thin wrapper around Get-KeyVaultSecret that defaults to the
-        ScubaGear PSGallery API key secret name.
+        HolePuncher PSGallery API key secret name.
     .PARAMETER KeyVaultUrl
         The Azure Key Vault URL containing the API key
     .PARAMETER SecretName
-        The name of the secret containing the API key (default: ScubaGear-PSGAllery-API-Key)
+        The name of the secret containing the API key (default: HolePuncher-PSGAllery-API-Key)
     .EXAMPLE
         $apiKey = Get-PSGalleryApiKey -KeyVaultUrl $vaultUrl
     .OUTPUTS
@@ -244,7 +244,7 @@ function Get-PSGalleryApiKey {
         [string]$KeyVaultUrl,
 
         [Parameter(Mandatory = $false)]
-        [string]$SecretName = "ScubaGear-PSGAllery-API-Key"
+        [string]$SecretName = "HolePuncher-PSGAllery-API-Key"
     )
 
     try {

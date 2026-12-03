@@ -27,7 +27,7 @@ param (
     [Parameter(Mandatory=$false)]
     [ValidateNotNullOrEmpty()]
     [string]
-    $ModuleName = "ScubaGear",
+    $ModuleName = "HolePuncher",
     [Parameter(Mandatory=$false)]
     [ValidateNotNullOrEmpty()]
     [string]

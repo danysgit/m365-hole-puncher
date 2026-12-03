@@ -10,11 +10,11 @@ on:
         description: "Release Name"
         required: true
         type: string
-      # Note: This is NOT the ACTUAL release version for ScubaGear.
-      # That value is found in ScubaGear.psd1.
+      # Note: This is NOT the ACTUAL release version for HolePuncher.
+      # That value is found in HolePuncher.psd1.
       # This is only used for things like the release file name.
       # Yes, this is a disconnect that violates DRY.
-      # Note: It's possible that this value could be retrieved from ScubaGear.psd1
+      # Note: It's possible that this value could be retrieved from HolePuncher.psd1
       # using a function similar to Set-ScubaGearVersionManifest in
       # utils/workflow/Set-ScubaGearModuleVersion.psm1.
       version:
@@ -106,20 +106,20 @@ jobs:
           tag_name: v${{ inputs.version }}
           body_path: release-body.md
           files: |
-            ScubaGear-${{ inputs.version }}.zip
-            ScubaGear-${{ inputs.version }}/PowerShell/ScubaGear/schemas/ScubaBaselines.json
+            HolePuncher-${{ inputs.version }}.zip
+            HolePuncher-${{ inputs.version }}/PowerShell/HolePuncher/schemas/ScubaBaselines.json
           fail_on_unmatched_files: true
       - name: Download Release
         if: ${{ inputs.runQuickCheck }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download "v${{ inputs.version }}" --repo "${{ github.repository }}" --pattern "ScubaGear-${{ inputs.version }}.zip" --clobber
+          gh release download "v${{ inputs.version }}" --repo "${{ github.repository }}" --pattern "HolePuncher-${{ inputs.version }}.zip" --clobber
       - name: Quick Check Release
         if: ${{ inputs.runQuickCheck }}
         run: |
-          Expand-Archive -Path "ScubaGear-${{ inputs.version }}.zip"
+          Expand-Archive -Path "HolePuncher-${{ inputs.version }}.zip"
           Get-ChildItem
-          Set-Location -Path "ScubaGear-${{ inputs.version }}"
-          Import-Module -Name .\PowerShell\ScubaGear\ScubaGear.psd1
+          Set-Location -Path "HolePuncher-${{ inputs.version }}"
+          Import-Module -Name .\PowerShell\HolePuncher\HolePuncher.psd1
           Invoke-SCuBA -Version

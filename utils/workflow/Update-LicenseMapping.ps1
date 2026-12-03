@@ -4,11 +4,11 @@
     release build gate that verifies the mapping is current.
 .DESCRIPTION
     Downloads Microsoft's Product names and service plan identifiers CSV,
-    normalizes it to ScubaGear's three-column mapping format, and either
+    normalizes it to HolePuncher's three-column mapping format, and either
     overwrites the checked-in file or fails if the checked-in file is stale.
 #>
 
-$script:LicenseMappingRelativePath = 'PowerShell/ScubaGear/Modules/CreateReport/MicrosoftLicenseToProductNameMappings.csv'
+$script:LicenseMappingRelativePath = 'PowerShell/HolePuncher/Modules/CreateReport/MicrosoftLicenseToProductNameMappings.csv'
 $script:MicrosoftLicenseCsvUrl = 'https://download.microsoft.com/download/e/3/e/e3e9faf2-f28b-490a-9ada-c6089a1fc5b0/Product%20names%20and%20service%20plan%20identifiers%20for%20licensing.csv'
 
 function Get-LicenseMappingPath {
@@ -24,7 +24,7 @@ function Get-LicenseMappingPath {
 function Get-NormalizedLicenseMappingRows {
     <#
     .SYNOPSIS
-        Normalize Microsoft's licensing CSV into ScubaGear's product mapping rows.
+        Normalize Microsoft's licensing CSV into HolePuncher's product mapping rows.
     .PARAMETER CsvPath
         Path to a downloaded Microsoft licensing CSV (6 columns).
     #>
@@ -38,7 +38,7 @@ function Get-NormalizedLicenseMappingRows {
         throw "Fatal Error: Couldn't find licensing CSV at path $CsvPath"
     }
 
-    # Microsoft's CSV is one row per service plan; collapse it down to ScubaGear's
+    # Microsoft's CSV is one row per service plan; collapse it down to HolePuncher's
     # three columns (Product_Display_Name, String_Id, GUID), trim stray whitespace,
     # lowercase GUIDs for consistent comparisons, and drop duplicate rows.
     $Rows = Import-Csv -Path $CsvPath | ForEach-Object {
@@ -98,7 +98,7 @@ function Update-LicenseMappingFile {
     <#
     .SYNOPSIS
         Download Microsoft's licensing CSV, normalize it, and overwrite the
-        checked-in ScubaGear mapping file in place.
+        checked-in HolePuncher mapping file in place.
     .PARAMETER RepoPath
         Path to the repo.
     .OUTPUTS

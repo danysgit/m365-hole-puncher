@@ -1,4 +1,4 @@
-using module '..\..\PowerShell\ScubaGear\Modules\ScubaConfig\ScubaConfig.psm1'
+using module '..\..\PowerShell\HolePuncher\Modules\ScubaConfig\ScubaConfig.psm1'
 
 # The purpose of these tests is to verify that the functions used to update OPA are working.
 
@@ -12,7 +12,7 @@ Describe "Update OPA" {
         # Setup important paths
         $RepoRootPath = Join-Path -Path $PSScriptRoot -ChildPath '../..' -Resolve
         $ScriptPath = Join-Path -Path $PSScriptRoot -ChildPath '../../utils/workflow/Update-Opa.ps1' -Resolve
-        # The current version of OPA used in SG is found in PowerShell/ScubaGear/ScubaGear.psm1
+        # The current version of OPA used in SG is found in PowerShell/HolePuncher/HolePuncher.psm1
         # in the variable DefaultOPAVersion
         $ExpectedCurrentOPAVersion = [ScubaConfig]::GetOpaVersion()
 
@@ -32,9 +32,9 @@ Describe "Update OPA" {
     It "Update OPA version in ScubaConfigDefaults.json" {
         # Setup important paths
         $ScriptPath = Join-Path -Path $PSScriptRoot -ChildPath '../../utils/workflow/Update-Opa.ps1' -Resolve
-        $SourceDefaultsPath = Join-Path -Path $PSScriptRoot -ChildPath '../../PowerShell/ScubaGear/schemas/ScubaConfigDefaults.json' -Resolve
+        $SourceDefaultsPath = Join-Path -Path $PSScriptRoot -ChildPath '../../PowerShell/HolePuncher/schemas/ScubaConfigDefaults.json' -Resolve
         $RepoRootPath = $TestDrive
-        $ConfigDefaultsPath = Join-Path $RepoRootPath 'PowerShell/ScubaGear/schemas/ScubaConfigDefaults.json'
+        $ConfigDefaultsPath = Join-Path $RepoRootPath 'PowerShell/HolePuncher/schemas/ScubaConfigDefaults.json'
         New-Item -Path (Split-Path $ConfigDefaultsPath) -ItemType Directory -Force | Out-Null
         Copy-Item -Path $SourceDefaultsPath -Destination $ConfigDefaultsPath
 

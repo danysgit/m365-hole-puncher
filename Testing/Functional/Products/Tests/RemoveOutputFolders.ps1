@@ -1,11 +1,11 @@
 <#
     .SYNOPSIS
-    The purpose of this script is to delete all the temp folders created by running ScubaGear.  This is useful when testing ScubaGear manually.
+    The purpose of this script is to delete all the temp folders created by running HolePuncher.  This is useful when testing HolePuncher manually.
 #>
 
 $thisDir = Get-Location
 
-# Find all the folders created by ScubaGear
+# Find all the folders created by HolePuncher
 $folders = @()
 $folders = Get-ChildItem $thisDir -recurse `
 | Where-Object { $_.name -match "M365*" } `

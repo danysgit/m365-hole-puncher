@@ -32,7 +32,7 @@ jobs:
           Import-Module ./utils/workflow/Set-ScubaGearModuleVersion.psm1 -Function Test-ScubaGearVersionWorkflowInput
           Test-ScubaGearVersionWorkflowInput
 
-      - name: Bump ScubaGear Version Number
+      - name: Bump HolePuncher Version Number
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

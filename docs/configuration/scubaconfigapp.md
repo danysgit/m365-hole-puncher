@@ -7,8 +7,8 @@ The ScubaConfigApp is a PowerShell-driven UI built with Windows Presentation Fra
 ScubaConfigApp module contains these elements:
 
 - **Configuration UI**: WPF-based graphical interface for creating YAML configuration files
-- **Configuration Management**: Functions for loading, validating, and exporting ScubaGear configurations
-- **ScubaGear Execution**: Integrated ScubaGear assessment execution with real-time progress monitoring
+- **Configuration Management**: Functions for loading, validating, and exporting HolePuncher configurations
+- **HolePuncher Execution**: Integrated HolePuncher assessment execution with real-time progress monitoring
 - **Native Report Viewer**: Built-in WPF report viewer with colorful status badges and space-optimized layouts
 - **Localization Support**: Multi-language UI text and validation messages. **Currently only supported locale is: _en-US_**
 - **Connected Support**: Simplify selection screen to pull in Graph users and group IDs
@@ -22,13 +22,13 @@ the existing replacement settings are retained and the legacy entry is removed;
 legacy exclusions are not merged automatically. Review the replacement policy
 before saving, especially when the file contained both versions.
 
-![ScubaGear Assessment Process Diagram](../images/scubaconfigapp_main.png)
+![HolePuncher Assessment Process Diagram](../images/scubaconfigapp_main.png)
 
 ## Main Function
 
 ### Start-SCuBAConfigApp
 
-Opens the ScubaGear Configuration UI for creating and managing configuration files, executing ScubaGear assessments, and viewing results with native report viewers.
+Opens the HolePuncher Configuration UI for creating and managing configuration files, executing HolePuncher assessments, and viewing results with native report viewers.
 
 #### Syntax
 
@@ -99,13 +99,13 @@ $SCuBAUI.Omissions | ConvertTo-Json -Depth 4
 
 ### File Operations
 
-- **YAML Import**: Load existing ScubaGear configuration files
-- **YAML Export**: Save configurations in ScubaGear-compatible format
+- **YAML Import**: Load existing HolePuncher configuration files
+- **YAML Export**: Save configurations in HolePuncher-compatible format
 - **Clipboard Support**: Copy configurations for use elsewhere
 
-### ScubaGear Execution
+### HolePuncher Execution
 
-- **Run ScubaGear**: Execute ScubaGear assessments directly from the UI
+- **Run HolePuncher**: Execute HolePuncher assessments directly from the UI
 - **Real-time Progress**: Live monitoring of assessment execution with detailed progress updates
 
 ### Report Summary
@@ -163,7 +163,7 @@ In the "Omissions" tab:
 
 ### Step 7. Set Advanced Settings
 In the "Advanced" tab:
-- **Output Path**: Specify where ScubaGear results will be saved
+- **Output Path**: Specify where HolePuncher results will be saved
 - **Authentication Method**: Choose interactive login or certificate-based authentication
 - **Additional Parameters**: Set optional technical parameters
 
@@ -180,9 +180,9 @@ Click "Preview & Generate" to enable the preview tab and generate the YAML file.
 Click "Save YAML":
 - Save the configuration file to your desired location
 - The file will be named automatically based on your organization domain
-- Configuration is now ready for ScubaGear execution
+- Configuration is now ready for HolePuncher execution
 
-### Step 10. Execute ScubaGear Assessment
+### Step 10. Execute HolePuncher Assessment
 
 - The "Results" tab will automatically activate
 - Real-time progress monitoring will begin
@@ -190,7 +190,7 @@ Click "Save YAML":
 - Assessment may take 5-15 minutes depending on tenant size and products selected
 
 ### Step 11. Monitor Execution Progress
-While ScubaGear runs:
+While HolePuncher runs:
 - Progress updates appear in real-time in the output area
 - Status messages indicate which products are being assessed
 - Any errors or warnings are displayed immediately
@@ -208,16 +208,16 @@ For each product report:
 - Document remediation actions needed
 - Export or save reports for compliance documentation
 
-![ScubaGear Assessment Process Diagram](../images/scubaconfigapp_preview.png)
+![HolePuncher Assessment Process Diagram](../images/scubaconfigapp_preview.png)
 
-## Run ScubaGear Feature
+## Run HolePuncher Feature
 
-The integrated ScubaGear execution feature allows you to run assessments directly from the UI without manual command-line operations.
+The integrated HolePuncher execution feature allows you to run assessments directly from the UI without manual command-line operations.
 
 ### Execution Process
 
 1. **Pre-Execution Validation**: The UI validates your configuration before starting
-2. **ScubaGear Invocation**: Automatically calls `Invoke-SCuBA` with your settings
+2. **HolePuncher Invocation**: Automatically calls `Invoke-SCuBA` with your settings
 3. **Progress Tracking**: Real-time output display with status updates
 4. **Completion Handling**: Automatic report loading and tab generation
 5. **Error Management**: Clear error messages and troubleshooting guidance
@@ -240,7 +240,7 @@ During execution, you'll see:
 
 ## Report Summary Feature
 
-The native WPF report viewer provides a modern, integrated experience for reviewing ScubaGear assessment results.
+The native WPF report viewer provides a modern, integrated experience for reviewing HolePuncher assessment results.
 
 ### Status Badge System
 
@@ -261,9 +261,9 @@ Each policy displays a colored status badge indicating compliance level:
 - **Status Filtering**: Visual scanning using color-coded badges
 - **Scroll Optimization**: Compact layout minimizes scrolling requirements
 
-## Integration with ScubaGear
+## Integration with HolePuncher
 
-The configurations created by this UI are fully compatible with the main ScubaGear assessment tool:
+The configurations created by this UI are fully compatible with the main HolePuncher assessment tool:
 
 ```powershell
 # Use the generated configuration
@@ -288,7 +288,7 @@ Invoke-SCuBA -ConfigFilePath "path\to\generated\example.onmicrosoft.com.yaml"
 - **PowerShell 5.1** or later
 - **.NET Framework 4.5** or later
 - **Windows OS** with WPF support
-- **ScubaGear Module** (parent module)
+- **HolePuncher Module** (parent module)
 
 ## Troubleshooting
 
@@ -320,14 +320,14 @@ Example:
 The **Debug Window** displays detailed diagnostic information, but it is **not intended** for end users to troubleshoot issues on their own.
 Instead, it is recommended to:
 
-- Open an [bug](https://github.com/cisagov/ScubaGear/issues/new?template=2-bugreport.yaml)
+- Open an [bug](https://github.com/danysgit/m365-hole-puncher/issues/new?template=2-bugreport.yaml)
 - Export the log from the debug window (Santize it if needed)
 - Explain the issue and attach the debug log to bug issue
 
 >[!IMPORTANT]
 >A **Sanitize** option is available to replace sensitive data with placeholder values.
 
-![ScubaGear Debug Window](../images/scubaconfigapp_debug.png)
+![HolePuncher Debug Window](../images/scubaconfigapp_debug.png)
 
 ### Common Issues
 
@@ -357,15 +357,15 @@ Instead, it is recommended to:
 - Clicking between `New Session` and `Import` multiple times may cause UI issues. Close UI and relaunch is the recommended
 - The UI does not support YAML anchors or aliases at this time. Use `-Online` parameter to help build exclusions
 - The UI does not support JSON export at this time.
-- `-Online` signs in interactively in your browser by default. To connect without a sign-in, pass `-TenantName`, `-AppId` and `-CertificateThumbprint`; the app then uses the application's permissions instead of a user's, so the user and group lookups only return what that application has been granted permission to read. Separately, a service principal can be configured within the UI (see Advanced Section) and will be used to run ScubaGear within the UI.
+- `-Online` signs in interactively in your browser by default. To connect without a sign-in, pass `-TenantName`, `-AppId` and `-CertificateThumbprint`; the app then uses the application's permissions instead of a user's, so the user and group lookups only return what that application has been granted permission to read. Separately, a service principal can be configured within the UI (see Advanced Section) and will be used to run HolePuncher within the UI.
 - If no baselines are showing after selecting product names, it could be a communication issue with the GitHub repository. Change `PullOnlineBaselines` to `false` within the `ScubaConfigApp_Control_en-US.json` app configuration file
 
-### Run ScubaGear and Report Summary Notes
+### Run HolePuncher and Report Summary Notes
 
 - **Report tabs**: Report tabs are dynamically generated based on assessment results. If no results are found for a product, no tab will be created.
-- **Execution monitoring**: ScubaGear execution runs in a background process. Closing the UI during execution will terminate the assessment.
-- **Report refresh**: To view updated reports after making configuration changes, you must re-run the ScubaGear assessment.
-- **Native report viewer**: The WPF report viewer replaces web browser controls and may display differently than the standard HTML reports generated by ScubaGear.
+- **Execution monitoring**: HolePuncher execution runs in a background process. Closing the UI during execution will terminate the assessment.
+- **Report refresh**: To view updated reports after making configuration changes, you must re-run the HolePuncher assessment.
+- **Native report viewer**: The WPF report viewer replaces web browser controls and may display differently than the standard HTML reports generated by HolePuncher.
 
 ## Development
 

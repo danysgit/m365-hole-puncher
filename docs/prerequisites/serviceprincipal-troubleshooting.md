@@ -1,6 +1,6 @@
 # Service Principal Troubleshooting & FAQ
 
-This guide helps resolve common issues when working with ScubaGear service principals.
+This guide helps resolve common issues when working with HolePuncher service principals.
 
 ## Authentication Issues
 
@@ -45,7 +45,7 @@ This guide helps resolve common issues when working with ScubaGear service princ
 |----------|--------|
 | **How long do certificates last?** | By default, certificates are valid for **6 months**. You can customize this with the `-CertValidityMonths` parameter (6 months is recommended, but a maximum of 12 months is allowed). |
 | **Can I have multiple certificates on one service principal?** | Yes! This is recommended for zero-downtime certificate rotation. Add a new certificate before removing the old one. |
-| **What's the difference between Application permissions and Delegated permissions?** | **Application permissions:** Used by service principals running unattended (ScubaGear's requirement)<br>**Delegated permissions:** Used when an application acts on behalf of a signed-in user (not for automation) |
+| **What's the difference between Application permissions and Delegated permissions?** | **Application permissions:** Used by service principals running unattended (HolePuncher's requirement)<br>**Delegated permissions:** Used when an application acts on behalf of a signed-in user (not for automation) |
 
 ---
 
@@ -63,7 +63,7 @@ New-ScubaGearServicePrincipal -ProductNames '*'
 Get-ScubaGearAppPermission -AppID $AppID -ProductNames 'aad' | Set-ScubaGearAppPermission
 ```
 
-**Can I manually add additional permissions not required by ScubaGear?**
+**Can I manually add additional permissions not required by HolePuncher?**
 
 Yes, but they'll be flagged as "ExtraPermissions" when you run Get-ScubaGearAppPermission. If you need custom permissions:
 
@@ -147,4 +147,4 @@ If you encounter issues not covered in this guide:
 1. **Check verbose output:** Run commands with `-Verbose` flag
 2. **Review error messages:** Look for specific error codes or API responses
 3. **Consult workflow documentation:** See [serviceprincipal-workflows.md](serviceprincipal-workflows.md)
-4. **Open an issue:** [ScubaGear GitHub Issues](https://github.com/cisagov/ScubaGear/issues)
+4. **Open an issue:** [HolePuncher GitHub Issues](https://github.com/danysgit/m365-hole-puncher/issues)

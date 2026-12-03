@@ -6,7 +6,7 @@
 $InformationPreference = 'Continue'
 
 # Read and execute the RequiredVersions.ps1 file to get the module list
-$scriptPath = './PowerShell/ScubaGear/RequiredVersions.ps1'
+$scriptPath = './PowerShell/HolePuncher/RequiredVersions.ps1'
 $originalContent = Get-Content -Path $scriptPath -Raw
 
 # Detect original line ending style

@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 
-# Tooling used by CI to validate and bump the pinned MSAL dependency closure that ScubaGear
-# downloads at runtime. The pin lives in PowerShell/ScubaGear/RequiredVersions.ps1 ($MsalDependency);
+# Tooling used by CI to validate and bump the pinned MSAL dependency closure that HolePuncher
+# downloads at runtime. The pin lives in PowerShell/HolePuncher/RequiredVersions.ps1 ($MsalDependency);
 # the assemblies are no longer bundled in the repo.
 
 function Get-MsalManifestPath {
@@ -12,7 +12,7 @@ function Get-MsalManifestPath {
     )
 
     $resolvedRepoRoot = (Resolve-Path -Path $RepoRoot -ErrorAction Stop).Path
-    Join-Path $resolvedRepoRoot 'PowerShell/ScubaGear/RequiredVersions.ps1'
+    Join-Path $resolvedRepoRoot 'PowerShell/HolePuncher/RequiredVersions.ps1'
 }
 
 function Get-MsalManifest {

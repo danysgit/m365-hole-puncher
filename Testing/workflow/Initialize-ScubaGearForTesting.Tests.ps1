@@ -24,7 +24,7 @@ BeforeDiscovery {
       if ($Output.StartsWith("PSGallery is trusted")) {
         $global:PSGallery = $true
       }
-      elseif ($Output.StartsWith("ScubaGear setup time elapsed")) {
+      elseif ($Output.StartsWith("HolePuncher setup time elapsed")) {
         $global:SetupTime = $true
         $global:SetupTimeValue = [int]$Output.split(":")[1].Trim()
       }
@@ -37,7 +37,7 @@ BeforeDiscovery {
 # Use Write-Warning b/c other writes don't actually write
 Write-Warning "Getting required modules..."
 try {
-  . PowerShell\ScubaGear\RequiredVersions.ps1
+  . PowerShell\HolePuncher\RequiredVersions.ps1
 }
 catch {
   throw "Unable to find RequiredVersions.ps1"

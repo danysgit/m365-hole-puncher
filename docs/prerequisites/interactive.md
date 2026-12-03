@@ -1,10 +1,10 @@
 # Interactive Permissions
 
-ScubaGear requires certain certain user permissions, and depending upon the M365 products tested, it may require certain application permissions as well.
+HolePuncher requires certain certain user permissions, and depending upon the M365 products tested, it may require certain application permissions as well.
 
 ## User Permissions
 
-ScubaGear queries various M365 APIs to gather information about their security settings. To allow this, ScubaGear can authenticate with a user account that has the following minimum user roles for each M365 product.
+HolePuncher queries various M365 APIs to gather information about their security settings. To allow this, HolePuncher can authenticate with a user account that has the following minimum user roles for each M365 product.
 
 | Product                 | Role                                                                    |
 | ----------------------- | ----------------------------------------------------------------------- |
@@ -20,14 +20,14 @@ ScubaGear queries various M365 APIs to gather information about their security s
 > Users with the Global Administrator role always have the necessary user permissions to run the tool.
 
 > [!NOTE]
-> <sup>1</sup> When running Power BI, the user running ScubaGear interactively must have a Power BI or Microsoft Fabric license assigned to their account (e.g., Microsoft Fabric (Free), Power BI Pro, or Power BI Premium Per User). The user must also login to the Power BI portal at least once before running ScubaGear.
+> <sup>1</sup> When running Power BI, the user running HolePuncher interactively must have a Power BI or Microsoft Fabric license assigned to their account (e.g., Microsoft Fabric (Free), Power BI Pro, or Power BI Premium Per User). The user must also login to the Power BI portal at least once before running HolePuncher.
 
 
 ## Application Permissions
 
 Testing the configurations of Entra ID and Sharepoint require the use of [Microsoft Graph PowerShell SDK](https://learn.microsoft.com/en-us/powershell/microsoftgraph/get-started?view=graph-powershell-1.0). If you are not testing these products, you can ignore this section.
 
-To enable ScubaGear to run successfully, you must allow Graph to have a set of API permissions to run on your behalf. ScubaGear will attempt to configure the required API permissions needed by the Microsoft Graph PowerShell module, if they have not already been configured in the target tenant. Depending on the Entra ID roles assigned to the user running ScubaGear and how the application consent settings are configured in the target tenant, the process may vary slightly.
+To enable HolePuncher to run successfully, you must allow Graph to have a set of API permissions to run on your behalf. HolePuncher will attempt to configure the required API permissions needed by the Microsoft Graph PowerShell module, if they have not already been configured in the target tenant. Depending on the Entra ID roles assigned to the user running HolePuncher and how the application consent settings are configured in the target tenant, the process may vary slightly.
 
 This workflow-like process is sometimes referred to as the _application consent process_, as an Administrator must _consent_ for the Microsoft Graph PowerShell application to access the tenant and the necessary Graph APIs to extract the configuration data.  To understand the application consent process, read [this article](https://learn.microsoft.com/en-us/azure/active-directory/develop/application-consent-experience) from Microsoft.
 
@@ -44,4 +44,4 @@ The following API permissions are required for Microsoft Graph Powershell:
 > [!NOTE]
 > Microsoft Graph PowerShell SDK [now appears as "verified"](https://devblogs.microsoft.com/microsoft365dev/microsoft-graph-powershell-and-cli-are-now-verified/) on the AAD application consent screen.
 
-Once the user and application permissions have been set, ScubaGear can be [executed](../execution/execution.md) in interactive mode.
+Once the user and application permissions have been set, HolePuncher can be [executed](../execution/execution.md) in interactive mode.

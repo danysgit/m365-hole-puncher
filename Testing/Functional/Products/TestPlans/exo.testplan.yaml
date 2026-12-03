@@ -129,7 +129,7 @@ TestPlan:
                 dmarc_records:
                   - domain: bogus1.customdomain.com
                     rdata:
-                      - "v=DMARC1; p=reject; pct=100; rua=mailto:reports@dmarc.cyber.dhs.gov, mailto:reports@example.com; ruf=mailto:reports@example.com"
+                      - "v=DMARC1; p=reject; pct=100; rua=mailto:reports@example.com, mailto:reports@example.com; ruf=mailto:reports@example.com"
                   - domain: bogus2.onmicrosoft.com
                     rdata: []
         Postconditions: []
@@ -142,10 +142,10 @@ TestPlan:
                 dmarc_records:
                   - domain: bogus1.customdomain.com
                     rdata:
-                      - "v=DMARC1; p=reject; pct=100; rua=mailto:reports@dmarc.cyber.dhs.gov, mailto:reports@example.com; ruf=mailto:reports@example.com"
+                      - "v=DMARC1; p=reject; pct=100; rua=mailto:reports@example.com, mailto:reports@example.com; ruf=mailto:reports@example.com"
                   - domain: bogus2.onmicrosoft.com
                     rdata:
-                      - "v=DMARC1; p=reject; pct=100; rua=mailto:reports@dmarc.cyber.dhs.gov, mailto:reports@example.com; ruf=mailto:reports@example.com"
+                      - "v=DMARC1; p=reject; pct=100; rua=mailto:reports@example.com, mailto:reports@example.com; ruf=mailto:reports@example.com"
         Postconditions: []
         ExpectedResult: true
 
@@ -160,10 +160,10 @@ TestPlan:
                 dmarc_records:
                   - domain: bogus1.customdomain.com
                     rdata:
-                      - "v=DMARC1; pct=100; rua=mailto:reports@dmarc.cyber.dhs.gov, mailto:reports@example.com; ruf=mailto:reports@example.com"
+                      - "v=DMARC1; pct=100; rua=mailto:reports@example.com, mailto:reports@example.com; ruf=mailto:reports@example.com"
                   - domain: bogus2.onmicrosoft.com
                     rdata:
-                      - "v=DMARC1; p=reject; pct=100; rua=mailto:reports@dmarc.cyber.dhs.gov, mailto:reports@example.com; ruf=mailto:reports@example.com"
+                      - "v=DMARC1; p=reject; pct=100; rua=mailto:reports@example.com, mailto:reports@example.com; ruf=mailto:reports@example.com"
         Postconditions: []
         ExpectedResult: false
       - TestDescription: MS.EXO.4.2v1 Compliant case - DMARC p=reject is configured for the domains
@@ -174,17 +174,17 @@ TestPlan:
                 dmarc_records:
                   - domain: bogus1.customdomain.com
                     rdata:
-                      - "v=DMARC1; p=reject; pct=100; rua=mailto:reports@dmarc.cyber.dhs.gov, mailto:reports@example.com; ruf=mailto:reports@example.com"
+                      - "v=DMARC1; p=reject; pct=100; rua=mailto:reports@example.com, mailto:reports@example.com; ruf=mailto:reports@example.com"
                   - domain: bogus2.onmicrosoft.com
                     rdata:
-                      - "v=DMARC1; p=reject; pct=100; rua=mailto:reports@dmarc.cyber.dhs.gov, mailto:reports@example.com; ruf=mailto:reports@example.com"
+                      - "v=DMARC1; p=reject; pct=100; rua=mailto:reports@example.com, mailto:reports@example.com; ruf=mailto:reports@example.com"
         Postconditions: []
         ExpectedResult: true
 
   - PolicyId: MS.EXO.4.3v1
     TestDriver: ScubaCached
     Tests:
-      - TestDescription: MS.EXO.4.3v1 Non-Compliant case - DMARC DHS rua point of contact is in the wrong field for one of the domains
+      - TestDescription: MS.EXO.4.3v1 Non-Compliant case - DMARC rua point of contact is missing for one of the domains
         Preconditions:
           - Command: UpdateProviderExport
             Splat:
@@ -192,13 +192,13 @@ TestPlan:
                 dmarc_records:
                   - domain: bogus1.customdomain.com
                     rdata:
-                      - "v=DMARC1; p=reject; pct=100; rua=mailto:reports@example.com; ruf=mailto:reports@dmarc.cyber.dhs.gov"
+                      - "v=DMARC1; p=reject; pct=100; ruf=mailto:reports@example.com"
                   - domain: bogus2.onmicrosoft.com
                     rdata:
-                      - "v=DMARC1; p=reject; pct=100; rua=mailto:reports@dmarc.cyber.dhs.gov, mailto:reports@example.com; ruf=mailto:reports@example.com"
+                      - "v=DMARC1; p=reject; pct=100; rua=mailto:reports@example.com, mailto:reports@example.com; ruf=mailto:reports@example.com"
         Postconditions: []
         ExpectedResult: false
-      - TestDescription: MS.EXO.4.3v1 Compliant case - DMARC DHS rua point of contact is configured for the domains
+      - TestDescription: MS.EXO.4.3v1 Compliant case - DMARC rua point of contact is configured for the domains
         Preconditions:
           - Command: UpdateProviderExport
             Splat:
@@ -206,17 +206,17 @@ TestPlan:
                 dmarc_records:
                   - domain: bogus1.customdomain.com
                     rdata:
-                      - "v=DMARC1; p=reject; pct=100; rua=mailto:mailto:reports@example.com, mailto:reports@dmarc.cyber.dhs.gov; ruf=mailto:reports@example.com"
+                      - "v=DMARC1; p=reject; pct=100; rua=mailto:mailto:reports@example.com, mailto:reports@example.com; ruf=mailto:reports@example.com"
                   - domain: bogus2.onmicrosoft.com
                     rdata:
-                      - "v=DMARC1; p=reject; pct=100; rua=mailto:mailto:reports@example.com, mailto:reports@dmarc.cyber.dhs.gov; ruf=mailto:reports@example.com"
+                      - "v=DMARC1; p=reject; pct=100; rua=mailto:mailto:reports@example.com, mailto:reports@example.com; ruf=mailto:reports@example.com"
         Postconditions: []
         ExpectedResult: true
 
   - PolicyId: MS.EXO.4.4v1
     TestDriver: ScubaCached
     Tests:
-      - TestDescription: MS.EXO.4.4v1 Non-Compliant case - DMARC DHS rua and ruf point of contact is in the wrong field for one of the domains
+      - TestDescription: MS.EXO.4.4v1 Non-Compliant case - DMARC rua and ruf point of contact is in the wrong field for one of the domains
         Preconditions:
           - Command: UpdateProviderExport
             Splat:
@@ -227,10 +227,10 @@ TestPlan:
                       - "v=DMARC1; p=reject; pct=100; lulz=mailto:reports@example.com, mailto:reports@example.com;"
                   - domain: bogus2.onmicrosoft.com
                     rdata:
-                      - "v=DMARC1; p=reject; pct=100; rua=mailto:reports@dmarc.cyber.dhs.gov, mailto:reports@example.com; ruf=mailto:reports@example.com"
+                      - "v=DMARC1; p=reject; pct=100; rua=mailto:reports@example.com, mailto:reports@example.com; ruf=mailto:reports@example.com"
         Postconditions: []
         ExpectedResult: false
-      - TestDescription: MS.EXO.4.4v1 Compliant case - DMARC Agency rua and ruf point of contact is configured for the domains
+      - TestDescription: MS.EXO.4.4v1 Compliant case - DMARC rua and ruf point of contact is configured for the domains
         Preconditions:
           - Command: UpdateProviderExport
             Splat:
@@ -238,10 +238,10 @@ TestPlan:
                 dmarc_records:
                   - domain: bogus1.customdomain.com
                     rdata:
-                      - "v=DMARC1; p=reject; pct=100; rua=mailto:mailto:reports@example.com, mailto:reports@dmarc.cyber.dhs.gov; ruf=mailto:reports@example.com"
+                      - "v=DMARC1; p=reject; pct=100; rua=mailto:mailto:reports@example.com, mailto:reports@example.com; ruf=mailto:reports@example.com"
                   - domain: bogus2.onmicrosoft.com
                     rdata:
-                      - "v=DMARC1; p=reject; pct=100; rua=mailto:mailto:reports@example.com, mailto:reports@dmarc.cyber.dhs.gov; ruf=mailto:reports@example.com"
+                      - "v=DMARC1; p=reject; pct=100; rua=mailto:mailto:reports@example.com, mailto:reports@example.com; ruf=mailto:reports@example.com"
         Postconditions: []
         ExpectedResult: true
 

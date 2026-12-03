@@ -885,7 +885,7 @@
                              {
                                  "Control ID (Before)":  "MS.EXO.4.3v1",
                                  "Control ID (After)":  "MS.EXO.4.3v1",
-                                 "Requirement":  "The DMARC point of contact for aggregate reports SHALL include `reports@dmarc.cyber.dhs.gov`.",
+                                 "Requirement":  "The DMARC point of contact for aggregate reports SHALL include `reports@example.com`.",
                                  "GroupName":  "Domain-Based Message Authentication, Reporting, and Conformance (DMARC)",
                                  "GroupNumber":  "4",
                                  "ResultBefore":  "Pass",

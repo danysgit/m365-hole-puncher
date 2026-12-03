@@ -22,7 +22,7 @@ DkimRecords := {
 }
 DmarcRecords:= {
     "rdata": [
-        "v=DMARC1; p=reject; pct=100; rua=mailto:DMARC@hq.dhs.gov, mailto:reports@dmarc.cyber.dhs.gov"
+        "v=DMARC1; p=reject; pct=100; rua=mailto:DMARC@hq.dhs.gov, mailto:reports@example.com"
     ],
     "domain": "test.name"
 }

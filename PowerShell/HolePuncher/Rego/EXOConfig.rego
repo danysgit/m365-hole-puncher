@@ -342,7 +342,7 @@ tests contains {
 # Loop through domain dmarc records. Parse each record's rdata & split
 # string at ";". Parse the split string for substring that contains "rua=".
 # Save substrings in RuaFields. Parse the split string for substring that
-# contains "ruf=". Save substrings in RufFields. Check RuaFields contain 2
+# contains "ruf=". Save substrings in RufFields. Check RuaFields contain 1
 # or more emails by spliting substring at "@" & save boolean result if any
 # substrings pass in RuaCountAcceptable. Check RufFields contain 1 or more
 # emails by spliting substring at "@" & save boolean result if any
@@ -356,8 +356,8 @@ DomainsWithoutAgencyContact contains DmarcRecord.domain if {
     RuaFields := [Rua | some Rua in DmarcFields; contains(Rua, "rua=")]
     RufFields := [Ruf | some Ruf in DmarcFields; contains(Ruf, "ruf=")]
 
-    # 2 or more emails in rua (presence of any rua address is checked by policy 4.3)
-    RuaCountAcceptable := count([Answer | some Answer in RuaFields; count(split(Answer, "@")) > 2]) >= 1
+    # 1 or more emails in rua
+    RuaCountAcceptable := count([Answer | some Answer in RuaFields; count(split(Answer, "@")) > 1]) >= 1
 
     # 1 or more emails
     RufCountAcceptable := count([Answer | some Answer in RufFields; count(split(Answer, "@")) > 1]) >= 1

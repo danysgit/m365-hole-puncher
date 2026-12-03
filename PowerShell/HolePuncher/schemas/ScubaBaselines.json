@@ -2414,7 +2414,7 @@
         "rationale": "Email spoofing attempts are not inherently visible to domain owners. DMARC provides a mechanism to receive reports of spoofing attempts. Publishing an aggregate report address gives the domain owner insight into spoofing attempts.",
         "criticality": "SHALL",
         "lastModified": "June 2023",
-        "implementation": "See [MS.EXO.4.1v1 Instructions](#msexo41v1-instructions) for an overview of how to publish and check a DMARC record. Ensure the record published includes <reports@dmarc.cyber.dhs.gov>\nas one of the emails for the RUA field.",
+        "implementation": "See [MS.EXO.4.1v1 Instructions](#msexo41v1-instructions) for an overview of how to publish and check a DMARC record. Ensure the record published includes at least one aggregate report address in the RUA field.",
         "mitreMapping": [
           {
             "Name": "T1562: Impair Defenses",
@@ -2466,7 +2466,7 @@
         "rationale": "Email spoofing attempts are not inherently visible to domain owners. DMARC provides a mechanism to receive reports of spoofing attempts. Including an organization point of contact gives the organization insight into attempts to spoof their domains.",
         "criticality": "SHOULD",
         "lastModified": "June 2023",
-        "implementation": "See [MS.EXO.4.1v1 Instructions](#msexo41v1-instructions) for an overview of how to publish and check a DMARC record. Ensure the record published includes:\n- A point of contact specific to your organization in the RUA field.\n- <reports@dmarc.cyber.dhs.gov> as one of the emails in the RUA field.\n- One or more organization-defined points of contact in the RUF field.",
+        "implementation": "See [MS.EXO.4.1v1 Instructions](#msexo41v1-instructions) for an overview of how to publish and check a DMARC record. Ensure the record published includes:\n- A point of contact specific to your organization in the RUA field.\n- One or more organization-defined points of contact in the RUF field.",
         "mitreMapping": [
           {
             "Name": "T1562: Impair Defenses",

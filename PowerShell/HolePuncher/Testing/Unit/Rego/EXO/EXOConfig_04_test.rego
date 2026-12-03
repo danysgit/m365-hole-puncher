@@ -80,7 +80,7 @@ test_Rdata_Incorrect_V4 if {
         {
             "op": "add",
             "path": "rdata",
-            "value": [`v=DMARC1; p=none; mailto:reports@dmarc.cyber.dhs.gov 
+            "value": [`v=DMARC1; p=none; mailto:reports@example.com 
             mailto:jsmith@dhs.gov mailto:jsomething@dhs.gov`]
         }]
         )
@@ -96,7 +96,7 @@ test_Rdata_Incorrect_V5 if {
     SPFRecord := json.patch(SpfRecords, [{"op": "add", "path": "rdata", "value": ["spf1 "]},
                                         {"op": "add", "path": "domain", "value": "test.name"}])
     DmarcRecord1 := json.patch(DmarcRecords, [{"op": "add", "path": "rdata", "value": 
-                                                [`v=DMARC1; mailto:reports@dmarc.cyber.dhs.gov 
+                                                [`v=DMARC1; mailto:reports@example.com 
                                                 mailto:jsmith@dhs.gov mailto:jsomething@dhs.gov`]}])
 
     Output := exo.tests with input.spf_records as [SPFRecord]
@@ -189,7 +189,7 @@ test_POC_Correct_V1 if {
     DmarcRecord1 := json.patch(DmarcRecords, [{
         "op": "add", "path": "rdata",
         "value": [`v=DMARC1; p=reject; pct=100; rua=mailto:DMARC@hq.dhs.gov,
-        mailto:reports@dmarc.cyber.dhs.gov; ruf=agencyemail@hq.dhs.gov`]}])
+        mailto:reports@example.com; ruf=agencyemail@hq.dhs.gov`]}])
 
     Output := exo.tests with input.spf_records as [SPFRecord]
                         with input.dmarc_records as [DmarcRecord1]
@@ -204,7 +204,7 @@ test_POC_Correct_V2 if {
     DmarcRecord1 := json.patch(DmarcRecords, [
         {"op": "add", "path": "rdata",
         "value": [`v=DMARC1; p=reject; pct=100; rua=mailto:DMARC@hq.dhs.gov,
-        mailto:reports@dmarc.cyber.dhs.gov,
+        mailto:reports@example.com,
         mailto:test@example.com; ruf=agencyemail@hq.dhs.gov, test@test.com`]}])
 
     Output := exo.tests with input.spf_records as [SPFRecord]
@@ -213,13 +213,13 @@ test_POC_Correct_V2 if {
     TestResult("MS.EXO.4.4v1", Output, $"{PASS}. {DNSLink}", true) == true
 }
 
-# Only 1 rua
+# Only 1 rua and no ruf
 test_POC_Incorrect_V1 if {
     SPFRecord := json.patch(SpfRecords, [{"op": "add", "path": "rdata", "value": ["spf1 "]},
                                         {"op": "add", "path": "domain", "value": "test.name"}])
     DmarcRecord1 := json.patch(DmarcRecords, [
         {"op": "add", "path": "rdata",
-        "value": ["v=DMARC1; p=reject; pct=100; rua=mailto:reports@dmarc.cyber.dhs.gov"]}])
+        "value": ["v=DMARC1; p=reject; pct=100; rua=mailto:reports@example.com"]}])
 
     Output := exo.tests with input.spf_records as [SPFRecord]
                         with input.dmarc_records as [DmarcRecord1]
@@ -235,7 +235,7 @@ test_POC_Incorrect_V2 if {
     DmarcRecord1 := json.patch(DmarcRecords, [
         {"op": "add", "path": "rdata",
         "value": [`v=DMARC1; p=reject; pct=100;
-        rua=mailto:reports@dmarc.cyber.dhs.gov, test@exo.com`]}])
+        rua=mailto:reports@example.com, test@exo.com`]}])
 
     Output := exo.tests with input.spf_records as [SPFRecord]
                         with input.dmarc_records as [DmarcRecord1]
@@ -266,11 +266,11 @@ test_POC_Incorrect_V4 if {
                                         {"op": "add", "path": "domain", "value": "example.com"}])
     DmarcRecord1 := json.patch(DmarcRecords, [{"op": "add", "path": "rdata", "value":
                                                 [`v=DMARC1; p=reject; pct=100;
-                                                rua=mailto:reports@dmarc.cyber.dhs.gov,
+                                                rua=mailto:reports@example.com,
                                                 test@test.name ruf=test2@test.name`]}])
     DmarcRecord2 := json.patch(DmarcRecords, [{"op": "add", "path": "rdata", "value":
                                                 [`v=DMARC1; p=reject; pct=100;
-                                                rua=mailto:reports@dmarc.cyber.dhs.gov`]},
+                                                rua=mailto:reports@example.com`]},
                                             {"op": "add", "path": "domain", "value": "example.com"}])
 
     Output := exo.tests with input.spf_records as [SPFRecord, SPFRecord1]
@@ -280,26 +280,25 @@ test_POC_Incorrect_V4 if {
     TestResult("MS.EXO.4.4v1", Output, $"{ReportDetailStr}. {DNSLink}", false) == true
 }
 
-# 2 domains 1 fails rua # of email policy requirement
-test_POC_Incorrect_V5 if {
+# 2 domains, a single rua and a single ruf is sufficient
+test_POC_Correct_V3 if {
     SPFRecord := json.patch(SpfRecords, [{"op": "add", "path": "rdata", "value": ["spf1 "]},
                                         {"op": "add", "path": "domain", "value": "test.name"}])
     SPFRecord1 := json.patch(SpfRecords, [{"op": "add", "path": "rdata", "value": ["spf1 "]},
                                         {"op": "add", "path": "domain", "value": "example.com"}])
     DmarcRecord1 := json.patch(DmarcRecords, [{"op": "add", "path": "rdata", "value":
                                                 [`v=DMARC1; p=reject; pct=100;
-                                                rua=mailto:reports@dmarc.cyber.dhs.gov,
+                                                rua=mailto:reports@example.com,
                                                 test@test.name ruf=test2@test.name`]}])
     DmarcRecord2 := json.patch(DmarcRecords, [{"op": "add", "path": "rdata", "value":
                                                 [`v=DMARC1; p=reject; pct=100;
-                                                rua=mailto:reports@dmarc.cyber.dhs.gov; ruf=test@exo.com`]},
+                                                rua=mailto:reports@example.com; ruf=test@exo.com`]},
                                             {"op": "add", "path": "domain", "value": "example.com"}])
 
     Output := exo.tests with input.spf_records as [SPFRecord, SPFRecord1]
                         with input.dmarc_records as [DmarcRecord1, DmarcRecord2]
 
-    ReportDetailStr := "1 domain(s) found in violation: example.com"
-    TestResult("MS.EXO.4.4v1", Output, $"{ReportDetailStr}. {DNSLink}", false) == true
+    TestResult("MS.EXO.4.4v1", Output, $"{PASS}. {DNSLink}", true) == true
 }
 
 # 2 domains 1 domain failed DNS query. Empty rdata
@@ -310,7 +309,7 @@ test_POC_Incorrect_V6 if {
                                         {"op": "add", "path": "domain", "value": "example.com"}])
     DmarcRecord1 := json.patch(DmarcRecords, [{"op": "add", "path": "rdata", "value":
                                                 [`v=DMARC1; p=reject; pct=100;
-                                                rua=mailto:reports@dmarc.cyber.dhs.gov,
+                                                rua=mailto:reports@example.com,
                                                 test@test.name ruf=test2@test.name`]}])
     DmarcRecord2 := json.patch(DmarcRecords, [{"op": "add", "path": "rdata", "value": []},
                                         {"op": "add", "path": "domain", "value": "example.com"}])

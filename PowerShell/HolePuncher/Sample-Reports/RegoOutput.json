@@ -1074,7 +1074,7 @@
                        ],
         "Criticality":  "Should",
         "PolicyId":  "MS.EXO.3.1v1",
-        "ReportDetails":  "1 agency domain(s) found in violation: tqhjy.onmicrosoft.com. \u003ca href=\"#dns-logs\"\u003eView DNS logs\u003c/a\u003e for more details.",
+        "ReportDetails":  "1 domain(s) found in violation: tqhjy.onmicrosoft.com. \u003ca href=\"#dns-logs\"\u003eView DNS logs\u003c/a\u003e for more details.",
         "RequirementMet":  false
     },
     {

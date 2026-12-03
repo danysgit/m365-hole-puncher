@@ -93,7 +93,7 @@ test_Enabled_Incorrect if {
                         with input.dkim_records as [DkimRecords]
 
 
-    ReportDetailString := "1 agency domain(s) found in violation: test.name"
+    ReportDetailString := "1 domain(s) found in violation: test.name"
     TestResult("MS.EXO.3.1v1", Output, $"{ReportDetailString}. {DNSLink}", false) == true
 }
 
@@ -106,7 +106,7 @@ test_Rdata_Incorrect_V1 if {
                         with input.dkim_config as [DkimConfig]
                         with input.dkim_records as [DkimRecord1]
 
-    ReportDetailString := "1 agency domain(s) found in violation: test.name"
+    ReportDetailString := "1 domain(s) found in violation: test.name"
     TestResult("MS.EXO.3.1v1", Output, $"{ReportDetailString}. {DNSLink}", false) == true
 }
 
@@ -119,7 +119,7 @@ test_Rdata_Incorrect_V2 if {
                         with input.dkim_config as [DkimConfig]
                         with input.dkim_records as [DkimRecord1]
 
-    ReportDetailString := "1 agency domain(s) found in violation: test.name"
+    ReportDetailString := "1 domain(s) found in violation: test.name"
     TestResult("MS.EXO.3.1v1", Output, $"{ReportDetailString}. {DNSLink}", false) == true
 }
 
@@ -137,7 +137,7 @@ test_Enabled_Incorrect_V3 if {
                         with input.dkim_records as [DkimRecords, DkimRecord1]
 
 
-    ReportDetailString := "1 agency domain(s) found in violation: test2.name"
+    ReportDetailString := "1 domain(s) found in violation: test2.name"
     TestResult("MS.EXO.3.1v1", Output, $"{ReportDetailString}. {DNSLink}", false) == true
 }
 
@@ -156,7 +156,7 @@ test_Enabled_Incorrect_V4 if {
                         with input.dkim_config as [DkimConfig, DkimConfig1]
                         with input.dkim_records as [DkimRecords, DkimRecord1]
 
-    ReportDetailString := "1 agency domain(s) found in violation: example.onmicrosoft.com"
+    ReportDetailString := "1 domain(s) found in violation: example.onmicrosoft.com"
     TestResult("MS.EXO.3.1v1", Output, $"{ReportDetailString}. {DNSLink}", false) == true
 }
 #--

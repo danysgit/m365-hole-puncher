@@ -2661,7 +2661,7 @@
                        ],
         "Criticality":  "Shall",
         "PolicyId":  "MS.EXO.4.1v1",
-        "ReportDetails":  "2 of 4 agency domain(s) found in violation: agency.mail.onmicrosoft.com, agency.onmicrosoft.com",
+        "ReportDetails":  "2 of 4 domain(s) found in violation: agency.mail.onmicrosoft.com, agency.onmicrosoft.com",
         "RequirementMet":  false
     },
     {
@@ -2765,7 +2765,7 @@
                        ],
         "Criticality":  "Shall",
         "PolicyId":  "MS.EXO.4.2v1",
-        "ReportDetails":  "2 of 4 agency domain(s) found in violation: agency.mail.onmicrosoft.com, agency.onmicrosoft.com",
+        "ReportDetails":  "2 of 4 domain(s) found in violation: agency.mail.onmicrosoft.com, agency.onmicrosoft.com",
         "RequirementMet":  false
     },
     {
@@ -2869,7 +2869,7 @@
                        ],
         "Criticality":  "Shall",
         "PolicyId":  "MS.EXO.4.3v1",
-        "ReportDetails":  "3 of 4 agency domain(s) found in violation: agency.mail.onmicrosoft.com, agency.onmicrosoft.com, agency.org",
+        "ReportDetails":  "3 of 4 domain(s) found in violation: agency.mail.onmicrosoft.com, agency.onmicrosoft.com, agency.org",
         "RequirementMet":  false
     },
     {
@@ -2973,7 +2973,7 @@
                        ],
         "Criticality":  "Should",
         "PolicyId":  "MS.EXO.4.4v1",
-        "ReportDetails":  "3 of 4 agency domain(s) found in violation: agency.mail.onmicrosoft.com, agency.onmicrosoft.com, agency.org",
+        "ReportDetails":  "3 of 4 domain(s) found in violation: agency.mail.onmicrosoft.com, agency.onmicrosoft.com, agency.org",
         "RequirementMet":  false
     },
     {

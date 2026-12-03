@@ -872,13 +872,13 @@
                                          "Requirement":  "DKIM SHOULD be enabled for all domains.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/exo.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/docs/configuration/parameters.md#preferreddnsresolvers' target='_blank' class='indicator indicator-configurable' title='Configurable'>Configurable</a></div>",
                                          "Result":  "Warning",
                                          "Criticality":  "Should",
-                                         "Details":  "1 agency domain(s) found in violation: tqhjy.onmicrosoft.com. View DNS logs, #dns-logs for more details.",
+                                         "Details":  "1 domain(s) found in violation: tqhjy.onmicrosoft.com. View DNS logs, #dns-logs for more details.",
                                          "OmittedEvaluationResult":  "N/A",
                                          "OmittedEvaluationDetails":  "N/A",
                                          "IncorrectResult":  "N/A",
                                          "IncorrectResultDetails":  "N/A",
                                          "OriginalResult":  "Warning",
-                                         "OriginalDetails":  "1 agency domain(s) found in violation: tqhjy.onmicrosoft.com. <a href=\"#dns-logs\">View DNS logs</a> for more details.",
+                                         "OriginalDetails":  "1 domain(s) found in violation: tqhjy.onmicrosoft.com. <a href=\"#dns-logs\">View DNS logs</a> for more details.",
                                          "Comments":  [
 
                                                       ],

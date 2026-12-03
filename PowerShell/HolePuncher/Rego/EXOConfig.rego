@@ -214,7 +214,7 @@ tests contains {
     ],
     "ActualValue": [input.dkim_records, input.dkim_config],
     "ReportDetails": concat(". ", [
-        ReportDetailsArray(Status, DomainsWithoutDkim, "agency domain(s) found in violation:"),
+        ReportDetailsArray(Status, DomainsWithoutDkim, "domain(s) found in violation:"),
         DNSLink
     ]),
     "RequirementMet": Status
@@ -254,7 +254,7 @@ tests contains {
     ],
     "ActualValue": input.dmarc_records,
     "ReportDetails": concat(". ", [
-        ReportDetailsArray(Status, DomainsWithoutDmarc, "agency domain(s) found in violation:"),
+        ReportDetailsArray(Status, DomainsWithoutDmarc, "domain(s) found in violation:"),
         DNSLink
     ]),
     "RequirementMet": Status
@@ -285,7 +285,7 @@ tests contains {
     ],
     "ActualValue": input.dmarc_records,
     "ReportDetails": concat(". ", [
-        ReportDetailsArray(Status, DomainsWithoutPreject, "agency domain(s) found in violation:"),
+        ReportDetailsArray(Status, DomainsWithoutPreject, "domain(s) found in violation:"),
         DNSLink
     ]),
     "RequirementMet": Status
@@ -327,7 +327,7 @@ tests contains {
     ],
     "ActualValue": input.dmarc_records,
     "ReportDetails": concat(". ", [
-        ReportDetailsArray(Status, DomainsWithoutDHSContact, "agency domain(s) found in violation:"),
+        ReportDetailsArray(Status, DomainsWithoutDHSContact, "domain(s) found in violation:"),
         DNSLink
     ]),    "RequirementMet": Status
 } if {
@@ -384,7 +384,7 @@ tests contains {
     ],
     "ActualValue": input.dmarc_records,
     "ReportDetails": concat(". ", [
-        ReportDetailsArray(Status, DomainsWithoutAgencyContact, "agency domain(s) found in violation:"),
+        ReportDetailsArray(Status, DomainsWithoutAgencyContact, "domain(s) found in violation:"),
         DNSLink
     ]),    "RequirementMet": Status
 } if {

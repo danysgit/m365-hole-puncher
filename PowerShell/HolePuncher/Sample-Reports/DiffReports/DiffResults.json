@@ -854,7 +854,7 @@
                                  "Classification":  "Unchanged",
                                  "CriticalityBefore":  "Should",
                                  "CriticalityAfter":  "Should",
-                                 "DetailsAfter":  "1 agency domain(s) found in violation: tqhjy.onmicrosoft.com. View DNS logs, #dns-logs for more details."
+                                 "DetailsAfter":  "1 domain(s) found in violation: tqhjy.onmicrosoft.com. View DNS logs, #dns-logs for more details."
                              },
                              {
                                  "Control ID (Before)":  "MS.EXO.4.1v1",

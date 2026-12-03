@@ -26,7 +26,7 @@ test_Rdata_Incorrect_V1 if {
     Output := exo.tests with input.spf_records as [SPFRecord]
                         with input.dmarc_records as [DmarcRecord1]
 
-    ReportDetailStr := "1 agency domain(s) found in violation: test.name"
+    ReportDetailStr := "1 domain(s) found in violation: test.name"
     TestResult("MS.EXO.4.1v1", Output, $"{ReportDetailStr}. {DNSLink}", false) == true
 }
 
@@ -38,7 +38,7 @@ test_Rdata_Incorrect_V2 if {
     Output := exo.tests with input.spf_records as [SPFRecord]
                         with input.dmarc_records as [DmarcRecord1]
 
-    ReportDetailStr := "1 agency domain(s) found in violation: test.name"
+    ReportDetailStr := "1 domain(s) found in violation: test.name"
     TestResult("MS.EXO.4.1v1", Output, $"{ReportDetailStr}. {DNSLink}", false) == true
 }
 
@@ -55,7 +55,7 @@ test_Rdata_Incorrect_V3 if {
                         with input.dmarc_records as [DmarcRecords, DmarcRecord1]
 
 
-    ReportDetailStr := "1 agency domain(s) found in violation: bad.name"
+    ReportDetailStr := "1 domain(s) found in violation: bad.name"
     TestResult("MS.EXO.4.1v1", Output, $"{ReportDetailStr}. {DNSLink}", false) == true
 }
 #--
@@ -88,7 +88,7 @@ test_Rdata_Incorrect_V4 if {
     Output := exo.tests with input.spf_records as [SPFRecord]
                         with input.dmarc_records as [DmarcRecord1]
 
-    ReportDetailStr := "1 agency domain(s) found in violation: test.name"
+    ReportDetailStr := "1 domain(s) found in violation: test.name"
     TestResult("MS.EXO.4.2v1", Output, $"{ReportDetailStr}. {DNSLink}", false) == true
 }
 
@@ -102,7 +102,7 @@ test_Rdata_Incorrect_V5 if {
     Output := exo.tests with input.spf_records as [SPFRecord]
                         with input.dmarc_records as [DmarcRecord1]
 
-    ReportDetailStr := "1 agency domain(s) found in violation: test.name"
+    ReportDetailStr := "1 domain(s) found in violation: test.name"
     TestResult("MS.EXO.4.2v1", Output, $"{ReportDetailStr}. {DNSLink}", false) == true
 }
 #--
@@ -131,7 +131,7 @@ test_DMARCReport_Incorrect_V1 if {
     Output := exo.tests with input.spf_records as [SPFRecord]
                         with input.dmarc_records as [DmarcRecord1]
 
-    ReportDetailStr := "1 agency domain(s) found in violation: test.name"
+    ReportDetailStr := "1 domain(s) found in violation: test.name"
     TestResult("MS.EXO.4.3v1", Output, $"{ReportDetailStr}. {DNSLink}", false) == true
 }
 
@@ -145,7 +145,7 @@ test_DMARCReport_Incorrect_V2 if {
     Output := exo.tests with input.spf_records as [SPFRecord]
                         with input.dmarc_records as [DmarcRecord1]
 
-    ReportDetailStr := "1 agency domain(s) found in violation: test.name"
+    ReportDetailStr := "1 domain(s) found in violation: test.name"
     TestResult("MS.EXO.4.3v1", Output, $"{ReportDetailStr}. {DNSLink}", false) == true
 }
 
@@ -158,7 +158,7 @@ test_DMARCReport_Incorrect_V3 if {
     Output := exo.tests with input.spf_records as [SPFRecord]
                         with input.dmarc_records as [DmarcRecord1]
 
-    ReportDetailStr := "1 agency domain(s) found in violation: test.name"
+    ReportDetailStr := "1 domain(s) found in violation: test.name"
     TestResult("MS.EXO.4.3v1", Output, $"{ReportDetailStr}. {DNSLink}", false) == true
 }
 #--
@@ -209,7 +209,7 @@ test_POC_Incorrect_V1 if {
     Output := exo.tests with input.spf_records as [SPFRecord]
                         with input.dmarc_records as [DmarcRecord1]
 
-    ReportDetailStr := "1 agency domain(s) found in violation: test.name"
+    ReportDetailStr := "1 domain(s) found in violation: test.name"
     TestResult("MS.EXO.4.4v1", Output, $"{ReportDetailStr}. {DNSLink}", false) == true
 }
 
@@ -225,7 +225,7 @@ test_POC_Incorrect_V2 if {
     Output := exo.tests with input.spf_records as [SPFRecord]
                         with input.dmarc_records as [DmarcRecord1]
 
-    ReportDetailStr := "1 agency domain(s) found in violation: test.name"
+    ReportDetailStr := "1 domain(s) found in violation: test.name"
     TestResult("MS.EXO.4.4v1", Output, $"{ReportDetailStr}. {DNSLink}", false) == true
 }
 
@@ -239,7 +239,7 @@ test_POC_Incorrect_V3 if {
     Output := exo.tests with input.spf_records as [SPFRecord]
                         with input.dmarc_records as [DmarcRecord1]
 
-    ReportDetailStr := "1 agency domain(s) found in violation: test.name"
+    ReportDetailStr := "1 domain(s) found in violation: test.name"
     TestResult("MS.EXO.4.4v1", Output, $"{ReportDetailStr}. {DNSLink}", false) == true
 }
 
@@ -261,7 +261,7 @@ test_POC_Incorrect_V4 if {
     Output := exo.tests with input.spf_records as [SPFRecord, SPFRecord1]
                         with input.dmarc_records as [DmarcRecord1, DmarcRecord2]
 
-    ReportDetailStr := "1 agency domain(s) found in violation: example.com"
+    ReportDetailStr := "1 domain(s) found in violation: example.com"
     TestResult("MS.EXO.4.4v1", Output, $"{ReportDetailStr}. {DNSLink}", false) == true
 }
 
@@ -283,7 +283,7 @@ test_POC_Incorrect_V5 if {
     Output := exo.tests with input.spf_records as [SPFRecord, SPFRecord1]
                         with input.dmarc_records as [DmarcRecord1, DmarcRecord2]
 
-    ReportDetailStr := "1 agency domain(s) found in violation: example.com"
+    ReportDetailStr := "1 domain(s) found in violation: example.com"
     TestResult("MS.EXO.4.4v1", Output, $"{ReportDetailStr}. {DNSLink}", false) == true
 }
 
@@ -303,7 +303,7 @@ test_POC_Incorrect_V6 if {
     Output := exo.tests with input.spf_records as [SPFRecord, SPFRecord1]
                         with input.dmarc_records as [DmarcRecord1, DmarcRecord2]
 
-    ReportDetailStr := "1 agency domain(s) found in violation: example.com"
+    ReportDetailStr := "1 domain(s) found in violation: example.com"
     TestResult("MS.EXO.4.4v1", Output, $"{ReportDetailStr}. {DNSLink}", false) == true
 }
 #--

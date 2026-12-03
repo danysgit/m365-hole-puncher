@@ -42,6 +42,3 @@ AppPolicies := {
     "PrivateCatalogAppsType": "AllowedAppList"
 }
 
-ScubaConfig := {
-    "M365Environment": "commercial"
-}

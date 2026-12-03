@@ -2017,42 +2017,11 @@ AIAgentsNeedsConfigUpdate contains {
     eval.status == "near_miss"
 }
 
-default AAD_9_1_Not_Applicable_Due_To_Environment := false
-
-# Returns true if the M365 Environment used by the tenant does not support AI Agents
-AAD_9_1_Not_Applicable_Due_To_Environment  := true if {
-    # Check for an environment the feature is not available in
-    input.scuba_config.M365Environment in {"gcchigh", "dod"}
-    # Only N/A if no valid policies are found, future proofing in case the feature becomes available
-    Count(AIAgents) == 0
-    # Only N/A if the tenant does have the required license, otherwise results in a license error
-    Count(Aad2P2Licenses) > 0
-}
-
-# First test is for N/A case
-tests contains {
-    "PolicyId": PolicyId,
-    "Criticality": "Shall/Not-Implemented",
-    "Commandlet": ["Get-MgBetaIdentityConditionalAccessPolicy"],
-    "ActualValue": [],
-    "ReportDetails": CheckedSkippedDetails(PolicyId, Reason),
-    "RequirementMet": false
-} if {
-    PolicyId := "MS.AAD.9.1v1"
-    Reason := concat(" ", [
-    "This policy is not applicable to GCC High or DOD environments because the feature",
-    "is not yet available. See %v for more info"
-    ])
-    AAD_9_1_Not_Applicable_Due_To_Environment == true
-}
-
 default AAD_9_1_Not_Applicable_Due_To_License := false
 
 # Returns true if the tenant has no license that provides AI agent conditional access
 # (Microsoft Agent 365 or Microsoft 365 E7), so the policy cannot be implemented.
 AAD_9_1_Not_Applicable_Due_To_License := true if {
-    # GCC High and DoD are reported by the environment check above
-    not input.scuba_config.M365Environment in {"gcchigh", "dod"}
     # Only N/A if no valid policies are found, future proofing in case a policy exists anyway
     Count(AIAgents) == 0
     # Only N/A if the license data was collected and shows no agent license
@@ -2090,7 +2059,6 @@ tests contains {
     "NearMisses": AIAgentsNeedsConfigUpdate,
     "RequirementMet": Status
 } if {
-    AAD_9_1_Not_Applicable_Due_To_Environment == false
     AAD_9_1_Not_Applicable_Due_To_License == false
     NearMissReportDetails := CapNearMissDetails(
         AIAgents,

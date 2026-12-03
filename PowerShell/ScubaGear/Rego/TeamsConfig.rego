@@ -2,7 +2,6 @@ package teams
 import rego.v1
 import data.utils.report.ReportDetailsBoolean
 import data.utils.report.ReportDetailsArray
-import data.utils.report.CheckedSkippedDetails
 import data.utils.key.FilterArray
 import data.utils.key.FAIL
 import data.utils.key.PASS
@@ -305,22 +304,6 @@ tests contains {
 # MS.TEAMS.2.2v2
 #--
 
-# GCC/GCC High/DoD environments: Not applicable
-tests contains {
-    "PolicyId": "MS.TEAMS.2.2v2",
-    "Criticality": "Shall",
-    "Commandlet": ["Get-TeamsTenantFederationConfigurationRest"],
-    "ActualValue": {
-        "FederationConfiguration": FederationConfiguration,
-        "IsUSGovTenantRegion": IsUSGovTenantRegion
-    },
-    "ReportDetails": CheckedSkippedDetails("MS.TEAMS.2.2v2", Reason),
-    "RequirementMet": true
-} if {
-    Reason := "This policy is not applicable to GCC, GCC High, or DOD environments. See %v for more info"
-    IsUSGovTenantRegion
-}
-
 # There are two relevant settings:
 #    - AllowTeamsConsumer: Is contact to or from unmanaged users allowed at all?
 #    - AllowTeamsConsumerInbound: Are unamanged users able to initiate contact?
@@ -351,13 +334,11 @@ tests contains {
     "Criticality": "Shall",
     "Commandlet": ["Get-TeamsTenantFederationConfigurationRest"],
     "ActualValue": {
-        "FederationConfiguration": FederationConfiguration,
-        "IsUSGovTenantRegion": IsUSGovTenantRegion
+        "FederationConfiguration": FederationConfiguration
     },
     "ReportDetails": ReportDetailsArray(Status, FederationConfiguration, String),
     "RequirementMet": Status
 } if {
-    not IsUSGovTenantRegion
     String := "Configuration allowed unmanaged users to initiate contact with internal user across domains:"
     Status := count(FederationConfiguration) == 0
 }
@@ -366,22 +347,6 @@ tests contains {
 #
 # MS.TEAMS.2.3v2
 #--
-
-# GCC/GCC High/DoD environments: Not applicable
-tests contains {
-    "PolicyId": "MS.TEAMS.2.3v2",
-    "Criticality": "Should",
-    "Commandlet": ["Get-TeamsTenantFederationConfigurationRest"],
-    "ActualValue": {
-        "InternalCannotEnable": InternalCannotEnable,
-        "IsUSGovTenantRegion": IsUSGovTenantRegion
-    },
-    "ReportDetails": CheckedSkippedDetails("MS.TEAMS.2.3v2", Reason),
-    "RequirementMet": true
-} if {
-    Reason := "This policy is not applicable to GCC, GCC High, or DOD environments. See %v for more info"
-    IsUSGovTenantRegion
-}
 
 # Iterate through all meeting policies. For each, check if AllowTeamsConsumer
 # is true. If so, save the policy Identity to the InternalCannotEnable list.
@@ -396,13 +361,11 @@ tests contains {
     "Criticality": "Should",
     "Commandlet": ["Get-TeamsTenantFederationConfigurationRest"],
     "ActualValue": {
-        "InternalCannotEnable": InternalCannotEnable,
-        "IsUSGovTenantRegion": IsUSGovTenantRegion
+        "InternalCannotEnable": InternalCannotEnable
     },
     "ReportDetails": ReportDetailsArray(Status, InternalCannotEnable, String),
     "RequirementMet": Status
 } if {
-    not IsUSGovTenantRegion
     String := "Internal users are enabled to initiate contact with unmanaged users across domains:"
     Status := count(InternalCannotEnable) == 0
 }
@@ -423,27 +386,6 @@ ConfigsAllowingEmail contains Policy.Identity if {
     Policy.AllowEmailIntoChannel == true
 }
 
-default IsUSGovTenantRegion := false
-IsUSGovTenantRegion := true if {
-    input.scuba_config.M365Environment in {"gcc", "gcchigh", "dod"}
-}
-
-# GCC/GCC High/DoD environments: Not applicable
-tests contains {
-    "PolicyId": "MS.TEAMS.4.1v1",
-    "Criticality": "Shall",
-    "Commandlet": ["Get-TeamsClientConfigurationRest"],
-    "ActualValue": {
-        "ClientConfig": input.client_configuration,
-        "IsUSGovTenantRegion": IsUSGovTenantRegion
-    },
-    "ReportDetails": CheckedSkippedDetails("MS.TEAMS.4.1v1", Reason),
-    "RequirementMet": true
-} if {
-    Reason := "This policy is not applicable to GCC, GCC High, or DOD environments. See %v for more info"
-    IsUSGovTenantRegion
-}
-
 # Create descriptive report string based on what passed variables equal
 ReportDetails4_1(true) := PASS
 
@@ -455,13 +397,11 @@ tests contains {
     "Criticality": "Shall",
     "Commandlet": ["Get-TeamsClientConfigurationRest"],
     "ActualValue": {
-        "ClientConfig": input.client_configuration,
-        "IsUSGovTenantRegion": IsUSGovTenantRegion
+        "ClientConfig": input.client_configuration
     },
     "ReportDetails": ReportDetails4_1(IsEnabled),
     "RequirementMet": IsEnabled
 } if {
-    not IsUSGovTenantRegion
     IsEnabled := count(ConfigsAllowingEmail) == 0
 }
 

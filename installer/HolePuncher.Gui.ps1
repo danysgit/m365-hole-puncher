@@ -164,7 +164,7 @@ $State = @{
     Page = 1; ChecksOk = $false; Running = $false; Finished = $false
     PS = $null; Runspace = $null; Async = $null; Timer = $null
     Counts = @{ Info = 0; Warn = 0; Err = 0; Prog = 0 }
-    ReportPath = $null; OutPath = $null; RunStart = $null; WarnList = New-Object System.Collections.Generic.List[string]
+    ReportPath = $null; OutPath = $null; RunStart = $null; PreExisting = @(); WarnList = New-Object System.Collections.Generic.List[string]
 }
 $ui.OutPathBox.Text = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Hole Puncher Reports'
 $ProductChecks = @{}
@@ -249,9 +249,12 @@ function Complete-Run {
     $ui.Progress.IsIndeterminate = $false
 
     # Find the report this run produced
-    $report = Get-ChildItem -Path $State.OutPath -Directory -Filter 'M365BaselineConformance*' -ErrorAction SilentlyContinue |
-        Where-Object { $_.LastWriteTime -ge $State.RunStart.AddMinutes(-1) } | Sort-Object LastWriteTime -Descending |
-        ForEach-Object { Get-ChildItem $_.FullName -Filter '*.html' -File | Where-Object Name -like 'BaselineReports*' | Select-Object -First 1 } |
+    # Only report folders that did not exist before this run started count as this run's output
+    # (a run whose products all fail sign-in produces no report; never open an older one).
+    # -LiteralPath so output folders such as "Tenant [Prod]" are not treated as wildcards.
+    $report = Get-ChildItem -LiteralPath $State.OutPath -Directory -Filter 'M365BaselineConformance*' -ErrorAction SilentlyContinue |
+        Where-Object { $State.PreExisting -notcontains $_.FullName } | Sort-Object LastWriteTime -Descending |
+        ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -Filter '*.html' -File | Where-Object Name -like 'BaselineReports*' | Select-Object -First 1 } |
         Select-Object -First 1
 
     if ($report -and -not $failed) {
@@ -285,6 +288,7 @@ function Start-Run {
     $ui.NextBtn.IsEnabled = $false; $ui.BackBtn.IsEnabled = $false
     $State.Counts = @{ Info = 0; Warn = 0; Err = 0; Prog = 0 }; $State.WarnList.Clear()
     $State.RunStart = Get-Date; $State.Running = $true
+    $State.PreExisting = @(Get-ChildItem -LiteralPath $State.OutPath -Directory -Filter 'M365BaselineConformance*' -ErrorAction SilentlyContinue | ForEach-Object FullName)
     Add-Log "Products: $($codes -join ', ')"; Add-Log "Output: $($State.OutPath)"
 
     $rs = [runspacefactory]::CreateRunspace(); $rs.ApartmentState = 'STA'; $rs.ThreadOptions = 'ReuseThread'; $rs.Open()

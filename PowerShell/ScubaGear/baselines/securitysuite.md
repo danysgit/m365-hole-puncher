@@ -14,28 +14,27 @@ policies across products, and simplify implementation. By moving away from produ
 baselines, Security Suite reduces confusion, offers greater implementation flexibility, and provides
 a clearer, more consistent architecture for organizations across their M365 environment. This
 Security Suite secure configuration baseline (SCB) enumerates a set of required security functions
-agencies should configure, be it through Defender and Purview or third-party tools of their choice.
-If an agency elects to use Defender and Purview, they should follow the implementation guidance
+organizations should configure, be it through Defender and Purview or third-party tools of their choice.
+If an organization elects to use Defender and Purview, they should follow the implementation guidance
 included with this baseline. Regardless of whether Defender and Purview are used, the policies in
 this baseline are applicable to all M365 users.
 
-The Cybersecurity and Infrastructure Security Agency's (CISA) Secure Cloud Business Applications (SCuBA) project provides guidance and capabilities to secure federal civilian executive branch (FCEB) agencies' cloud business application environments and protect federal information that is created, accessed, shared, and stored in those environments.
+The Secure Cloud Business Applications (SCuBA) Secure Configuration Baselines (SCBs) provide guidance and capabilities to secure cloud business application environments and protect the information that is created, accessed, shared, and stored in those environments.
 
-The CISA SCuBA SCBs for M365 help secure federal information assets stored within M365 cloud business application environments through consistent, effective, and manageable security configurations. CISA created baselines tailored to the federal government’s threats and risk tolerance with the knowledge that every organization has different threat models and risk tolerance. While use of these baselines will be mandatory for civilian federal government agencies, organizations outside of the federal government may also find these baselines to be useful references to help reduce risks.
+These SCBs for M365 help secure information assets stored within M365 cloud business application environments through consistent, effective, and manageable security configurations. Every organization has different threat models and risk tolerance, so these baselines are intended as a reference to help reduce risk and should be adapted to each organization's needs.
 
-For non-federal users, the information in this document is being provided "as is" for INFORMATIONAL PURPOSES ONLY. CISA does not endorse any commercial product or service, including any subjects of analysis. Any reference to specific commercial entities or commercial products, processes, or services by service mark, trademark, manufacturer, or otherwise, does not constitute or imply endorsement, recommendation, or favoritism by CISA. Without limiting the generality of the foregoing, some controls and settings are not available in all products. CISA has no control over vendor changes to products offerings or features. Accordingly, these SCuBA SCBs for M365 may not be applicable to the products available to you. This document does not address, ensure compliance with, or supersede any law, regulation, or other authority. Entities are responsible for complying with any recordkeeping, privacy, and other laws that may apply to the use of technology. This document is not intended to, and does not, create any right or benefit for anyone against the United States, its departments, agencies, or entities, its officers, employees, or agents, or any other person.
+The information in this document is provided "as is" for INFORMATIONAL PURPOSES ONLY. Any reference to specific commercial entities or commercial products, processes, or services by service mark, trademark, manufacturer, or otherwise, does not constitute or imply endorsement, recommendation, or favoritism. Without limiting the generality of the foregoing, some controls and settings are not available in all products, and vendors may change their product offerings or features. Accordingly, these SCBs for M365 may not be applicable to the products available to you. This document does not address, ensure compliance with, or supersede any law, regulation, or other authority. Entities are responsible for complying with any recordkeeping, privacy, and other laws that may apply to the use of technology.
 
 
 
-> This document is marked TLP:CLEAR. Recipients may share this information without restriction. Information is subject to standard copyright rules. For more information on the Traffic Light Protocol, see https://www.cisa.gov/tlp.
 
 ## License Compliance and Copyright
-Portions of this document are adapted from documents in Microsoft's [M365](https://github.com/MicrosoftDocs/microsoft-365-docs/blob/public/LICENSE) and [Azure](https://github.com/MicrosoftDocs/azure-docs/blob/main/LICENSE) GitHub repositories. The respective documents are subject to copyright and are adapted under the terms of the Creative Commons Attribution 4.0 International license. Sources are linked throughout this document. The United States government has adapted selections of these documents to develop innovative and scalable configuration standards to strengthen the security of widely used cloud-based software services.
+Portions of this document are adapted from documents in Microsoft's [M365](https://github.com/MicrosoftDocs/microsoft-365-docs/blob/public/LICENSE) and [Azure](https://github.com/MicrosoftDocs/azure-docs/blob/main/LICENSE) GitHub repositories. The respective documents are subject to copyright and are adapted under the terms of the Creative Commons Attribution 4.0 International license. Sources are linked throughout this document.
 
 ## Assumptions
-The agency has identified a set of user accounts that are considered sensitive accounts. See [Key Terminology](#key-terminology) for a detailed description of sensitive accounts.
+The organization has identified a set of user accounts that are considered sensitive accounts. See [Key Terminology](#key-terminology) for a detailed description of sensitive accounts.
 
-The **License Requirements** sections of this document assume the organization is using an [M365 E3](https://www.microsoft.com/en-us/microsoft-365/compare-microsoft-365-enterprise-plans) or [G3](https://www.microsoft.com/en-us/microsoft-365/government) license level at a minimum. Therefore, only licenses not included in E3/G3 are listed.
+The **License Requirements** sections of this document assume the organization is using an [M365 E3](https://www.microsoft.com/en-us/microsoft-365/compare-microsoft-365-enterprise-plans) license level at a minimum. Therefore, only licenses not included in E3 are listed.
 
 ## Key Terminology
 The key words "MUST," "MUST NOT," "REQUIRED," "SHALL," "SHALL NOT," "SHOULD," "SHOULD NOT," "RECOMMENDED," "MAY," and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://datatracker.ietf.org/doc/html/rfc2119).
@@ -64,7 +63,6 @@ One simple method of meeting many requirements of this baseline is to add users
 to the standard or strict preset policies, though some organizations may require
 the flexibility afforded by custom policies.
 
-**BOD 25-01 Requirement**: This indicator means that the policy is required under [CISA BOD 25-01](https://www.cisa.gov/news-events/directives/bod-25-01-implementing-secure-practices-cloud-services).
 
 **Automated Check**: This indicator means that the policy can be automatically checked via ScubaGear. See the [Quick Start Guide](../../../README.md#quick-start-guide) for help getting started.
 
@@ -97,7 +95,6 @@ action is needed to enable it for other products.
 #### MS.SECURITYSUITE.1.1v1
 Emails with click-to-run file attachments SHALL be blocked including, at a minimum, .exe, .cmd, and .vbe files.
 
-[![BOD 25-01 Requirement](https://img.shields.io/badge/BOD_25--01_Requirement-C41230)](https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services)
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 
 <!--Policy: MS.SECURITYSUITE.1.1v1; Criticality: SHALL -->
@@ -107,7 +104,6 @@ than email. The dangers of allowing high risk file types to be sent over email o
 any potential benefits. Filtering email attachments based on file types can
 prevent the spread of malware distributed via click-to-run email attachments.
 - _Last modified:_ March 2026
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ SI-3
 - _MITRE ATT&CK TTP Mapping:_
   - [T1566: Phishing](https://attack.mitre.org/techniques/T1566/)
     - [T1566.001: Spearphishing Attachment](https://attack.mitre.org/techniques/T1566/001/)
@@ -115,13 +111,11 @@ prevent the spread of malware distributed via click-to-run email attachments.
 #### MS.SECURITYSUITE.1.2v1
 Email scanning SHALL be capable of reviewing emails after delivery.
 
-[![BOD 25-01 Requirement](https://img.shields.io/badge/BOD_25--01_Requirement-C41230)](https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services)
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 
 <!--Policy: MS.SECURITYSUITE.1.2v1; Criticality: SHALL -->
 - _Rationale:_ As known malware signatures are updated, it is possible for an email to be retroactively identified as containing malware after delivery. By scanning emails, the number of malware-infected in users' mailboxes can be reduced.
 - _Last modified:_ March 2026
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ SI-3
 - _MITRE ATT&CK TTP Mapping:_
   - [T1566: Phishing](https://attack.mitre.org/techniques/T1566/)
     - [T1566.001: Spearphishing Attachment](https://attack.mitre.org/techniques/T1566/001/)
@@ -129,7 +123,6 @@ Email scanning SHALL be capable of reviewing emails after delivery.
 #### MS.SECURITYSUITE.1.3v1
 Emails identified as containing malware SHALL be quarantined or dropped.
 
-[![BOD 25-01 Requirement](https://img.shields.io/badge/BOD_25--01_Requirement-C41230)](https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services)
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 
 <!--Policy: MS.SECURITYSUITE.1.3v1; Criticality: SHALL -->
@@ -137,7 +130,6 @@ Emails identified as containing malware SHALL be quarantined or dropped.
 Preventing emails with known malware from reaching user mailboxes helps ensure
 users cannot interact with those emails.
 - _Last modified:_ March 2026
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ SI-3
 - _MITRE ATT&CK TTP Mapping:_
   - [T1566: Phishing](https://attack.mitre.org/techniques/T1566/)
     - [T1566.001: Spearphishing Attachment](https://attack.mitre.org/techniques/T1566/001/)
@@ -152,7 +144,6 @@ SharePoint, OneDrive, and Teams message attachments SHOULD be scanned for malwar
 <!--Policy: MS.SECURITYSUITE.1.4v1; Criticality: SHOULD -->
 - _Rationale:_ Files shared through Teams or hosted on SharePoint/OneDrive can be used as a mechanism for delivering malware. In many cases, malware can be detected through scanning, reducing the risk for end users.
 - _Last modified:_ March 2026
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ SI-3
 - _MITRE ATT&CK TTP Mapping:_
   - [T1566: Phishing](https://attack.mitre.org/techniques/T1566/)
     - [T1566.001: Spearphishing Attachment](https://attack.mitre.org/techniques/T1566/001/)
@@ -275,7 +266,7 @@ need to be taken even if the standard or strict policies are used.
 
 ## 2. Impersonation Protection
 Impersonation protection checks incoming emails to see if the sender
-address is similar to the users or domains on an agency-defined list. If
+address is similar to the users or domains on an organization-defined list. If
 the sender address is significantly similar, indicating a potential
 impersonation attempt, the email is quarantined.
 
@@ -292,7 +283,6 @@ User impersonation protection SHOULD be enabled for sensitive accounts.
 has the potential to result in serious harm. Impersonation protection mitigates
 this risk.
 - _Last modified:_ March 2026
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ SI-8
 - _MITRE ATT&CK TTP Mapping:_
   - [T1566: Phishing](https://attack.mitre.org/techniques/T1566/)
     - [T1566.001: Spearphishing Attachment](https://attack.mitre.org/techniques/T1566/001/)
@@ -300,15 +290,14 @@ this risk.
   - [T1656: Impersonation](https://attack.mitre.org/techniques/T1656/)
 
 #### MS.SECURITYSUITE.2.2v1
-Domain impersonation protection SHOULD be enabled for domains owned by the agency.
+Domain impersonation protection SHOULD be enabled for domains owned by the organization.
 
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 
 <!--Policy: MS.SECURITYSUITE.2.2v1; Criticality: SHOULD -->
-- _Rationale:_ Configuring domain impersonation protection for agency-owned domains
+- _Rationale:_ Configuring domain impersonation protection for organization-owned domains
 reduces the risk of a user being deceived by a look-alike domain.
 - _Last modified:_ March 2026
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ SI-8
 - _MITRE ATT&CK TTP Mapping:_
   - [T1566: Phishing](https://attack.mitre.org/techniques/T1566/)
     - [T1566.001: Spearphishing Attachment](https://attack.mitre.org/techniques/T1566/001/)
@@ -325,7 +314,6 @@ Domain impersonation protection SHOULD be added for key suppliers and partners.
 <!--ExclusionType: PartnerDomains-->
 - _Rationale:_ Configuring domain impersonation protection for domains owned by important partners reduces the risk of a user being deceived by a look-alike domain.
 - _Last modified:_ March 2026
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ SI-8
 - _MITRE ATT&CK TTP Mapping:_
   - [T1566: Phishing](https://attack.mitre.org/techniques/T1566/)
     - [T1566.001: Spearphishing Attachment](https://attack.mitre.org/techniques/T1566/001/)
@@ -343,7 +331,6 @@ unusual characters in the `FROM` address or identifying a first-time sender.
 User warnings can handle these tasks, reducing the burden on end users and the risk of
 successful phishing attempts.
 - _Last modified:_ March 2026
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ AT-2b, SI-8
 - _MITRE ATT&CK TTP Mapping:_
   - [T1566: Phishing](https://attack.mitre.org/techniques/T1566/)
   - [T1656: Impersonation](https://attack.mitre.org/techniques/T1656/)
@@ -359,11 +346,6 @@ successful phishing attempts.
 - Impersonation protection and advanced phishing thresholds require
   Defender for Office 365 Plan 1 or 2. These are included with E5 and G5
   and are available as add-ons for E3 and G3. As of January 2026,
-  anti-phishing for user and domain impersonation and spoof intelligence
-  are not yet available in M365 Government Community Cloud (GCC High) and Department of Defense (DoD) environments. See [Platform features \|
-  Microsoft
-  Learn](https://learn.microsoft.com/en-us/office365/servicedescriptions/office-365-platform-service-description/office-365-us-government/office-365-us-government#platform-features)
-  for current offerings.
 
 ### Implementation
 
@@ -374,7 +356,7 @@ has been added to the threat policy where that list is defined.
 As such, one simple way of applying the **Users to protect** list to all
 recipients is to define the list in the default anti-phishing policy. For simplicity, the implementation steps that follow just
 instruct users to configure impersonation protection in the default anti-phish
-policy. However, agencies can configure it in the other
+policy. However, organizations can configure it in the other
 policies, if desired, as long as all recipients ultimately receive the
 impersonation protection checks.
 
@@ -459,29 +441,27 @@ then add a name and valid email address for each sensitive account. Click **Add*
 
 There are several approaches to securing sensitive information, such
 as warning users, encryption, or blocking attempts to share. Data loss prevention (DLP)
-policies should follow agency policies for sensitive information, such as personally identifiable
+policies should follow organization policies for sensitive information, such as personally identifiable
 information (PII). Defender can detect
 sensitive information and associates a default confidence level with
 this detection based on the sensitive information type matched.
 Confidence levels are used to reduce false positives in detecting access
-to sensitive information. Agencies may choose to use the default
+to sensitive information. Organizations may choose to use the default
 confidence levels or adjust the levels in custom DLP policies to fit
 their environment and needs.
 
 ### Policies
 #### MS.SECURITYSUITE.3.1v1
-A DLP policy SHALL be configured to protect PII and sensitive information, as defined by the agency, blocking at a minimum: credit card numbers, U.S. Individual Taxpayer Identification Numbers (ITIN), and U.S. Social Security numbers (SSN).
+A DLP policy SHALL be configured to protect PII and sensitive information, as defined by the organization, blocking at a minimum: credit card numbers, U.S. Individual Taxpayer Identification Numbers (ITIN), and U.S. Social Security numbers (SSN).
 
-[![BOD 25-01 Requirement](https://img.shields.io/badge/BOD_25--01_Requirement-C41230)](https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services)
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 
 <!--Policy: MS.SECURITYSUITE.3.1v1; Criticality: SHALL -->
 - _Rationale:_ Users may inadvertently share sensitive information with
                others who should not have access to it. DLP policies
-               provide a way for agencies to detect and prevent
+               provide a way for organizations to detect and prevent
                unauthorized disclosures.
 - _Last modified:_ March 2026
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ SC-7(10)
 - _MITRE ATT&CK TTP Mapping:_
   - [T1567: Exfiltration Over Web Service](https://attack.mitre.org/techniques/T1567/)
   - [T1530: Data from Cloud Storage](https://attack.mitre.org/techniques/T1530/)
@@ -497,7 +477,6 @@ The DLP policy SHOULD be applied to Exchange, OneDrive, SharePoint, Teams chat, 
                or endpoint devices. DLP policies should cover all
                affected locations to be effective.
 - _Last modified:_ March 2026
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ SC-7(10)
 - _MITRE ATT&CK TTP Mapping:_
   - [T1567: Exfiltration Over Web Service](https://attack.mitre.org/techniques/T1567/)
   - [T1530: Data from Cloud Storage](https://attack.mitre.org/techniques/T1530/)
@@ -512,9 +491,8 @@ The action for the DLP policy SHOULD be set to block sharing sensitive informati
 <!--Policy: MS.SECURITYSUITE.3.3v1; Criticality: SHOULD -->
 - _Rationale:_ Access to sensitive information should be prohibited unless
                explicitly allowed. Specific exemptions can be made based
-               on agency policies and valid business justifications.
+               on organization policies and valid business justifications.
 - _Last modified:_ March 2026
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ AC-3, SC-7(10)
 - _MITRE ATT&CK TTP Mapping:_
   - [T1567: Exfiltration Over Web Service](https://attack.mitre.org/techniques/T1567/)
   - [T1530: Data from Cloud Storage](https://attack.mitre.org/techniques/T1530/)
@@ -526,12 +504,11 @@ Notifications to inform users and help educate them on the proper use of sensiti
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 
 <!--Policy: MS.SECURITYSUITE.3.4v1; Criticality: SHOULD -->
-- _Rationale:_ Some users may not be aware of agency policies regarding
+- _Rationale:_ Some users may not be aware of organization policies regarding
                proper use of sensitive information. Enabling
                notifications provides positive feedback to users when
                accessing sensitive information.
 - _Last modified:_ March 2026
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ AT-2b
 - _MITRE ATT&CK TTP Mapping:_
   - None
 
@@ -542,16 +519,15 @@ and unwanted Bluetooth applications.
 [![Manual](https://img.shields.io/badge/Manual-046B9A)](#mssecuritysuite35v1-instructions)
 
 <!--Policy: MS.SECURITYSUITE.3.5v1; Criticality: SHOULD -->
-- _Rationale:_ Some applications may inappropriately share accessed files or not conform to agency policies
+- _Rationale:_ Some applications may inappropriately share accessed files or not conform to organization policies
                for access to sensitive information. Defining a DLP policy with an action to block
                access from restricted applications and unwanted Bluetooth applications prevents unauthorized
                disclosure by those programs.
 - _Last modified:_ March 2026
 - _Note:_
   - This action can only be included if at least one device is onboarded
-    to the agency tenant. Otherwise, the option to block restricted applications will
+    to the organization tenant. Otherwise, the option to block restricted applications will
     not be available.
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ AC-19a
 - _MITRE ATT&CK TTP Mapping:_
   - [T1565: Data Manipulation](https://attack.mitre.org/techniques/T1565/)
   - [T1485: Data Destruction](https://attack.mitre.org/techniques/T1485/)
@@ -633,13 +609,13 @@ applicable SCuBA policy in parentheses.
 
 13. Click **Add**, then click **Sensitive info types**.
 
-14. Add information types that protect information sensitive to the agency.
-    At a minimum, the agency should protect:
+14. Add information types that protect information sensitive to the organization.
+    At a minimum, the organization should protect:
 
     - Credit card numbers
     - U.S. Individual Taxpayer Identification Numbers (ITIN)
     - U.S. Social Security Numbers (SSN)
-    - All agency-defined PII and sensitive information
+    - All organization-defined PII and sensitive information
 
 15. Click **Add**.
 
@@ -652,7 +628,7 @@ applicable SCuBA policy in parentheses.
 
 19. Under **User notifications**, turn on **Use notifications to inform your users and help educate them on the proper use of sensitive info**. (_MS.SECURITYSUITE.3.4v1_)
 
-20. Under **Microsoft 365 services** if using a GCC environment or under **Microsoft 365 files and Microsoft Fabric items** if using a Commercial environment, a section that appears after user notifications are turned on, check the box next to **Notify users in Office 365 service with a policy tip or email notifications**. (_MS.SECURITYSUITE.3.4v1_)
+20. Under **Microsoft 365 files and Microsoft Fabric items**, a section that appears after user notifications are turned on, check the box next to **Notify users in Office 365 service with a policy tip or email notifications**. (_MS.SECURITYSUITE.3.4v1_)
 
 21. Click **Save**, then click **Next**.
 
@@ -684,11 +660,11 @@ Defender for Endpoint.
 
 1. Sign in to the **Microsoft Purview portal**.
 2. Under **Settings**, select **Data Loss Prevention**.
-3. (Optional) Select **Restricted apps and app groups**. Add or edit restricted applications per agency
+3. (Optional) Select **Restricted apps and app groups**. Add or edit restricted applications per organization
   discretion.
 4. Select **Unallowed Bluetooth apps**, then click **Add or edit unallowed Bluetooth apps**.
 5. Ensure **Include Bluetooth apps recommended by Microsoft** is **On**.
-6. (Optional) Add other apps to restrict, per agency discretion.
+6. (Optional) Add other apps to restrict, per organization discretion.
 7. Click **Save**.
 8. Return to the main menu. Under **Solutions**, select **Data Loss Prevention**.
 9. Select **Policies** from the top of the page.
@@ -742,12 +718,10 @@ At a minimum, the following alerts SHALL be enabled:
   g. **A potentially malicious URL click was detected.**
 
 <!--Policy: MS.SECURITYSUITE.4.1v1; Criticality: SHALL -->
-[![BOD 25-01 Requirement](https://img.shields.io/badge/BOD_25--01_Requirement-C41230)](https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services)
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 
-- _Rationale:_ Potentially malicious or service-impacting events may go undetected without a means of detecting these events. Setting up a mechanism to alert administrators to the list of events linked above draws attention to the events and can help minimize user/agency impact.
+- _Rationale:_ Potentially malicious or service-impacting events may go undetected without a means of detecting these events. Setting up a mechanism to alert administrators to the list of events linked above draws attention to the events and can help minimize user/organization impact.
 - _Last modified:_ March 2026
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ SI-4(5)
 - _MITRE ATT&CK TTP Mapping:_
   - [T1562: Impair Defenses](https://attack.mitre.org/techniques/T1562/)
     - [T1562.006: Indicator Blocking](https://attack.mitre.org/techniques/T1562/006/)
@@ -758,9 +732,8 @@ The alerts SHOULD be sent to a monitored address or incorporated into a Security
 [![Manual](https://img.shields.io/badge/Manual-046B9A)](#mssecuritysuite42v1-instructions)
 
 <!--Policy: MS.SECURITYSUITE.4.2v1; Criticality: SHOULD -->
-- _Rationale:_ If not resolved promptly, suspicious or malicious events may have an even greater impact on users/the agency. Sending alerts to a monitored email address or SIEM system helps ensure events are acted upon in a timely manner to limit overall impact.
+- _Rationale:_ If not resolved promptly, suspicious or malicious events may have an even greater impact on users/the organization. Sending alerts to a monitored email address or SIEM system helps ensure events are acted upon in a timely manner to limit overall impact.
 - _Last modified:_ March 2026
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ SI-4(5)
 - _MITRE ATT&CK TTP Mapping:_
   - [T1562: Impair Defenses](https://attack.mitre.org/techniques/T1562/)
     - [T1562.006: Indicator Blocking](https://attack.mitre.org/techniques/T1562/006/)
@@ -785,7 +758,7 @@ The alerts SHOULD be sent to a monitored address or incorporated into a Security
 3. Select **Alert policy**.
 
 4. Select the checkbox next to each alert to enable, as determined by the
-   agency and at a minimum the following:
+   organization and at a minimum the following:
 
    a. **Suspicious email sending patterns detected.**
 
@@ -843,13 +816,11 @@ by users with E5 licenses is logged for one year.
 #### MS.SECURITYSUITE.5.1v1
 Unified audit logging SHALL be enabled.
 
-[![BOD 25-01 Requirement](https://img.shields.io/badge/BOD_25--01_Requirement-C41230)](https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services)
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 
 <!--Policy: MS.SECURITYSUITE.5.1v1; Criticality: SHALL -->
-- _Rationale:_ Responding to incidents without detailed information about activities that took place slows response actions. Enabling unified audit logging helps ensure agencies have visibility into user actions.
+- _Rationale:_ Responding to incidents without detailed information about activities that took place slows response actions. Enabling unified audit logging helps ensure organizations have visibility into user actions.
 - _Last modified:_ March 2026
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ AU-12
 - _MITRE ATT&CK TTP Mapping:_
   - [T1562: Impair Defenses](https://attack.mitre.org/techniques/T1562/)
     - [T1562.008: Disable or Modify Cloud Logs](https://attack.mitre.org/techniques/T1562/008/)
@@ -860,18 +831,14 @@ Audit logs SHALL be retained and searchable for a minimum of 3 months and retrie
 [![Manual](https://img.shields.io/badge/Manual-046B9A)](#mssecuritysuite52v1-instructions)
 
 <!--Policy: MS.SECURITYSUITE.5.2v1; Criticality: SHALL -->
-- _Rationale:_ Audit logs may not be available when needed if they are not retained for a sufficient time. Increased log retention time gives an agency the necessary visibility to investigate incidents that occurred in the past.
+- _Rationale:_ Audit logs may not be available when needed if they are not retained for a sufficient time. Increased log retention time gives an organization the necessary visibility to investigate incidents that occurred in the past.
 - _Last modified:_ September 2026
 - _Note:_ Retaining logs in M365 for longer than 180 days requires meeting the license requirement described below. Without the necessary licenses, data is retained according to the highest priority retention policy. This retention might be either the default retention policy for the user's license or the highest priority policy that matches the user and its record type.
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ AU-11
 - _MITRE ATT&CK TTP Mapping:_
   - [T1070: Indicator Removal](https://attack.mitre.org/techniques/T1070/)
 
 ### Resources
 
-- [OMB M-26-14, Ensuring Effective and Efficient Agency Logging and Network Visibility to
-Defend Against Evolving Cyber Threats \| Office of Management and
-  Budget](https://www.whitehouse.gov/wp-content/uploads/2026/05/M-26-14-Ensuring-Effective-and-Efficient-Agency-Logging-and-Network-Visibility-to-Defend-Against-Evolving-Cyber-Threats.pdf)
 
 - [Turn auditing on or off \| Microsoft
   Learn](https://learn.microsoft.com/en-us/purview/audit-log-enable-disable?view=o365-worldwide)
@@ -896,7 +863,7 @@ Defend Against Evolving Cyber Threats \| Office of Management and
 
 ### License Requirements
 
-- The creation of a custom audit log retention policy requires E5/G5 licenses or E3/G3 licenses with add-on compliance licenses.
+- The creation of a custom audit log retention policy requires E5/G5 licenses or E3 licenses with add-on compliance licenses.
 - To maintain logs in M365 for longer than 180 days, the user generating the logs must have an Office 365 E5 or Microsoft 365 E5 license or a Microsoft Purview Suite (formerly known as Microsoft 365 E5 Compliance) or E5 eDiscovery and Audit add-on license.
 
 ### Implementation
@@ -921,7 +888,7 @@ instructions.
 
 As noted in the [License Requirements](https://github.com/cisagov/ScubaGear/baselines/securitysuite.md#license-requirements-1)
 section above, the creation of a custom audit log retention policy and its retention in the M365
-environment requires E5/G5 licenses or E3/G3 licenses with add-on compliance licenses. However, no
+environment requires E5/G5 licenses or E3 licenses with add-on compliance licenses. However, no
 additional license is required to export logs. To export audit logs, follow
 [Export, configure, and view audit log records | Microsoft Learn](https://learn.microsoft.com/en-us/purview/audit-log-export-records)
 and/or [Untitled Goose Tool Fact Sheet | CISA.](https://www.cisa.gov/resources-tools/resources/untitled-goose-tool-fact-sheet).
@@ -930,7 +897,7 @@ and/or [Untitled Goose Tool Fact Sheet | CISA.](https://www.cisa.gov/resources-t
 ## 6. Inbound Anti-Spam Protections
 
 Junk email, or spam, can clutter user mailboxes and hamper communications
-across an agency. Implementing a spam filter helps to identify inbound spam and
+across an organization. Implementing a spam filter helps to identify inbound spam and
 quarantine or move those messages. Microsoft Defender includes several
 capabilities for protecting against inbound spam emails. Using Microsoft
 Defender is not strictly required for this purpose. Any product that
@@ -942,21 +909,18 @@ used.
 #### MS.SECURITYSUITE.6.1v1
 Emails detected as spam and phishing SHALL NOT be delivered to the user's inbox.
 
-[![BOD 25-01 Requirement](https://img.shields.io/badge/BOD_25--01_Requirement-C41230)](https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services)
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 
 <!--Policy: MS.SECURITYSUITE.6.1v1; Criticality: SHALL -->
 - _Rationale:_ Spam is a constant threat because junk mail can reduce user productivity, fill up mailboxes unnecessarily, and potentially include malicious links or attachments.
 Moving spam messages to a separate junk or quarantine folder helps users filter out spam while still giving them the ability to review messages in case a message is filtered incorrectly.
 - _Last modified:_ March 2026
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ SI-8
 - _MITRE ATT&CK TTP Mapping:_
   - [T1566: Phishing](https://attack.mitre.org/techniques/T1566/)
 
 #### MS.SECURITYSUITE.6.2v1
 Allowed domains SHALL NOT be added to inbound anti-spam protection policies.
 
-[![BOD 25-01 Requirement](https://img.shields.io/badge/BOD_25--01_Requirement-C41230)](https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services)
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 
 <!--Policy: MS.SECURITYSUITE.6.2v1; Criticality: SHALL -->
@@ -967,7 +931,6 @@ a common domain like office.com, could allow a large number of
 potentially unknown users to bypass spam protections.
 - _Last modified:_ March 2026
 - _Note:_ Allowed senders MAY be added.
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ SI-8
 - _MITRE ATT&CK TTP Mapping:_
   - [T1566: Phishing](https://attack.mitre.org/techniques/T1566/)
 
@@ -1083,7 +1046,7 @@ If all checks pass, the user is redirected to the original URL.
 Microsoft Defender for Office 365 includes link scanning capabilities.
 Using Microsoft Defender is not strictly required for this purpose.
 Any product meeting the requirements outlined in this baseline policy group may be used.
-If the agency uses Microsoft Defender for Office 365 to meet this baseline policy group,
+If the organization uses Microsoft Defender for Office 365 to meet this baseline policy group,
 implementations steps are provided below.
 
 ### Policies
@@ -1096,7 +1059,6 @@ URL comparison with a block-list SHOULD be enabled for URLs in emails, Teams mes
 <!--Policy: MS.SECURITYSUITE.7.1v1; Criticality: SHOULD -->
 - _Rationale:_ Links in email may direct users to malicious websites. Blocking access to known, malicious URLs can prevent users from accessing known malicious websites.
 - _Last modified:_ March 2026
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ SI-3
 - _MITRE ATT&CK TTP Mapping:_
   - [T1566: Phishing](https://attack.mitre.org/techniques/T1566/)
     - [T1566.002: Spearphishing Link](https://attack.mitre.org/techniques/T1566/002/)
@@ -1111,7 +1073,6 @@ Direct download links SHOULD be scanned for malware.
 Scanning direct download links in real-time for known malware and blocking access can prevent
 users from infecting their devices.
 - _Last modified:_ March 2026
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ SI-3
 - _MITRE ATT&CK TTP Mapping:_
   - [T1566: Phishing](https://attack.mitre.org/techniques/T1566/)
     - [T1566.002: Spearphishing Link](https://attack.mitre.org/techniques/T1566/002/)
@@ -1122,9 +1083,8 @@ User click tracking SHOULD be enabled.
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 
 <!--Policy: MS.SECURITYSUITE.7.3v1; Criticality: SHOULD -->
-- _Rationale:_ Users may click on malicious links in emails, leading to compromise or unauthorized data disclosure. Enabling user click tracking lets agencies know after the fact if a malicious link may have been visited, helping to tailor a potential incident response.
+- _Rationale:_ Users may click on malicious links in emails, leading to compromise or unauthorized data disclosure. Enabling user click tracking lets organizations know after the fact if a malicious link may have been visited, helping to tailor a potential incident response.
 - _Last modified:_ March 2026
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ SI-3, AU-12c
 - _MITRE ATT&CK TTP Mapping:_
   - [T1566: Phishing](https://attack.mitre.org/techniques/T1566/)
     - [T1566.002: Spearphishing Link](https://attack.mitre.org/techniques/T1566/002/)
@@ -1234,7 +1194,6 @@ IP allow lists SHOULD NOT be created.
 - _Rationale:_ Messages sent from IP addresses on an allow list bypass important
 security mechanisms, including spam filtering and sender authentication checks. Avoiding use of IP allow lists prevents potential threats from circumventing security mechanisms.
 - _Last modified:_ March 2026
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ AC-4
 - _MITRE ATT&CK TTP Mapping:_
   - None
 
@@ -1252,7 +1211,6 @@ blocking specific known, malicious IP addresses may reduce the threat from
 specific senders.
 - _Last modified:_ March 2026
 - _Note:_ A connection filter MAY be implemented to create an IP block list.
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ AC-4
 - _MITRE ATT&CK TTP Mapping:_
   - None
 
@@ -1318,7 +1276,7 @@ policy](https://learn.microsoft.com/en-us/microsoft-365/security/office-365-secu
 
 ## 9. Outbound Anti-Spam Protections
 
-Outbound spam from compromised accounts can disrupt agency communications and damage the agency's reputation.Implementing outbound anti-spam protections helps limit excessive email sending and detect suspicious activity.
+Outbound spam from compromised accounts can disrupt organization communications and damage the organization's reputation.Implementing outbound anti-spam protections helps limit excessive email sending and detect suspicious activity.
 
 ### Policies
 
@@ -1330,7 +1288,6 @@ Users SHOULD be subjected to anti-spam message limits.
 <!--Policy: MS.SECURITYSUITE.9.1v1; Criticality: SHOULD -->
 - _Rationale:_ Compromised accounts can be used to send unusually high volumes of email as part of large-scale attacks. Without outbound message limits, this activity can result in the organization's email being blocked by receiving systems, disrupting legitimate communications and damaging the organization's reputation.
 - _Last modified:_ October 2026
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ SI-8
 - _MITRE ATT&CK TTP Mapping:_
   - [T1586.002: Compromise Accounts: Email Accounts](https://attack.mitre.org/techniques/T1586/002/)
   - [T1566: Phishing](https://attack.mitre.org/techniques/T1566/)
@@ -1343,7 +1300,6 @@ Administrators SHOULD be notified when users have exceeded outbound spam limits.
 <!--Policy: MS.SECURITYSUITE.9.2v1; Criticality: SHOULD -->
 - _Rationale:_ Compromised accounts can be used to send unusually high volumes of email as part of large-scale attacks. Without outbound message limits, this activity can result in the organization's email being blocked by receiving systems, disrupting legitimate communications and damaging the organization's reputation.
 - _Last modified:_ October 2026
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ SI-8
 - _MITRE ATT&CK TTP Mapping:_
   - [T1586.002: Compromise Accounts: Email Accounts](https://attack.mitre.org/techniques/T1586/002/)
   - [T1566: Phishing](https://attack.mitre.org/techniques/T1566/)

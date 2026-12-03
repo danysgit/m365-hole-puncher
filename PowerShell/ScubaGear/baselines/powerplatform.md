@@ -4,22 +4,21 @@
 
 Microsoft 365 (M365) Power Platform is a cloud-based enterprise group of applications comprised of a low-code application development toolkit, business intelligence software, a custom chatbot creator, and application connectivity software. This secure configuration baseline (SCB) provides specific policies to help secure Power Platform security.
 
-The Cybersecurity and Infrastructure Security Agency's Secure Cloud Business Applications (SCuBA) project provides guidance and capabilities to secure federal civilian executive branch (FCEB) agencies' cloud business application environments and protect federal information that is created, accessed, shared, and stored in those environments.
+The Secure Cloud Business Applications (SCuBA) Secure Configuration Baselines (SCBs) provide guidance and capabilities to secure cloud business application environments and protect the information that is created, accessed, shared, and stored in those environments.
 
-The CISA SCuBA SCBs for M365 help secure federal information assets stored within M365 cloud business application environments through consistent, effective, and manageable security configurations. CISA created baselines tailored to the federal government’s threats and risk tolerance with the knowledge that every organization has different threat models and risk tolerance. While use of these baselines will be mandatory for civilian federal government agencies, organizations outside of the federal government may also find these baselines to be useful references to help reduce risks.
+These SCBs for M365 help secure information assets stored within M365 cloud business application environments through consistent, effective, and manageable security configurations. Every organization has different threat models and risk tolerance, so these baselines are intended as a reference to help reduce risk and should be adapted to each organization's needs.
 
-For non-federal users, the information in this document is being provided "as is" for INFORMATIONAL PURPOSES ONLY. CISA does not endorse any commercial product or service, including any subjects of analysis. Any reference to specific commercial entities or commercial products, processes, or services by service mark, trademark, manufacturer, or otherwise, does not constitute or imply endorsement, recommendation, or favoritism by CISA. Without limiting the generality of the foregoing, some controls and settings are not available in all products. CISA has no control over vendor changes to products offerings or features. Accordingly, these SCuBA SCBs for M365 may not be applicable to the products available to you. This document does not address, ensure compliance with, or supersede any law, regulation, or other authority. Entities are responsible for complying with any recordkeeping, privacy, and other laws that may apply to the use of technology. This document is not intended to, and does not, create any right or benefit for anyone against the United States, its departments, agencies, or entities, its officers, employees, or agents, or any other person.
+The information in this document is provided "as is" for INFORMATIONAL PURPOSES ONLY. Any reference to specific commercial entities or commercial products, processes, or services by service mark, trademark, manufacturer, or otherwise, does not constitute or imply endorsement, recommendation, or favoritism. Without limiting the generality of the foregoing, some controls and settings are not available in all products, and vendors may change their product offerings or features. Accordingly, these SCBs for M365 may not be applicable to the products available to you. This document does not address, ensure compliance with, or supersede any law, regulation, or other authority. Entities are responsible for complying with any recordkeeping, privacy, and other laws that may apply to the use of technology.
 
-> This document is marked TLP:CLEAR. Recipients may share this information without restriction. Information is subject to standard copyright rules. For more information on the Traffic Light Protocol, see https://www.cisa.gov/tlp.
 
 
 ## License Compliance and Copyright
 
-Portions of this document are adapted from documents in Microsoft’s [Microsoft 365](https://github.com/MicrosoftDocs/microsoft-365-docs/blob/public/LICENSE) and [Azure](https://github.com/MicrosoftDocs/azure-docs/blob/main/LICENSE) GitHub repositories. The respective documents are subject to copyright and are adapted under the terms of the Creative Commons Attribution 4.0 International license. Source documents are linked throughout this document. The United States government has adapted selections of these documents to develop innovative and scalable configuration standards to strengthen the security of widely used cloud-based software services.
+Portions of this document are adapted from documents in Microsoft’s [Microsoft 365](https://github.com/MicrosoftDocs/microsoft-365-docs/blob/public/LICENSE) and [Azure](https://github.com/MicrosoftDocs/azure-docs/blob/main/LICENSE) GitHub repositories. The respective documents are subject to copyright and are adapted under the terms of the Creative Commons Attribution 4.0 International license. Source documents are linked throughout this document.
 
 ## Assumptions
 
-The **License Requirements** sections of this document assume the organization is using an [M365 E3](https://www.microsoft.com/en-us/microsoft-365/compare-microsoft-365-enterprise-plans) or [G3](https://www.microsoft.com/en-us/microsoft-365/government) license level at a minimum. Therefore, only licenses not included in E3/G3 are listed.
+The **License Requirements** sections of this document assume the organization is using an [M365 E3](https://www.microsoft.com/en-us/microsoft-365/compare-microsoft-365-enterprise-plans) license level at a minimum. Therefore, only licenses not included in E3 are listed.
 
 ## Key Terminology
 
@@ -62,7 +61,6 @@ often used to store data in SQL-like tables. A Power App would then use
 a connector to connect to the Dataverse table and perform create, read,
 update, and delete (CRUD) operations.
 
-**BOD 25-01 Requirement**: This indicator means that the policy is required under [CISA BOD 25-01](https://www.cisa.gov/news-events/directives/bod-25-01-implementing-secure-practices-cloud-services).
 
 **Automated Check**: This indicator means that the policy can be automatically checked via ScubaGear. See the [Quick Start Guide](../../../README.md#quick-start-guide) for help getting started.
 
@@ -89,7 +87,6 @@ By default, any user in the Microsoft Entra ID tenant can create additional envi
 #### MS.POWERPLATFORM.1.1v1
 The ability to create production and sandbox environments SHALL be restricted to administrators.
 
-[![BOD 25-01 Requirement](https://img.shields.io/badge/BOD_25--01_Requirement-C41230)](https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services)
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 
 
@@ -97,7 +94,6 @@ The ability to create production and sandbox environments SHALL be restricted to
 - _Rationale:_ Users creating new Power Platform environments may inadvertently bypass data loss prevention (DLP) policy settings or misconfigure their environment's security settings.
 - _Last Modified:_ April 2026
 - Note: This control restricts the ability to create environments to users with Global administrator, Dynamics 365 service administrator, Power Platform service administrator, or Delegated administrator roles.
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ AC-6(10)
 - _MITRE ATT&CK TTP Mapping:_
   - [T1567: Exfiltration Over Web Service](https://attack.mitre.org/techniques/T1567/)
   - [T1048: Exfiltration Over Alternative Protocol](https://attack.mitre.org/techniques/T1048/)
@@ -105,14 +101,12 @@ The ability to create production and sandbox environments SHALL be restricted to
 #### MS.POWERPLATFORM.1.2v1
 The ability to create trial environments SHALL be restricted to administrators.
 
-[![BOD 25-01 Requirement](https://img.shields.io/badge/BOD_25--01_Requirement-C41230)](https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services)
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 
 <!--Policy: MS.POWERPLATFORM.1.2v1; Criticality: SHALL -->
 - _Rationale:_ Users creating new Power Platform environments may inadvertently bypass DLP policy settings or misconfigure the environment's security settings.
 - _Last Modified:_ April 2026
 - Note: This control restricts the ability to create environments to users with Global administrator, Dynamics 365 service administrator, Power Platform service administrator, or Delegated administrator roles.
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ AC-6(10)
 - _MITRE ATT&CK TTP Mapping:_
   - None
 
@@ -136,7 +130,7 @@ The ability to create trial environments SHALL be restricted to administrators.
 
 #### MS.POWERPLATFORM.1.1v1 Instructions
 1.  Sign in to your tenant environment's respective [Power Platform admin
-    center](https://learn.microsoft.com/en-us/power-platform/admin/powerapps-us-government#power-apps-us-government-service-urls).
+    center](https://admin.powerplatform.microsoft.com).
 
 2.  In the upper-right corner of the Microsoft Power Platform site,
     select the **Gear icon** (Settings icon).
@@ -167,9 +161,9 @@ cannot be blocked, such as Teams and SharePoint connectors).
 
 In the DLP policy, connectors can be configured to restrict read
 and write permissions to the data source/service. Connectors that cannot
-be blocked cannot be configured. Agencies should evaluate the
-connectors and configure them to fit agency needs and security
-requirements. The agency should then create a DLP policy to only allow
+be blocked cannot be configured. Organizations should evaluate the
+connectors and configure them to fit organization needs and security
+requirements. The organization should then create a DLP policy to only allow
 those specific connectors to be used in Power Platform.
 
 When the Microsoft Entra ID tenant is created, by default, an
@@ -184,14 +178,12 @@ creating applications in all other created environments.
 #### MS.POWERPLATFORM.2.1v1
 A DLP policy SHALL be created to restrict connector access in the default Power Platform environment.
 
-[![BOD 25-01 Requirement](https://img.shields.io/badge/BOD_25--01_Requirement-C41230)](https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services)
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 
 <!--Policy: MS.POWERPLATFORM.2.1v1; Criticality: SHALL -->
-- _Rationale:_ All tenant users have access to the default Power Platform environment. Those users may inadvertently use connectors that share sensitive information with others who should not have access. Users requiring Power Apps should be directed to conduct development in other Power Platform environments with DLP connector policies customized to suit the user's needs, while also maintaining the agency's security posture.
+- _Rationale:_ All tenant users have access to the default Power Platform environment. Those users may inadvertently use connectors that share sensitive information with others who should not have access. Users requiring Power Apps should be directed to conduct development in other Power Platform environments with DLP connector policies customized to suit the user's needs, while also maintaining the organization's security posture.
 - _Last Modified:_ June 2023
 - _Note:_ The following connectors drive core Power Platform functionality and enable core Office customization scenarios: Approvals, Dynamics 365 Customer Voice, Excel Online (Business), Microsoft Dataverse, Microsoft Dataverse (legacy), Microsoft Teams, Microsoft To-Do (Business), Office 365 Groups, Office 365 Outlook, Office 365 Users, OneDrive for Business, OneNote (Business), Planner, Power Apps Notification, Power BI, SharePoint, Shifts for Microsoft Teams, and Yammer. As such, these connectors remain non-blockable to maintain core user scenario functions.
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ SC-7(10)
 - _MITRE ATT&CK TTP Mapping:_
   - [T1567: Exfiltration Over Web Service](https://attack.mitre.org/techniques/T1567/)
   - [T1048: Exfiltration Over Alternative Protocol](https://attack.mitre.org/techniques/T1048/)
@@ -202,9 +194,8 @@ Non-default environments SHOULD have at least one DLP policy.
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 
 <!--Policy: MS.POWERPLATFORM.2.2v1; Criticality: SHOULD -->
-- _Rationale:_ Users may inadvertently use connectors that share sensitive information with others who should not have access. DLP policies enable agencies to detect and prevent unauthorized disclosures.
+- _Rationale:_ Users may inadvertently use connectors that share sensitive information with others who should not have access. DLP policies enable organizations to detect and prevent unauthorized disclosures.
 - _Last Modified:_ June 2023
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ SC-7(10)
 - _MITRE ATT&CK TTP Mapping:_
   - [T1567: Exfiltration Over Web Service](https://attack.mitre.org/techniques/T1567/)
   - [T1048: Exfiltration Over Alternative Protocol](https://attack.mitre.org/techniques/T1048/)
@@ -212,7 +203,7 @@ Non-default environments SHOULD have at least one DLP policy.
 ### Resources
 
 - [Data Policies for Power Automate and Power Apps \| Digital
-  Transformation Agency of
+  Transformation Organization of
   Australia](https://desktop.gov.au/blueprint/office-365.html#power-apps-and-power-automate)
 
 - [Create a data loss prevention (DLP) policy \| Microsoft
@@ -232,19 +223,19 @@ Non-default environments SHOULD have at least one DLP policy.
 
 #### MS.POWERPLATFORM.2.1v1 Instructions
 1.  Sign in to your tenant environment's respective [Power Platform admin
-    center](https://learn.microsoft.com/en-us/power-platform/admin/powerapps-us-government#power-apps-us-government-service-urls).
+    center](https://admin.powerplatform.microsoft.com).
 
 2.  On the left pane, select **Security** -\> **Data and privacy.**
 
 3.  Select **Data policy,** then select the **+ New Policy** icon to create a new policy.
 
-4.  Give the policy a suitable agency name and click **Next.**
+4.  Give the policy a suitable organization name and click **Next.**
 
 5.  In the **Prebuilt connectors** section, search for and select the connectors currently in the **Non-business | default** tab that contain sensitive data which could be utilized to create flows and applications.
 
 6.  Click **Move to Business.** Connectors added to this group cannot share data with connectors in other groups because connectors can only reside in one data group at a time.
 
-7.  If necessary (and possible) for the connector, click **Configure connector** at the top of the screen to change connector permissions. This allows the agency to allow and block certain connector actions for additional customization.
+7.  If necessary (and possible) for the connector, click **Configure connector** at the top of the screen to change connector permissions. This allows the organization to allow and block certain connector actions for additional customization.
 
 8.  For the default environment, move all other connectors to the **Blocked** category. For non-blockable connectors noted above, the "Block" action will be grayed out and a warning will appear.
 
@@ -294,13 +285,11 @@ source.
 #### MS.POWERPLATFORM.3.1v1
 Power Platform tenant isolation SHALL be enabled.
 
-[![BOD 25-01 Requirement](https://img.shields.io/badge/BOD_25--01_Requirement-C41230)](https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services)
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 
 <!--Policy: MS.POWERPLATFORM.3.1v1; Criticality: SHALL -->
 - _Rationale:_ Enabling Power Platform tenant isolation provides an additional tenant isolation control on top of Microsoft Entra ID tenant isolation, specifically for Power Platform applications. This control helps prevent accidental or malicious cross-tenant information sharing.
 - _Last modified:_ April 2026
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ AC-3, SC-7(5)
 - _MITRE ATT&CK TTP Mapping:_
   - [T1078: Valid Accounts](https://attack.mitre.org/techniques/T1078/)
     - [T1078.004: Cloud Accounts](https://attack.mitre.org/techniques/T1078/004/)
@@ -314,10 +303,9 @@ An inbound/outbound connection allowlist SHOULD be configured.
 
 
 <!--Policy: MS.POWERPLATFORM.3.2v1; Criticality: SHOULD -->
-- _Rationale:_ Depending on agency needs, an allowlist can be configured to allow cross-tenant collaboration via connectors.
+- _Rationale:_ Depending on organization needs, an allowlist can be configured to allow cross-tenant collaboration via connectors.
 - _Last modified:_ April 2026
-- Note: The allowlist may be empty if the agency has no need for cross-tenant collaboration.
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ AC-3, SC-7(5)
+- Note: The allowlist may be empty if the organization has no need for cross-tenant collaboration.
 - _MITRE ATT&CK TTP Mapping:_
   - None
 
@@ -334,7 +322,7 @@ An inbound/outbound connection allowlist SHOULD be configured.
 
 #### MS.POWERPLATFORM.3.1v1 Instructions
 1.  Sign in to your tenant environment's respective [Power Platform admin
-    center](https://learn.microsoft.com/en-us/power-platform/admin/powerapps-us-government#power-apps-us-government-service-urls).
+    center](https://admin.powerplatform.microsoft.com).
 
 2.  On the left pane, select **Policies -\> Tenant isolation**.
 
@@ -371,7 +359,6 @@ Content Security Policy (CSP) SHALL be enforced for model-driven and canvas Powe
 - _Rationale:_ Enforcing CSP for model-driven and canvas Power Apps adds a defense mechanism against common website attacks.
 - _Last Modified:_ April 2026
 - _Note:_ This policy is only applicable to environments using Dataverse.
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ SI-10
 - _MITRE ATT&CK TTP Mapping:_
   - [T1190: Exploit Public-Facing Application](https://attack.mitre.org/techniques/T1190/)
 
@@ -388,7 +375,7 @@ Content Security Policy (CSP) SHALL be enforced for model-driven and canvas Powe
 
 #### MS.POWERPLATFORM.4.1v1 Instructions
 1.  Sign in to your tenant environment's respective [Power Platform admin
-center](https://learn.microsoft.com/en-us/power-platform/admin/powerapps-us-government#power-apps-us-government-service-urls).
+center](https://admin.powerplatform.microsoft.com).
 
 2.  On the left-hand pane, click on **Environments**, then select an environment from the list.
 
@@ -416,7 +403,6 @@ The ability to create Power Pages sites SHOULD be restricted to administrators.
 <!--Policy: MS.POWERPLATFORM.5.1v1; Criticality: SHOULD -->
 - _Rationale:_ Users may unintentionally misconfigure their Power Pages, exposing sensitive information or leaving the website in a vulnerable state.
 - _Last Modified:_ June 2023
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ AC-6(10)
 - _MITRE ATT&CK TTP Mapping:_
   - [T1190: Exploit Public-Facing Application](https://attack.mitre.org/techniques/T1190/)
 
@@ -434,7 +420,7 @@ The ability to create Power Pages sites SHOULD be restricted to administrators.
 1.  This setting can currently only be enabled through the [Power Apps PowerShell modules](https://learn.microsoft.com/en-us/power-platform/admin/powerapps-powershell#installation).
 
 2. After installing the Power Apps PowerShell modules, run `Add-PowerAppsAccount -Endpoint $YourTenantsEndpoint` to authenticate to your tenant's Power Platform.
-Discover the valid endpoint parameter [here](https://learn.microsoft.com/en-us/powershell/module/microsoft.powerapps.administration.powershell/add-powerappsaccount?view=pa-ps-latest#-endpoint). Commercial tenants use `-Endpoint prod`, while GCC tenants use `-Endpoint usgov`.
+Discover the valid endpoint parameter [here](https://learn.microsoft.com/en-us/powershell/module/microsoft.powerapps.administration.powershell/add-powerappsaccount?view=pa-ps-latest#-endpoint). Use `-Endpoint prod`.
 
 3. Run the following PowerShell command to disable the creation of Power Pages sites by non-administrative users:
 
@@ -456,7 +442,6 @@ The "Share with everyone" feature SHOULD be disabled.
 <!--Policy: MS.POWERPLATFORM.6.1v1; Criticality: SHOULD -->
 - _Rationale:_ Disabling the "Share with everyone" feature prevents tenant-wide application exposure with unintended users. If enabled, this setting grants application access to the "Everyone" group for an organization. Its membership contains all users present in the directory, including B2B guest accounts and internal members. The "Everyone" group is not a standard Microsoft Entra ID security group and can't be edited or viewed, complicating auditing and access governance. The configuration setting is disabled by default. However, this is a defense-in-depth policy to protect against misconfigurations or malicious actors.
 - _Last Modified:_ October 2025
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ AC-6(5), AC-6(10)
 - _MITRE ATT&CK TTP Mapping:_
   - [T1078: Valid Accounts](https://attack.mitre.org/techniques/T1078/)
     - [T1078.004: Cloud Accounts](https://attack.mitre.org/techniques/T1078/004/)
@@ -477,7 +462,7 @@ The "Share with everyone" feature SHOULD be disabled.
 1.  This setting can currently only be enabled through the [Power Apps PowerShell modules](https://learn.microsoft.com/en-us/power-platform/admin/powerapps-powershell#installation).
 
 2. After installing the Power Apps PowerShell modules, run `Add-PowerAppsAccount -Endpoint $YourTenantsEndpoint` to authenticate to your tenant's Power Platform.
-Discover the valid endpoint parameter [here](https://learn.microsoft.com/en-us/powershell/module/microsoft.powerapps.administration.powershell/add-powerappsaccount?view=pa-ps-latest#-endpoint). Commercial tenants use `-Endpoint prod`, while GCC tenants use `-Endpoint usgov`.
+Discover the valid endpoint parameter [here](https://learn.microsoft.com/en-us/powershell/module/microsoft.powerapps.administration.powershell/add-powerappsaccount?view=pa-ps-latest#-endpoint). Use `-Endpoint prod`.
 
 3. Run the following PowerShell commands to get the settings object and set the variable `disableShareWithEveryone` to `$true`.
 

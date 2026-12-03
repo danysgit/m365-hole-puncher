@@ -10,10 +10,8 @@ BeforeAll {
 
 Describe 'Baseline markdown extraction' {
     It 'preserves the shared introduction without the product-specific opening paragraph' {
-        $baseline.Introduction | Should -Match "^The Cybersecurity and Infrastructure Security Agency's"
-        $baseline.Introduction | Should -Match 'The CISA SCuBA SCBs for M365'
-        $baseline.Introduction | Should -Match 'For non-federal users'
-        $baseline.Introduction | Should -Match 'This document is marked TLP:CLEAR'
+        $baseline.Introduction | Should -Match '^The Secure Cloud Business Applications'
+        $baseline.Introduction | Should -Not -Match 'TLP:CLEAR|non-federal'
         $baseline.Introduction | Should -Not -Match 'Microsoft Entra ID is a cloud-based|# CISA|## License Compliance'
     }
 
@@ -127,8 +125,8 @@ License text.
             Should -Be 'The DLP policy SHOULD include an action to block access to sensitive information by restricted applications and unwanted Bluetooth applications.'
     }
 
-    It 'preserves all 92 policy notes and their nested text' {
-        @($policies | ForEach-Object { $_.notes } | Where-Object { $_ }).Count | Should -Be 92
+    It 'preserves all 87 policy notes and their nested text' {
+        @($policies | ForEach-Object { $_.notes } | Where-Object { $_ }).Count | Should -Be 87
         ($policies | Where-Object id -eq 'MS.SECURITYSUITE.3.5v1').notes[0] |
             Should -Match 'This action can only be included if at least one device is onboarded'
     }

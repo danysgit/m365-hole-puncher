@@ -3,32 +3,31 @@
 
 Microsoft 365 (M365)'s Microsoft (MS) Teams is a cloud-based text and live chat workspace that supports video calls, chat messaging, screen sharing, and file sharing. This secure configuration baseline (SCB) provides specific policies to strengthen Microsoft Teams security.
 
-The Cybersecurity and Infrastructure Security Agency's Secure Cloud Business Applications (SCuBA) project provides guidance and capabilities to secure federal civilian executive branch (FCEB) agencies' cloud business application environments and protect federal information that is created, accessed, shared, and stored in those environments.
+The Secure Cloud Business Applications (SCuBA) Secure Configuration Baselines (SCBs) provide guidance and capabilities to secure cloud business application environments and protect the information that is created, accessed, shared, and stored in those environments.
 
-These SCBs for M365 help secure federal information assets stored within M365 cloud business application environments through consistent, effective, and manageable security configurations. CISA creates baselines tailored to the federal government's threats and risk tolerance with the knowledge that every organization has different threat models and risk tolerance. While use of these baselines will be mandatory for federal agencies, organizations outside of the federal government may also find these baselines to be useful references to help reduce risks.
+These SCBs for M365 help secure information assets stored within M365 cloud business application environments through consistent, effective, and manageable security configurations. Every organization has different threat models and risk tolerance, so these baselines are intended as a reference to help reduce risk and should be adapted to each organization's needs.
 
-For non-federal users, the information in this document is being provided "as is" for INFORMATIONAL PURPOSES ONLY. CISA does not endorse any commercial product or service, including any subjects of analysis. Any reference to specific commercial entities or commercial products, processes, or services by service mark, trademark, manufacturer, or otherwise, does not constitute or imply endorsement, recommendation, or favoritism by CISA. Without limiting the generality of the foregoing, some controls and settings are not available in all products. CISA has no control over vendor changes to products offerings or features. Accordingly, these SCuBA SCBs for M365 may not be applicable to the products available to you. This document does not address, ensure compliance with, or supersede any law, regulation, or other authority. Entities are responsible for complying with any recordkeeping, privacy, and other laws that may apply to the use of technology. This document is not intended to, and does not, create any right or benefit for anyone against the United States, its departments, agencies, or entities, its officers, employees, or agents, or any other person.
+The information in this document is provided "as is" for INFORMATIONAL PURPOSES ONLY. Any reference to specific commercial entities or commercial products, processes, or services by service mark, trademark, manufacturer, or otherwise, does not constitute or imply endorsement, recommendation, or favoritism. Without limiting the generality of the foregoing, some controls and settings are not available in all products, and vendors may change their product offerings or features. Accordingly, these SCBs for M365 may not be applicable to the products available to you. This document does not address, ensure compliance with, or supersede any law, regulation, or other authority. Entities are responsible for complying with any recordkeeping, privacy, and other laws that may apply to the use of technology.
 
-> This document is marked TLP:CLEAR. Recipients may share this information without restriction. Information is subject to standard copyright rules. For more information on the Traffic Light Protocol, see https://www.cisa.gov/tlp.
 
 ## License Compliance and Copyright
-Portions of this document are adapted from documents in Microsoft's [M365](https://github.com/MicrosoftDocs/microsoft-365-docs/blob/public/LICENSE) and [Azure](https://github.com/MicrosoftDocs/azure-docs/blob/main/LICENSE) GitHub repositories. The respective documents are subject to copyright and are adapted under the terms of the Creative Commons Attribution 4.0 International license. Source documents are linked throughout this document. The United States government has adapted selections of these documents to develop innovative and scalable configuration standards to strengthen the security of widely used cloud-based software services.
+Portions of this document are adapted from documents in Microsoft's [M365](https://github.com/MicrosoftDocs/microsoft-365-docs/blob/public/LICENSE) and [Azure](https://github.com/MicrosoftDocs/azure-docs/blob/main/LICENSE) GitHub repositories. The respective documents are subject to copyright and are adapted under the terms of the Creative Commons Attribution 4.0 International license. Source documents are linked throughout this document.
 
 ## Assumptions
-The **License Requirements** sections of this document assume the organization is using an [M365 E3](https://www.microsoft.com/en-us/microsoft-365/compare-microsoft-365-enterprise-plans) or [G3](https://www.microsoft.com/en-us/microsoft-365/government) license level at a minimum. Therefore, only licenses not included in E3/G3 are listed.
+The **License Requirements** sections of this document assume the organization is using an [M365 E3](https://www.microsoft.com/en-us/microsoft-365/compare-microsoft-365-enterprise-plans) license level at a minimum. Therefore, only licenses not included in E3 are listed.
 
 ## Key Terminology
 The key words "MUST," "MUST NOT," "REQUIRED," "SHALL," "SHALL NOT," "SHOULD," "SHOULD NOT," "RECOMMENDED," "MAY," and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://datatracker.ietf.org/doc/html/rfc2119).
 
 **User Types**: Access to Microsoft Teams can be controlled based on user type. In this baseline, the types of users are defined as follows:
 
-1.  **Internal users**: Members of the agency's M365 tenant
+1.  **Internal users**: Members of the organization's M365 tenant
 
 2.  **External users**: Members of a different M365 tenant
 
 3.  **Business to Business (B2B) guest users**: External users who are
     formally invited to collaborate with the team and added to the
-    agency's Microsoft Entra as guest users. These users
+    organization's Microsoft Entra as guest users. These users
     authenticate with their home organization/tenant and are granted
     access to the team by virtue of being listed as guest users on the
     tenant's Microsoft Entra.
@@ -37,14 +36,13 @@ The key words "MUST," "MUST NOT," "REQUIRED," "SHALL," "SHALL NOT," "SHOULD," "S
     organization (e.g., personal Microsoft accounts)
 
 5.  **Anonymous users**: Microsoft Teams users joining calls who are not
-    authenticated through the agency's tenant. These users include unmanaged
+    authenticated through the organization's tenant. These users include unmanaged
     users, external users (except for B2B guests), and true anonymous
     users (i.e., users who are not logged in to any Microsoft or
     organization account, such as dial-in users[^1]).
 
 [^1]: Note that B2B guest users and all anonymous users except for external users appear in Teams calls as _John Doe (Guest)_. To avoid potential confusion, true guest users are always referred to as B2B guest users in this document.
 
-**BOD 25-01 Requirement**: This indicator means that the policy is required under [CISA BOD 25-01](https://www.cisa.gov/news-events/directives/bod-25-01-implementing-secure-practices-cloud-services).
 
 **Automated Check**: This indicator means that the policy can be automatically checked via ScubaGear. See the [Quick Start Guide](../../../README.md#quick-start-guide) for help getting started.
 
@@ -60,7 +58,7 @@ The key words "MUST," "MUST NOT," "REQUIRED," "SHALL," "SHALL NOT," "SHOULD," "S
 
 This section helps reduce security risks posed by external participants during Microsoft Teams meetings. In this instance, the term "external participants" includes external users, B2B guest users, unmanaged users, and anonymous users.
 
-This section also helps reduce security risks related to user permissions for recording Microsoft Teams meetings. These policies and user permissions apply to meetings hosted by a user, as well as during one-on-one calls and group calls started by a user. Agencies should comply with any other applicable policies or legislation in addition to this guidance.
+This section also helps reduce security risks related to user permissions for recording Microsoft Teams meetings. These policies and user permissions apply to meetings hosted by a user, as well as during one-on-one calls and group calls started by a user. Organizations should comply with any other applicable policies or legislation in addition to this guidance.
 
 ### Policies
 
@@ -70,24 +68,21 @@ External meeting participants SHOULD NOT be enabled to request control of shared
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 
 <!--Policy: MS.TEAMS.1.1v1; Criticality: SHOULD -->
-- _Rationale:_ An external participant with control of a shared screen could potentially perform unauthorized actions on the shared screen. This policy reduces that risk by removing an external participant's ability to request control. However, if an agency has a legitimate use case to grant this control, it may be done on a case-by-case basis.
+- _Rationale:_ An external participant with control of a shared screen could potentially perform unauthorized actions on the shared screen. This policy reduces that risk by removing an external participant's ability to request control. However, if an organization has a legitimate use case to grant this control, it may be done on a case-by-case basis.
 - _Last modified:_ July 2023
 - _Note:_ This policy applies to the Global (Org-wide default) meeting policy, as well as custom meeting policies.
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ AC-17a
 - _MITRE ATT&CK TTP Mapping:_
   - None
 
 #### MS.TEAMS.1.2v2
 Anonymous users SHALL NOT be enabled to start Microsoft Teams meetings.
 
-[![BOD 25-01 Requirement](https://img.shields.io/badge/BOD_25--01_Requirement-C41230)](https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services)
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 
 <!--Policy: MS.TEAMS.1.2v2; Criticality: SHALL -->
-- _Rationale:_ This policy protects against anonymous users starting Microsoft Teams meetings and potentially scraping internal contacts. The policy is beneficial for agencies that have implemented custom policies, providing flexibility for some users to automatically admit "everyone" to an Microsoft Teams meeting.
+- _Rationale:_ This policy protects against anonymous users starting Microsoft Teams meetings and potentially scraping internal contacts. The policy is beneficial for organizations that have implemented custom policies, providing flexibility for some users to automatically admit "everyone" to an Microsoft Teams meeting.
 - _Last modified:_ August 2025
 - _Note:_ This policy applies to the Global (Org-wide default) meeting policy, and custom meeting policies if they exist.
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ SC-15a
 - _MITRE ATT&CK TTP Mapping:_
   - [T1078: Valid Accounts](https://attack.mitre.org/techniques/T1078/)
     - [T1078.001: Default Accounts](https://attack.mitre.org/techniques/T1078/001/)
@@ -98,10 +93,9 @@ Anonymous users and dial-in callers SHOULD NOT be admitted automatically.
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 
 <!--Policy: MS.TEAMS.1.3v1; Criticality: SHOULD -->
-- _Rationale:_ Automatically allowing admittance to anonymous and dial-in users diminishes control of meeting participation and invites a potential data breach. This policy reduces that risk by requiring all anonymous and dial-in users to wait in a lobby until admitted by an authorized meeting participant. If the agency has a use case to admit members of specific trusted organizations and/or B2B guests automatically, custom policies may be created and assigned to authorized meeting organizers.
+- _Rationale:_ Automatically allowing admittance to anonymous and dial-in users diminishes control of meeting participation and invites a potential data breach. This policy reduces that risk by requiring all anonymous and dial-in users to wait in a lobby until admitted by an authorized meeting participant. If the organization has a use case to admit members of specific trusted organizations and/or B2B guests automatically, custom policies may be created and assigned to authorized meeting organizers.
 - _Last modified:_ July 2023
 - _Note:_ This policy applies to the Global (Org-wide default) meeting policy. Custom meeting policies MAY be created to allow specific users more flexibility. For example, B2B guest users and trusted partner members may be admitted automatically into meetings organized by authorized users.
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ SC-15a
 - _MITRE ATT&CK TTP Mapping:_
   - None
 
@@ -114,7 +108,6 @@ Internal users SHOULD be admitted to Microsoft Teams meetings automatically.
 - _Rationale:_ Requiring internal users to wait in the lobby for explicit admission can lead to admission fatigue. This policy enables internal users to be automatically admitted to the meeting through global policy.
 - _Last modified:_ July 2023
 - _Note:_ This policy applies to the Global (Org-wide default) meeting policy. Custom meeting policies MAY be created to allow specific users more flexibility.
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ AC-3
 - _MITRE ATT&CK TTP Mapping:_
   - None
 
@@ -127,7 +120,6 @@ Dial-in users SHOULD NOT be enabled to bypass the lobby.
 - _Rationale:_ Automatically admitting dial-in users reduces control over who can participate in a meeting and increases the potential for data breaches. This policy reduces the risk by requiring all dial-in users to wait in a lobby until they are admitted by an authorized meeting participant.
 - _Last modified:_ July 2023
 - _Note:_ This policy applies to the Global (Org-wide default) meeting policy, as well as custom meeting policies.
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ SC-15a
 - _MITRE ATT&CK TTP Mapping:_
   - None
 
@@ -137,10 +129,9 @@ Meeting recording SHOULD be disabled.
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 
 <!--Policy: MS.TEAMS.1.6v1; Criticality: SHOULD -->
-- _Rationale:_ Allowing any user to record an Microsoft Teams meeting may lead to unauthorized disclosure of shared information, including audio, video, and shared screens. By disabling the meeting recording setting in the Global (Org-wide default) meeting policy, the agency limits information exposure.
+- _Rationale:_ Allowing any user to record an Microsoft Teams meeting may lead to unauthorized disclosure of shared information, including audio, video, and shared screens. By disabling the meeting recording setting in the Global (Org-wide default) meeting policy, the organization limits information exposure.
 - _Last modified:_ March 2025
 - _Note:_ This policy applies to the Global (Org-wide default) meeting policy. Custom policies MAY be created to allow more flexibility for specific users.
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ CM-7
 - _MITRE ATT&CK TTP Mapping:_
   - None
 
@@ -153,7 +144,6 @@ Meeting recording SHOULD be disabled.
 - _Rationale:_ Limiting recording permissions to only the organizer minimizes the security risk for live events, limiting recording to the organizer's discretion. This setting helps reduce data leakage and other security risks. Administrators can also disable recording for all live events.
 - _Last modified:_ March 2025
 - _Note:_ This policy applies to the Global (Org-wide default) meeting policy. Custom policies MAY be created to allow more flexibility for specific users.
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ AC-21a
 - _MITRE ATT&CK TTP Mapping:_
   - None
 
@@ -306,15 +296,13 @@ email address to initiate chats/calls entirely within Microsoft Teams.
 Blocking external access prevents external users from using Microsoft Teams as an
 avenue for reconnaissance or phishing. Even with external access
 disabled, external users will still be able to join Microsoft Teams calls,
-assuming "anonymous join" is enabled. Depending on agency need, if both
+assuming "anonymous join" is enabled. Depending on organization need, if both
 external access and "anonymous join" are blocked (neither are required
 nor recommended by this baseline), external collaborators would only be
 able to attend meetings if added as B2B guest users.
 
 External access may be granted on a per-domain basis. This may be
-desirable in some cases (e.g., for agency-to-agency collaboration). See
-the Chief Information Officer Council's [Interagency Collaboration
-Program](https://community.max.gov/display/Egov/Interagency+Collaboration+Program) Office of Management and Budget MA site for a list of .gov domains for sharing.
+desirable in some cases (e.g., for organization-to-organization collaboration).
 
 Similar to external users, blocking contact with unmanaged Microsoft Teams users prevents these users from looking up internal users by their email address and initiating Microsoft Teams calls/chats. Unmanaged users would still be able to join calls, assuming "anonymous join" is enabled. Additionally, unmanaged users may be added to Microsoft Teams chats if an internal user initiates contact.
 
@@ -323,13 +311,11 @@ Similar to external users, blocking contact with unmanaged Microsoft Teams users
 #### MS.TEAMS.2.1v2
 External access for users SHALL only be enabled on a per-domain basis.
 
-[![BOD 25-01 Requirement](https://img.shields.io/badge/BOD_25--01_Requirement-C41230)](https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services)
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 
 <!--Policy: MS.TEAMS.2.1v2; Criticality: SHALL -->
 - _Rationale:_ The default configuration allows members to communicate with all external users with similar access permissions. Unrestricted access can lead to data breaches and other security threats. This policy provides protection against threats posed by unrestricted access, allowing communication with only trusted domains.
 - _Last modified:_ August 2026
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ AC-3
 - _MITRE ATT&CK TTP Mapping:_
   - [T1199: Trusted Relationship](https://attack.mitre.org/techniques/T1199/)
   - [T1204: User Execution](https://attack.mitre.org/techniques/T1204/)
@@ -338,14 +324,11 @@ External access for users SHALL only be enabled on a per-domain basis.
 #### MS.TEAMS.2.2v2
 Unmanaged users SHALL NOT be enabled to initiate contact with internal users.
 
-[![BOD 25-01 Requirement](https://img.shields.io/badge/BOD_25--01_Requirement-C41230)](https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services)
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 
 <!--Policy: MS.TEAMS.2.2v2; Criticality: SHALL -->
 - _Rationale:_ Allowing contact from unmanaged users can expose users to email and contact address harvesting. The policy provides protection against this type of harvesting.
 - _Last modified:_ August 2026
-- _Note:_ This policy's availability may vary by Microsoft 365 environment and tenant, particularly within Government Community Cloud (GCC), GCC High, and Department of Defense (DoD) tenants.
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ CM-7, SI-8
 - _MITRE ATT&CK TTP Mapping:_
   - [T1204: User Execution](https://attack.mitre.org/techniques/T1204/)
     - [T1204.001: Malicious Link](https://attack.mitre.org/techniques/T1204/001/)
@@ -358,8 +341,6 @@ Internal users SHOULD NOT be enabled to initiate contact with unmanaged users.
 <!--Policy: MS.TEAMS.2.3v2; Criticality: SHOULD -->
 - _Rationale:_ Contact with unmanaged users can pose the risk of data leakage and other security threats. This policy provides protection by disabling internal user access to unmanaged users.
 - _Last modified:_ August 2026
-- _Note:_ This policy's availability may vary by Microsoft 365 environment and tenant, particularly within Government Community Cloud (GCC), GCC High, and Department of Defense (DoD) tenants.
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ CM-7, SC-7(10)(a)
 - _MITRE ATT&CK TTP Mapping:_
   - [T1204: User Execution](https://attack.mitre.org/techniques/T1204/)
     - [T1204.001: Malicious Link](https://attack.mitre.org/techniques/T1204/001/)
@@ -457,14 +438,11 @@ This section helps reduce potential security risks related to Teams' email integ
 #### MS.TEAMS.4.1v1
 Microsoft Teams email integration SHALL be disabled.
 
-[![BOD 25-01 Requirement](https://img.shields.io/badge/BOD_25--01_Requirement-C41230)](https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services)
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 
 <!--Policy: MS.TEAMS.4.1v1; Criticality: SHALL -->
-- _Rationale:_ Microsoft Teams email integration associates a Microsoft (not tenant domain) email address with a Teams channel. Channel emails are addressed using the Microsoft-owned domain <code>&lt;teams.ms&gt;</code>. By disabling Teams email integration, the agency prevents potentially sensitive Teams messages from being sent through external email gateways.
+- _Rationale:_ Microsoft Teams email integration associates a Microsoft (not tenant domain) email address with a Teams channel. Channel emails are addressed using the Microsoft-owned domain <code>&lt;teams.ms&gt;</code>. By disabling Teams email integration, the organization prevents potentially sensitive Teams messages from being sent through external email gateways.
 - _Last modified:_ July 2023
-- _Note:_ Teams email integration availability may vary by Microsoft 365 environment and tenant, particularly within Government Community Cloud (GCC), GCC High, and Department of Defense (DoD) tenants.
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ SI-8, SC-7(10)(a), AC-4
 - _MITRE ATT&CK TTP Mapping:_
   - [T1204: User Execution](https://attack.mitre.org/techniques/T1204/)
     - [T1204.001: Malicious Link](https://attack.mitre.org/techniques/T1204/001/)
@@ -510,42 +488,39 @@ This section helps reduce security risks associated with applications integrated
 ### Policies
 
 #### MS.TEAMS.5.1v2
-Agencies SHOULD only allow installation of Microsoft applications approved by the agency.
+Organizations SHOULD only allow installation of Microsoft applications approved by the organization.
 
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 
 <!--Policy: MS.TEAMS.5.1v2; Criticality: SHOULD -->
-- _Rationale:_ Allowing Microsoft Teams integration with all Microsoft applications can expose the agency to potential vulnerabilities present in those applications. By only allowing specific, agency-approved Microsoft applications and blocking all others, the agency can better manage application integration and potential exposure points.
+- _Rationale:_ Allowing Microsoft Teams integration with all Microsoft applications can expose the organization to potential vulnerabilities present in those applications. By only allowing specific, organization-approved Microsoft applications and blocking all others, the organization can better manage application integration and potential exposure points.
 - _Last modified:_ August 2026
 - _Note:_ This policy applies to the Global (Org-wide default) policy, all custom policies, and the org-wide app settings. Custom policies MAY be created to allow more flexibility for specific users.
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ CM-11
 - _MITRE ATT&CK TTP Mapping:_
   - [T1195: Supply Chain Compromise](https://attack.mitre.org/techniques/T1195/)
 
 #### MS.TEAMS.5.2v2
-Agencies SHOULD only allow installation of third-party applications approved by the agency.
+Organizations SHOULD only allow installation of third-party applications approved by the organization.
 
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 
 <!--Policy: MS.TEAMS.5.2v2; Criticality: SHOULD -->
-- _Rationale:_ Allowing Microsoft Teams integration with third-party applications can expose the agency to potential vulnerabilities present in an application not managed by the agency. By allowing only specific, agency-approved third-party applications and blocking all others, the agency can limit its exposure to third-party application vulnerabilities.
+- _Rationale:_ Allowing Microsoft Teams integration with third-party applications can expose the organization to potential vulnerabilities present in an application not managed by the organization. By allowing only specific, organization-approved third-party applications and blocking all others, the organization can limit its exposure to third-party application vulnerabilities.
 - _Last modified:_ August 2026
-- _Note:_ This policy applies to the Global (Org-wide default) policy, all custom policies if they exist, and the org-wide settings. Custom policies MAY be created to allow more flexibility for specific users. Third-party apps may not be available in the Government Community Cloud (GCC), GCC High, and Department of Defense (DoD) regions.
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ CM-11
+- _Note:_ This policy applies to the Global (Org-wide default) policy, all custom policies if they exist, and the org-wide settings. Custom policies MAY be created to allow more flexibility for specific users.
 - _MITRE ATT&CK TTP Mapping:_
   - [T1195: Supply Chain Compromise](https://attack.mitre.org/techniques/T1195/)
   - [T1528: Steal Application Access Token](https://attack.mitre.org/techniques/T1528/)
 
 #### MS.TEAMS.5.3v2
-Agencies SHOULD only allow installation of custom applications approved by the agency.
+Organizations SHOULD only allow installation of custom applications approved by the organization.
 
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 
 <!--Policy: MS.TEAMS.5.3v2; Criticality: SHOULD -->
-- _Rationale:_ Allowing Teams integration with custom applications can expose the agency to potential vulnerabilities present in an application not managed by the agency. By allowing only specific applications approved by the agency and blocking all others, the agency can limit its exposure to custom application vulnerabilities.
+- _Rationale:_ Allowing Teams integration with custom applications can expose the organization to potential vulnerabilities present in an application not managed by the organization. By allowing only specific applications approved by the organization and blocking all others, the organization can limit its exposure to custom application vulnerabilities.
 - _Last modified:_ August 2026
-- _Note:_ This policy applies to the Global (Org-wide default) policy, all custom policies if they exist, and the org-wide settings. Custom policies MAY be created to allow more flexibility for specific users. Custom apps may not be available in the Government Community Cloud (GCC), GCC High, and Department of Defense (DoD) regions.
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ CM-11
+- _Note:_ This policy applies to the Global (Org-wide default) policy, all custom policies if they exist, and the org-wide settings. Custom policies MAY be created to allow more flexibility for specific users.
 - _MITRE ATT&CK TTP Mapping:_
   - [T1195: Supply Chain Compromise](https://attack.mitre.org/techniques/T1195/)
   - [T1528: Steal Application Access Token](https://attack.mitre.org/techniques/T1528/)
@@ -566,11 +541,11 @@ Agencies SHOULD only allow installation of custom applications approved by the a
 
 Legacy implementation instructions for this section are now located in Appendix B at the end of this document. If your tenant has the Version 2 settings available, there is no need to perform the legacy implementation instructions. These instructions will remain only until they are fully depreciated.
 
-**For agencies using ScubaGear: ScubaGear will continue to look for and gather legacy policies when running in any mode. However, there is a limitation in the API when gathering the data for the report. Users must utilize "interactive mode" to allow ScubaGear to gather data for the new portal-based settings. Use of ScubaGear is strongly recommended but remains optional.**
+**For organizations using ScubaGear: ScubaGear will continue to look for and gather legacy policies when running in any mode. However, there is a limitation in the API when gathering the data for the report. Users must utilize "interactive mode" to allow ScubaGear to gather data for the new portal-based settings. Use of ScubaGear is strongly recommended but remains optional.**
 
 #### MS.TEAMS.5.1v2 Instructions
 
-To ensure users can only install Microsoft apps approved by the agency:
+To ensure users can only install Microsoft apps approved by the organization:
 
 1.  Sign in to the **Microsoft Teams admin center**.
 
@@ -604,7 +579,7 @@ To ensure users can only install Microsoft apps approved by the agency:
 
 #### MS.TEAMS.5.2v2 Instructions
 
-To ensure users can only install third-party apps approved by the agency:
+To ensure users can only install third-party apps approved by the organization:
 
 1.  Sign in to the **Microsoft Teams admin center**.
 
@@ -638,7 +613,7 @@ To ensure users can only install third-party apps approved by the agency:
 
 #### MS.TEAMS.5.3v2 Instructions
 
-To ensure users can only install custom apps approved by the agency:
+To ensure users can only install custom apps approved by the organization:
 
 1.  Sign in to the **Microsoft Teams admin center**.
 
@@ -745,7 +720,7 @@ If there is a legitimate business need, custom meeting policies can be defined w
 
 ##### Optional (if allowing specific apps):
 
-7.  If specific apps have been approved by the agency for use, press the **Org-wide app settings** button at the top of the page.
+7.  If specific apps have been approved by the organization for use, press the **Org-wide app settings** button at the top of the page.
     - Under the **Third-party apps** section, set **Third-party apps** to the **On** position.
     - Click **Save**.
     - In the **Third-party apps** section on the policy screen, click on the dropdown and select **Allow specific apps and block all others**.
@@ -778,7 +753,7 @@ If there is a legitimate business need, custom meeting policies can be defined w
 
 ##### Optional (if allowing specific apps):
 
-7.  If specific apps have been approved by the agency for use, press the **Org-wide app settings** button at the top of the page.
+7.  If specific apps have been approved by the organization for use, press the **Org-wide app settings** button at the top of the page.
     - Under the **Custom apps** section, set **Let users interact with custom apps in preview** to the **On** position.
     - Click **Save**.
     - In the **Custom apps** section on the policy screen, click on the dropdown and select **Allow specific apps and block all others**.

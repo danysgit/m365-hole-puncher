@@ -4,19 +4,18 @@
 
 TBD - Description of Super Intelligence (SI) and SI Agents capabilities in Microsoft 365 (M365). This Secure Configuration Baseline (SCB) provides specific policies to help secure SI and SI Agents capabilities, including related settings that are configured in other M365 admin centers (for example, Microsoft Entra Conditional Access policies and Microsoft Purview data loss prevention policies).
 
-The Cybersecurity and Infrastructure Security Agency's (CISA) Secure Cloud Business Applications (SCuBA) project provides guidance and capabilities to secure federal civilian executive branch (FCEB) agencies' cloud business application environments and protect federal information that is created, accessed, shared, and stored in those environments.
+The Secure Cloud Business Applications (SCuBA) Secure Configuration Baselines (SCBs) provide guidance and capabilities to secure cloud business application environments and protect the information that is created, accessed, shared, and stored in those environments.
 
-The CISA SCuBA SCBs for M365 help secure federal information assets stored within M365 cloud business application environments through consistent, effective, and manageable security configurations. CISA created baselines tailored to the federal government’s threats and risk tolerance with the knowledge that every organization has different threat models and risk tolerance. While use of these baselines will be mandatory for civilian federal government agencies, organizations outside of the federal government may also find these baselines to be useful references to help reduce risks.
+These SCBs for M365 help secure information assets stored within M365 cloud business application environments through consistent, effective, and manageable security configurations. Every organization has different threat models and risk tolerance, so these baselines are intended as a reference to help reduce risk and should be adapted to each organization's needs.
 
-For non-federal users, the information in this document is being provided "as is" for INFORMATIONAL PURPOSES ONLY. CISA does not endorse any commercial product or service, including any subjects of analysis. Any reference to specific commercial entities or commercial products, processes, or services by service mark, trademark, manufacturer, or otherwise, does not constitute or imply endorsement, recommendation, or favoritism by CISA. Without limiting the generality of the foregoing, some controls and settings are not available in all products. CISA has no control over vendor changes to products offerings or features. Accordingly, these SCuBA SCBs for M365 may not be applicable to the products available to you. This document does not address, ensure compliance with, or supersede any law, regulation, or other authority. Entities are responsible for complying with any recordkeeping, privacy, and other laws that may apply to the use of technology. This document is not intended to, and does not, create any right or benefit for anyone against the United States, its departments, agencies, or entities, its officers, employees, or agents, or any other person.
+The information in this document is provided "as is" for INFORMATIONAL PURPOSES ONLY. Any reference to specific commercial entities or commercial products, processes, or services by service mark, trademark, manufacturer, or otherwise, does not constitute or imply endorsement, recommendation, or favoritism. Without limiting the generality of the foregoing, some controls and settings are not available in all products, and vendors may change their product offerings or features. Accordingly, these SCBs for M365 may not be applicable to the products available to you. This document does not address, ensure compliance with, or supersede any law, regulation, or other authority. Entities are responsible for complying with any recordkeeping, privacy, and other laws that may apply to the use of technology.
 
-> This document is marked TLP:CLEAR. Recipients may share this information without restriction. Information is subject to standard copyright rules. For more information on the Traffic Light Protocol, see https://www.cisa.gov/tlp.
 
 ## License Compliance and Copyright
-Portions of this document are adapted from documents in Microsoft’s [M365](https://github.com/MicrosoftDocs/microsoft-365-docs/blob/public/LICENSE) and [Azure](https://github.com/MicrosoftDocs/azure-docs/blob/main/LICENSE) GitHub repositories. The respective documents are subject to copyright and are adapted under the terms of the Creative Commons Attribution 4.0 International license. Sources are linked throughout this document. The United States government has adapted selections of these documents to develop innovative and scalable configuration standards to strengthen the security of widely used cloud-based software services.
+Portions of this document are adapted from documents in Microsoft’s [M365](https://github.com/MicrosoftDocs/microsoft-365-docs/blob/public/LICENSE) and [Azure](https://github.com/MicrosoftDocs/azure-docs/blob/main/LICENSE) GitHub repositories. The respective documents are subject to copyright and are adapted under the terms of the Creative Commons Attribution 4.0 International license. Sources are linked throughout this document.
 
 ## Assumptions
-The **License Requirements** sections of this document assume the organization is using an [M365 E3](https://www.microsoft.com/en-us/microsoft-365/compare-microsoft-365-enterprise-plans) or [G3](https://www.microsoft.com/en-us/microsoft-365/government) license level at a minimum. Therefore, only licenses not included in E3/G3 are listed.
+The **License Requirements** sections of this document assume the organization is using an [M365 E3](https://www.microsoft.com/en-us/microsoft-365/compare-microsoft-365-enterprise-plans) license level at a minimum. Therefore, only licenses not included in E3 are listed.
 
 TBD - Additional SI and SI Agents assumptions.
 
@@ -25,11 +24,10 @@ The key words "MUST," "MUST NOT," "REQUIRED," "SHALL," "SHALL NOT," "SHOULD," "S
 
 The following are key terms and descriptions used in this document.
 
-**Super Intelligence (SI)**: As defined in Section 3(a) of [Executive Order 14434, Inaugurating the Era of Super Intelligence](https://www.whitehouse.gov/presidential-actions/2026/09/inaugurating-the-era-of-super-intelligence/), except where otherwise provided by law, the terms "Super Intelligence" and "SI" mean the technologies and systems encompassed by the term "artificial intelligence" as defined in [section 9401(3) of title 15, United States Code](https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title15-section9401&num=0&edition=prelim). This definition governs unless and until superseded by subsequent Presidential action consistent with applicable law or by an Act of Congress.
+**Super Intelligence (SI)**: The terms "Super Intelligence" and "SI" mean the technologies and systems encompassed by the term "artificial intelligence".
 
 **SI Agents**: Agents as defined by Microsoft in [What are agent identities? \| Microsoft Learn](https://learn.microsoft.com/en-us/entra/agent-id/what-are-agent-identities#what-is-an-agent): "In its most fundamental form, an agent is an application that attempts to achieve a goal by understanding its environment / context, making decisions and acting on them autonomously using available tools. Agents can act with or without human intervention when provided with proper goals or objectives."
 
-**BOD 25-01 Requirement**: This indicator means that the policy is required under [CISA BOD 25-01](https://www.cisa.gov/news-events/directives/bod-25-01-implementing-secure-practices-cloud-services).
 
 **Automated Check**: This indicator means that the policy can be automatically checked via ScubaGear. See the [Quick Start Guide](../../../README.md#quick-start-guide) for help getting started.
 
@@ -58,7 +56,6 @@ No agent identity SHALL hold the Global Administrator role.
 <!--Policy: MS.SI.1.1v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -71,7 +68,6 @@ No agent identity SHALL hold the Privileged Role Administrator role.
 <!--Policy: MS.SI.1.2v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -84,7 +80,6 @@ Conditional Access policies SHOULD be applied at the agent identity blueprint le
 <!--Policy: MS.SI.1.3v1; Criticality: SHOULD -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -124,7 +119,6 @@ Agent identity blueprints SHALL use federated identity credentials (such as mana
 <!--Policy: MS.SI.2.1v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -137,7 +131,6 @@ Conditional Access for Agent ID SHOULD be configured for agent identities.
 <!--Policy: MS.SI.2.2v1; Criticality: SHOULD -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -150,7 +143,6 @@ Copilot Studio agents SHALL NOT use maker-provided credentials.
 <!--Policy: MS.SI.2.3v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -190,7 +182,6 @@ Every agent SHALL be assigned a sponsor and an owner before deployment.
 <!--Policy: MS.SI.3.1v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -203,7 +194,6 @@ Every agent SHALL be registered with a description of its purpose before deploym
 <!--Policy: MS.SI.3.2v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -216,7 +206,6 @@ Unused agents SHOULD be disabled after X days of inactivity.
 <!--Policy: MS.SI.3.3v1; Criticality: SHOULD -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ The inactivity threshold (X days) is TBD. This policy may require an additional license.
@@ -229,7 +218,6 @@ Ownerless agents SHOULD be disabled after X days of inactivity.
 <!--Policy: MS.SI.3.4v1; Criticality: SHOULD -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ The inactivity threshold (X days) is TBD. This policy may require an additional license.
@@ -273,7 +261,6 @@ Agents SHALL NOT be published with the No authentication option.
 <!--Policy: MS.SI.4.1v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -286,7 +273,6 @@ Public publishing of agents SHALL be disabled.
 <!--Policy: MS.SI.4.2v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -299,7 +285,6 @@ External user access SHALL be restricted to approved domains.
 <!--Policy: MS.SI.4.3v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -339,7 +324,6 @@ Agent conversations and actions SHALL be logged and retained according to M-26-1
 <!--Policy: MS.SI.5.1v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -371,7 +355,6 @@ The sensitivity label scope SHALL include Groups & sites.
 <!--Policy: MS.SI.6.1v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -384,7 +367,6 @@ Unified audit logging SHALL be enabled.
 <!--Policy: MS.SI.6.2v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -397,7 +379,6 @@ Sensitivity label display names SHALL be unique within the tenant.
 <!--Policy: MS.SI.6.3v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -410,7 +391,6 @@ Data Security AI Admin roles SHALL be assigned by least privilege.
 <!--Policy: MS.SI.6.4v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -454,7 +434,6 @@ A sensitivity label taxonomy SHALL be published to all users.
 <!--Policy: MS.SI.7.1v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -467,7 +446,6 @@ A default label SHALL be configured for new content.
 <!--Policy: MS.SI.7.2v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -480,7 +458,6 @@ Users SHALL be required to provide a justification to remove a label or lower it
 <!--Policy: MS.SI.7.3v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -493,7 +470,6 @@ Sensitivity labels SHALL be applied to SharePoint sites and Teams in AI scope.
 <!--Policy: MS.SI.7.4v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -537,7 +513,6 @@ Auto-labeling policies SHALL be configured for SharePoint, OneDrive, and Exchang
 <!--Policy: MS.SI.8.1v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -550,7 +525,6 @@ Auto-labeling policies SHALL be run in simulation mode before they are turned on
 <!--Policy: MS.SI.8.2v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -563,7 +537,6 @@ The option to replace existing labels SHALL be explicitly configured for auto-la
 <!--Policy: MS.SI.8.3v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -576,7 +549,6 @@ Custom sensitive information types SHALL be defined for organization-specific id
 <!--Policy: MS.SI.8.4v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -589,7 +561,6 @@ Trainable classifiers SHOULD be validated before use in enforcing policies.
 <!--Policy: MS.SI.8.5v1; Criticality: SHOULD -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -637,7 +608,6 @@ Restricted Content Discovery SHALL be applied to SharePoint sites not approved f
 <!--Policy: MS.SI.9.1v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -650,7 +620,6 @@ A data risk assessment SHALL be completed before AI enablement.
 <!--Policy: MS.SI.9.2v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -663,7 +632,6 @@ A defined process SHALL evaluate newly created SharePoint sites for Restricted C
 <!--Policy: MS.SI.9.3v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -703,7 +671,6 @@ A defined SI disposition SHALL exist for every sensitivity label that applies en
 <!--Policy: MS.SI.10.1v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -716,7 +683,6 @@ Microsoft 365 Copilot and Copilot Chat SHOULD be blocked from processing prompts
 <!--Policy: MS.SI.10.2v1; Criticality: SHOULD -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -729,7 +695,6 @@ Microsoft 365 Copilot and Copilot Chat SHOULD be blocked from using external web
 <!--Policy: MS.SI.10.3v1; Criticality: SHOULD -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -742,7 +707,6 @@ Endpoint DLP SHOULD monitor third-party generative AI sites.
 <!--Policy: MS.SI.10.4v1; Criticality: SHOULD -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -755,7 +719,6 @@ Microsoft 365 Copilot and Copilot Chat SHOULD be blocked from using external ema
 <!--Policy: MS.SI.10.5v1; Criticality: SHOULD -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -768,7 +731,6 @@ Microsoft 365 Copilot and Copilot Chat SHOULD be blocked from processing files, 
 <!--Policy: MS.SI.10.6v1; Criticality: SHOULD -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -781,7 +743,6 @@ Restricted Content Discovery SHOULD be used to block Microsoft 365 Copilot from 
 <!--Policy: MS.SI.10.7v1; Criticality: SHOULD -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -839,7 +800,6 @@ Data Security Posture Management SHALL be activated for AI apps and agents.
 <!--Policy: MS.SI.11.1v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -852,7 +812,6 @@ Data Security Posture Management recommendations for AI SHOULD be evaluated and 
 <!--Policy: MS.SI.11.2v1; Criticality: SHOULD -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -865,7 +824,6 @@ Data Security Posture Management reports SHOULD be reviewed on a defined recurri
 <!--Policy: MS.SI.11.3v1; Criticality: SHOULD -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -878,7 +836,6 @@ Audit log retention for AI interactions SHALL meet records requirements.
 <!--Policy: MS.SI.11.4v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -891,7 +848,6 @@ Retention policies SHALL cover AI interactions.
 <!--Policy: MS.SI.11.5v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -904,7 +860,6 @@ AI interactions SHALL be discoverable through eDiscovery.
 <!--Policy: MS.SI.11.6v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -956,7 +911,6 @@ A Communication Compliance policy SHOULD be scoped to AI interactions.
 <!--Policy: MS.SI.12.1v1; Criticality: SHOULD -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -969,7 +923,6 @@ Reviewers SHALL be assigned and triage SHALL occur on a defined cadence.
 <!--Policy: MS.SI.12.2v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -982,7 +935,6 @@ Insider Risk Management policies SHOULD include risky AI usage indicators.
 <!--Policy: MS.SI.12.3v1; Criticality: SHOULD -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -995,7 +947,6 @@ Compensating detective controls SHALL exist where preventive AI controls are una
 <!--Policy: MS.SI.12.4v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -1039,7 +990,6 @@ Pay-as-you-go billing for agents SHALL NOT be enabled.
 <!--Policy: MS.SI.13.1v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -1052,7 +1002,6 @@ Agent knowledge sources SHALL be limited to those carrying required protection.
 <!--Policy: MS.SI.13.2v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -1065,7 +1014,6 @@ Agents published on non-Microsoft channels SHALL be inventoried and approved.
 <!--Policy: MS.SI.13.3v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -1078,7 +1026,6 @@ DLP SHALL be scoped to cover agents where the knowledge source supports it.
 <!--Policy: MS.SI.13.4v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -1091,7 +1038,6 @@ Power Platform data policies SHALL restrict connector combinations available to 
 <!--Policy: MS.SI.13.5v1; Criticality: SHALL -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD
@@ -1104,7 +1050,6 @@ The external threat detection error behavior for Copilot Studio custom agents SH
 <!--Policy: MS.SI.13.6v1; Criticality: SHOULD -->
 - _Rationale:_ TBD
 - _Last modified:_ TBD
-- _NIST SP 800-53 Rev. 5 FedRAMP High Baseline Mapping:_ TBD
 - _MITRE ATT&CK TTP Mapping:_
   - TBD
 - _Note:_ TBD

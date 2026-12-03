@@ -2,6 +2,7 @@ window.addEventListener('DOMContentLoaded', () => {
     const darkMode = getJsonData('dark-mode-flag') === true;
 
     applyScopeAttributes();
+    localizeDates();
     mountDarkMode(darkMode, "Parent Report");
 });
 

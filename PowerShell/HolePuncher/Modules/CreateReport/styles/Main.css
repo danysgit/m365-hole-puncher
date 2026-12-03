@@ -1211,3 +1211,16 @@ img.product-logo { width: 1.35em; height: 1.35em; vertical-align: -0.25em; margi
 h1 img.product-logo { width: 1.5em; height: 1.5em; margin-right: .45em; vertical-align: -0.3em; }
 img.product-logo.padded { width: 2.1em; height: 2.1em; margin: -.4em .25em -.4em -.35em; vertical-align: middle; }
 h1 img.product-logo.padded { width: 2.4em; height: 2.4em; }
+
+/* Tenant info, severity labels and admin checklist */
+.domain-list { list-style: none; margin: 0; padding: 0; }
+.domain-list li { padding: 2px 0; }
+.domain-list li.default-domain { font-weight: 700; }
+.domain-list li.default-domain::before { content: "\2714"; color: #1e8e3e; margin-right: 0.4em; }
+.domain-list li:not(.default-domain) { padding-left: 1.4em; }
+.severity-action { font-size: 0.85em; opacity: 0.8; margin-top: 2px; }
+.checklist-bar { display: flex; gap: 1em; align-items: center; margin: 0.5em 3.125em; font-family: Arial, Helvetica, sans-serif; font-size: 0.875em; }
+.checklist-cell select, .checklist-cell input { display: block; width: 100%; box-sizing: border-box; margin-bottom: 3px; font-size: 0.95em; }
+tr[data-checklist="resolved"] td, tr[data-checklist="not-necessary"] td { opacity: 0.6; }
+tr[data-checklist="in-progress"] .checklist-cell select { border: 2px solid #f9ab00; }
+tr[data-checklist="resolved"] .checklist-cell select { border: 2px solid #1e8e3e; }

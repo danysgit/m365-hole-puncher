@@ -28,6 +28,9 @@ window.addEventListener('DOMContentLoaded', () => {
 
     colorRows();
     applyScopeAttributes();
+    localizeDates();
+    relabelCriticality();
+    buildChecklist();
     truncateSPFList(MAX_DNS_ENTRIES);
     truncateDNSTables(MAX_DNS_ENTRIES);
     mountDarkMode(darkMode, "Individual Report");

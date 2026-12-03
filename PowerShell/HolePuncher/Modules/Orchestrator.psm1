@@ -1985,7 +1985,9 @@ function New-ReportCover {
         [Parameter(Mandatory = $true)]
         $TenantDetails,
         [Parameter(Mandatory = $false)]
-        $ReportDate
+        $ReportDate,
+        [Parameter(Mandatory = $false)]
+        $ReportZulu
     )
     Add-Type -AssemblyName System.Web
     $Tenant = [System.Web.HttpUtility]::HtmlEncode([string]$TenantDetails.DisplayName)
@@ -1996,7 +1998,7 @@ function New-ReportCover {
     <div class="cover-brand">Hole Puncher <span>for Microsoft 365</span></div>
     <h2 class="cover-title">Microsoft 365 Security Configuration Review</h2>
     <p class="cover-tenant">Prepared for <strong>$Tenant</strong> ($Domain)</p>
-    <p class="cover-date">$Date</p>
+    <p class="cover-date"><time class="local-date" datetime="$ReportZulu">$Date</time></p>
 </section>
 "@
 }
@@ -2209,19 +2211,14 @@ function Invoke-ReportCreation {
                 "Details" = "$PassesSummary $WarningsSummary $FailuresSummary $ManualSummary $OmitSummary $IncorrectResultSummary $ErrorSummary"
                 }
             }
-            $TenantMetaData += [pscustomobject]@{
-                "Tenant Display Name" = $TenantDetails.DisplayName;
-                "Tenant Domain Name" = $TenantDetails.DomainName
-                "Tenant ID" = $TenantDetails.TenantId;
-                "Report Date" = $Report.Date;
-            }
-            $TenantMetaData = $TenantMetaData | ConvertTo-Html -Fragment -ErrorAction 'Stop'
-            $TenantMetaData = $TenantMetaData -replace '^(.*?)<table>','<table class ="tenantdata" style = "text-align:center;">'
+            $ProviderJSONFilePath = Join-Path -Path $OutFolderPath -ChildPath "$($ScubaConfig.OutProviderFileName).json"
+            $ProviderJson = Get-Utf8NoBom -FilePath $ProviderJSONFilePath | ConvertFrom-Json
+            $TenantMetaData = New-TenantInfoTable -TenantDetails $TenantDetails -ReportDate $Report.Date -ReportZulu $ProviderJson.timestamp_zulu
+
             $Fragment = $Fragment | ConvertTo-Html -Fragment -ErrorAction 'Stop'
 
             # No -Resolve: it expands wildcard chars (e.g. []); Get-Utf8NoBom resolves the path literally.
-            $ProviderJSONFilePath = Join-Path -Path $OutFolderPath -ChildPath "$($ScubaConfig.OutProviderFileName).json"
-            $ReportUuid = $(Get-Utf8NoBom -FilePath $ProviderJSONFilePath | ConvertFrom-Json).report_uuid
+            $ReportUuid = $ProviderJson.report_uuid
 
             $ReportHtmlPath = Join-Path -Path $ReporterPath -ChildPath "ParentReport" -ErrorAction 'Stop'
             $JsonScriptTags = @(
@@ -2229,7 +2226,7 @@ function Invoke-ReportCreation {
             ) -join "`n"
             $ReportHTML = (Get-Content $(Join-Path -Path $ReportHtmlPath -ChildPath "ParentReport.html") -ErrorAction 'Stop') -Join "`n"
             $ReportHTML = $ReportHTML.Replace("{TENANT_DETAILS}", $TenantMetaData)
-            $ReportHTML = $ReportHTML.Replace("{COVER}", (New-ReportCover -TenantDetails $TenantDetails -ReportDate $Report.Date))
+            $ReportHTML = $ReportHTML.Replace("{COVER}", (New-ReportCover -TenantDetails $TenantDetails -ReportDate $Report.Date -ReportZulu $ProviderJson.timestamp_zulu))
             $ReportHTML = $ReportHTML.Replace("{EXEC_SUMMARY}", (New-ExecutiveSummary -Rows $ExecRows -FailedControls $AllFailed))
             $ReportHTML = $ReportHTML.Replace("{TABLES}", $Fragment)
             $ReportHTML = $ReportHTML.Replace("{REPORT_UUID}", $ReportUuid)
@@ -2249,11 +2246,13 @@ function Invoke-ReportCreation {
             $ParentReportJS = Get-Content (Join-Path -Path $ScriptsPath -ChildPath "ParentReport.js") -Raw
             $UtilsJS = Get-Content (Join-Path -Path $ScriptsPath -ChildPath "Utils.js") -Raw
             $TableFunctionsJS = Get-Content (Join-Path -Path $ScriptsPath -ChildPath "TableFunctions.js") -Raw
+            $ChecklistJS = Get-Content (Join-Path -Path $ScriptsPath -ChildPath "Checklist.js") -Raw
 
             $JSFiles = @(
                 $ParentReportJS
                 $UtilsJS
                 $TableFunctionsJS
+                $ChecklistJS
             ) -join "`n"
 
             $ReportHTML = $ReportHTML.Replace("{JS_FILES}", "<script>`n $($JSFiles) `n</script>")

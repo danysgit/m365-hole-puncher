@@ -73,6 +73,60 @@ function Get-RegoResult {
     $Result
 }
 
+function New-TenantInfoTable {
+    <#
+    .Description
+    Builds the tenant information table shown at the top of every report: display name, tenant ID,
+    every verified domain (the default domain first, marked with a green check) and the report date.
+    The date is rendered in the viewer's local time zone by Checklist.js; the text inside the <time>
+    element is the fallback used when scripts are disabled.
+    .Functionality
+    Internal
+    #>
+    param(
+        [Parameter(Mandatory = $false)]
+        $TenantDetails,
+        [Parameter(Mandatory = $false)]
+        [string]
+        $ReportDate,
+        [Parameter(Mandatory = $false)]
+        [string]
+        $ReportZulu,
+        [Parameter(Mandatory = $false)]
+        [string]
+        $TableClass = "tenantdata"
+    )
+    Add-Type -AssemblyName System.Web
+    $Enc = { param($t) [System.Web.HttpUtility]::HtmlEncode([string]$t) }
+    $Tenant = @($TenantDetails)[0]
+    $Domains = @()
+    foreach ($D in @($Tenant.AADAdditionalData.VerifiedDomains)) {
+        if ($null -ne $D -and $D.Name) {
+            $Domains += [pscustomobject]@{ Name = $D.Name; IsDefault = [bool]$D.IsDefault; IsInitial = [bool]$D.IsInitial }
+        }
+    }
+    if ($Domains.Count -eq 0 -and $Tenant.DomainName) {
+        $Domains = @([pscustomobject]@{ Name = $Tenant.DomainName; IsDefault = $false; IsInitial = $true })
+    }
+    $Domains = @($Domains | Sort-Object -Property @{Expression = { -not $_.IsDefault }}, @{Expression = { $_.IsInitial }}, Name)
+    $Items = foreach ($D in $Domains) {
+        $Tags = @()
+        if ($D.IsDefault) { $Tags += "default" }
+        if ($D.IsInitial) { $Tags += "initial" }
+        $Tag = if ($Tags.Count -gt 0) { " <em>($($Tags -join ', '))</em>" } else { "" }
+        $Class = if ($D.IsDefault) { " class='default-domain'" } else { "" }
+        "<li$Class>$(& $Enc $D.Name)$Tag</li>"
+    }
+    $DomainHtml = if ($Domains.Count -gt 0) { "<ul class='domain-list'>$($Items -join '')</ul>" } else { "Unavailable" }
+    $DateAttr = if ($ReportZulu) { " datetime='$(& $Enc $ReportZulu)'" } else { "" }
+    @"
+<table id="tenant-data" class="$TableClass" style="text-align:center;">
+<tr><th>Tenant Display Name</th><th>Tenant ID</th><th>Domains</th><th>Report Date</th></tr>
+<tr><td>$(& $Enc $Tenant.DisplayName)</td><td>$(& $Enc $Tenant.TenantId)</td><td style="text-align:left;">$DomainHtml</td><td><time class="local-date"$DateAttr>$(& $Enc $ReportDate)</time></td></tr>
+</table>
+"@
+}
+
 function Add-Annotation {
     <#
     .Description
@@ -238,9 +292,7 @@ function New-Report {
         "Results" = @()
     };
 
-    $MetaDataTable = $MetaData | ConvertTo-HTML -Fragment
-    # Join into single string to ensure it stays as one element in $Fragments
-    $MetaDataTable = ($MetaDataTable -join "`n") -replace '^(.*?)<table>','<table id="tenant-data" style = "text-align:center;">'
+    $MetaDataTable = New-TenantInfoTable -TenantDetails $SettingsExport.tenant_details -ReportDate $SettingsExport.date -ReportZulu $SettingsExport.timestamp_zulu -TableClass "tenantdata individual-tenantdata"
     $Fragments += $MetaDataTable
     $ReportSummary = @{
         "Warnings" = 0;
@@ -751,6 +803,7 @@ function New-Report {
 
     $JsonScriptTags = @(
         "<script type='application/json' id='dark-mode-flag'> $($DarkMode.ToString().ToLower()) </script>"
+        "<script type='application/json' id='report-meta-json'> $(ConvertTo-Json -Compress @{ uuid = [string]$SettingsExport.report_uuid; zulu = [string]$SettingsExport.timestamp_zulu; product = $BaselineName }) </script>"
         "<script type='application/json' id='cap-json'> $($CapJson) </script>"
         "<script type='application/json' id='risky-apps-json'> $($RiskyAppsJson) </script>"
         "<script type='application/json' id='risky-third-party-sp-json'> $($RiskyThirdPartySPJson) </script>"
@@ -778,6 +831,7 @@ function New-Report {
     $EXOFunctionsJS = Get-Content (Join-Path -Path $ScriptsPath -ChildPath "EXOTableFunctions.js") -Raw
     $AADFunctionsJS = Get-Content (Join-Path -Path $ScriptsPath -ChildPath "AADTableFunctions.js") -Raw
     $SecuritySuiteFunctionsJS = Get-Content (Join-Path -Path $ScriptsPath -ChildPath "SecuritySuiteTableFunctions.js") -Raw
+    $ChecklistJS = Get-Content (Join-Path -Path $ScriptsPath -ChildPath "Checklist.js") -Raw
     $KeyValueListFunctionsJS = Get-Content (Join-Path -Path $ScriptsPath -ChildPath "KeyValueListFunctions.js") -Raw
 
     $JSFiles = @(
@@ -788,6 +842,7 @@ function New-Report {
         $AADFunctionsJS
         $SecuritySuiteFunctionsJS
         $KeyValueListFunctionsJS
+        $ChecklistJS
     ) -join "`n"
 
     $ReportHTML = $ReportHTML.Replace("{JS_FILES}", "<script>`n $($JSFiles) `n</script>")
@@ -1239,4 +1294,5 @@ Export-ModuleMember -Function @(
     'New-Report',
     'Import-SecureBaseline',
     'New-MarkdownAnchor'
+    'New-TenantInfoTable'
 )

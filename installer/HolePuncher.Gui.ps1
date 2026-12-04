@@ -155,7 +155,11 @@ $Products = @(
 
 $Window = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
 $icoPath = Join-Path $PSScriptRoot 'HolePuncher.ico'
-if (Test-Path -LiteralPath $icoPath) { try { $Window.Icon = [System.Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icoPath) } catch { } }
+if (Test-Path -LiteralPath $icoPath) { try {
+        # Use the largest frame of the .ico; BitmapFrame.Create alone takes the first (small) frame, which looks blurry on the taskbar.
+        $dec = [System.Windows.Media.Imaging.BitmapDecoder]::Create([Uri]$icoPath, [System.Windows.Media.Imaging.BitmapCreateOptions]::None, [System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad)
+        $Window.Icon = $dec.Frames | Sort-Object -Property PixelWidth -Descending | Select-Object -First 1
+    } catch { } }
 $ui = @{}
 foreach ($n in 'StepText','Page1','Page2','Page3','Page4','CheckList','CheckSummary','ProductPanel','OutPathBox','BrowseBtn',
                'RunTitle','RunIntro','StatusText','Progress','ShowDetails','LogBox','DoneTitle','DoneText','OpenReportBtn',

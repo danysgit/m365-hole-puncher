@@ -59,7 +59,7 @@ $Products = @(
 [xml]$xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Hole Puncher for Microsoft 365" Width="720" Height="560" MinWidth="640" MinHeight="500"
+        Title="Hole Puncher for Microsoft 365" Width="720" Height="660" MinWidth="640" MinHeight="620"
         WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="14" Background="#F5F6F8">
   <Grid Margin="0">
     <Grid.RowDefinitions>
@@ -104,7 +104,9 @@ $Products = @(
         <TextBlock TextWrapping="Wrap" Margin="0,6,0,10" Foreground="#4B5563"
                    Text="Tick the Microsoft 365 areas to include. The first five are recommended."/>
         <StackPanel x:Name="ProductPanel"/>
-        <TextBlock Text="Save the report in:" Margin="0,16,0,4"/>
+        <TextBlock Text="Prepared by (shown on the report and the PDF, optional):" Margin="0,16,0,4"/>
+        <TextBox x:Name="PreparedByBox" Padding="6,4"/>
+        <TextBlock Text="Save the report in:" Margin="0,12,0,4"/>
         <Grid>
           <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
           <TextBox x:Name="OutPathBox" Padding="6,4"/>
@@ -138,6 +140,8 @@ $Products = @(
           <Button x:Name="OpenFolderBtn" Content="Open the folder" Padding="18,8" Margin="0,0,10,0"/>
           <Button x:Name="PdfBtn" Content="Save executive PDF" Padding="18,8"/>
         </StackPanel>
+        <TextBlock Text="Prepared by (shown on the PDF, you can change it before saving):" Margin="0,16,0,4" Foreground="#4B5563"/>
+        <TextBox x:Name="PreparedByBox2" Padding="6,4"/>
       </StackPanel>
     </Grid>
 
@@ -166,7 +170,7 @@ if (Test-Path -LiteralPath $icoPath) { try {
         $Window.Icon = $dec.Frames | Sort-Object -Property PixelWidth -Descending | Select-Object -First 1
     } catch { } }
 $ui = @{}
-foreach ($n in 'StepText','Page1','Page2','Page3','Page4','CheckList','CheckSummary','ProductPanel','OutPathBox','BrowseBtn',
+foreach ($n in 'StepText','Page1','Page2','Page3','Page4','CheckList','CheckSummary','ProductPanel','OutPathBox','BrowseBtn','PreparedByBox','PreparedByBox2',
                'RunTitle','RunIntro','StatusText','Progress','ShowDetails','LogBox','DoneTitle','DoneText','OpenReportBtn',
                'OpenFolderBtn','PdfBtn','CancelBtn','BackBtn','NextBtn') { $ui[$n] = $Window.FindName($n) }
 
@@ -177,6 +181,15 @@ $State = @{
     Counts = @{ Info = 0; Warn = 0; Err = 0; Prog = 0 }
     ReportPath = $null; OutPath = $null; RunStart = $null; PreExisting = @(); WarnList = New-Object System.Collections.Generic.List[string]
 }
+# Remembered between runs (per Windows user)
+$SettingsFile = Join-Path ([Environment]::GetFolderPath('ApplicationData')) 'HolePuncher\settings.json'
+function Save-PreparedBy([string]$Name) {
+    try {
+        New-Item -ItemType Directory -Path (Split-Path $SettingsFile) -Force | Out-Null
+        @{ PreparedBy = $Name.Trim() } | ConvertTo-Json | Set-Content -LiteralPath $SettingsFile -Encoding UTF8
+    } catch { }
+}
+try { if (Test-Path -LiteralPath $SettingsFile) { $ui.PreparedByBox.Text = [string](Get-Content -LiteralPath $SettingsFile -Raw | ConvertFrom-Json).PreparedBy } } catch { }
 $ui.OutPathBox.Text = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Hole Puncher Reports'
 $ProductChecks = @{}
 foreach ($p in $Products) {
@@ -228,8 +241,9 @@ function Invoke-Readiness {
 
 # ---- page 3: run in a background runspace ----------------------------------------------------
 $RunScript = {
-    param($ModuleDir, $Vendor, $Products, $OutPath, $MsalPath)
+    param($ModuleDir, $Vendor, $Products, $OutPath, $MsalPath, $PreparedBy)
     $ErrorActionPreference = 'Stop'
+    $env:HOLEPUNCHER_PREPARED_BY = $PreparedBy
     $env:PSModulePath = (Join-Path $Vendor 'Modules') + ';' + (Join-Path $PSHOME 'Modules')
     $env:ScubaGearMsalPath = $MsalPath
     $env:SCUBAGEAR_SKIP_VERSION_CHECK = '1'
@@ -279,6 +293,7 @@ function Complete-Run {
         $note = if ($State.WarnList.Count) { "`r`n`r`nNote: $($State.WarnList.Count) part(s) of the review reported a problem and may be missing from the report. Details were saved with the report." } else { '' }
         $ui.DoneText.Text = "The review finished. The report opens in your web browser.$note`r`n`r`nSaved in: $(Split-Path $State.ReportPath -Parent)"
         $ui.OpenReportBtn.IsEnabled = $true
+        $ui.PreparedByBox2.Text = $ui.PreparedByBox.Text
         Set-Page 4
         Start-Process $State.ReportPath
         return
@@ -295,6 +310,7 @@ function Complete-Run {
 function Start-Run {
     $codes = @($Products | Where-Object { $ProductChecks[$_.Code].IsChecked } | ForEach-Object { $_.Code })
     $State.OutPath = $ui.OutPathBox.Text.Trim()
+    Save-PreparedBy $ui.PreparedByBox.Text
     $manifest = Get-Content (Join-Path $Layout.Vendor 'vendor-manifest.json') -Raw | ConvertFrom-Json
     $msal = Join-Path $Layout.Vendor "MSAL\$($manifest.Pins.MSAL)\net462"
 
@@ -309,7 +325,7 @@ function Start-Run {
 
     $rs = [runspacefactory]::CreateRunspace(); $rs.ApartmentState = 'STA'; $rs.ThreadOptions = 'ReuseThread'; $rs.Open()
     $ps = [powershell]::Create(); $ps.Runspace = $rs
-    [void]$ps.AddScript($RunScript).AddArgument($Layout.ModuleDir).AddArgument($Layout.Vendor).AddArgument($codes).AddArgument($State.OutPath).AddArgument($msal)
+    [void]$ps.AddScript($RunScript).AddArgument($Layout.ModuleDir).AddArgument($Layout.Vendor).AddArgument($codes).AddArgument($State.OutPath).AddArgument($msal).AddArgument($ui.PreparedByBox.Text.Trim())
     $State.Runspace = $rs; $State.PS = $ps
     $State.Async = $ps.BeginInvoke()
 
@@ -372,7 +388,8 @@ $ui.PdfBtn.Add_Click({
     $ui.PdfBtn.IsEnabled = $false; $Window.Cursor = [System.Windows.Input.Cursors]::Wait
     try {
         Import-Module (Join-Path $Layout.ModuleDir 'Modules\CreateReport\ExecutiveReport.psm1') -Force -DisableNameChecking
-        $pdf = New-ExecutiveReport -ReportFolder (Split-Path $State.ReportPath -Parent)
+        Save-PreparedBy $ui.PreparedByBox2.Text
+        $pdf = New-ExecutiveReport -ReportFolder (Split-Path $State.ReportPath -Parent) -PreparedBy $ui.PreparedByBox2.Text
         Start-Process $pdf
     } catch {
         [void][System.Windows.MessageBox]::Show("The executive PDF could not be created.`r`n`r`n$($_.Exception.Message)", 'Hole Puncher', 'OK', 'Warning')

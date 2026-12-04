@@ -98,7 +98,7 @@ function Get-RecommendedPlan($Gaps) {
 }
 
 function ConvertTo-ExecutiveHtml {
-    param($Model, [string]$PageSize = 'Letter')
+    param($Model, [string]$PageSize = 'Letter', [string]$PreparedBy)
     $m = $Model; $logos = Join-Path $PSScriptRoot 'images\logos'
     $ok = ($m.Areas | Measure-Object Ok -Sum).Sum; $fix = ($m.Areas | Measure-Object Fix -Sum).Sum; $lic = ($m.Areas | Measure-Object Lic -Sum).Sum
     $total = $ok + $fix + $lic
@@ -153,7 +153,7 @@ function ConvertTo-ExecutiveHtml {
     $map = @{
         PAGESIZE = $dims[0]; PAGEW = $dims[1]; PAGEH = $dims[2]
         LOGO = (ConvertTo-DataUri (Join-Path $PSScriptRoot 'images\brand\logo-1260.png'))
-        TENANT = (Esc $m.Tenant); DOMAIN = (Esc $m.Domain); DATE = (Esc $m.Date)
+        PREPARED = $(if ($PreparedBy -and $PreparedBy.Trim()) { '<br>Prepared by ' + (Esc $PreparedBy.Trim()) } else { '' }); TENANT = (Esc $m.Tenant); DOMAIN = (Esc $m.Domain); DATE = (Esc $m.Date)
         SCORE = $score; DASH = [math]::Round(314 * $score / 100); SCORECOLOR = $color; RATING = $rating; HEADLINE = $headline
         PASS = $ok; FIX = $fix; LOCKED = $lic
         AREAS = ($areaHtml -join "`n"); RISKS = ($riskHtml -join "`n"); PAGE2 = ($p2 + $stepHtml)
@@ -171,13 +171,14 @@ function New-ExecutiveReport {
     param(
         [Parameter(Mandatory)][string]$ReportFolder,
         [string]$OutFile,
-        [ValidateSet('Letter', 'A4')][string]$PageSize = 'Letter'
+        [ValidateSet('Letter', 'A4')][string]$PageSize = 'Letter',
+        [string]$PreparedBy
     )
     $results = Get-ChildItem -LiteralPath $ReportFolder -Filter 'ScubaResults*.json' -File | Select-Object -First 1
     $settings = Get-ChildItem -LiteralPath $ReportFolder -Filter 'ProviderSettingsExport*.json' -File | Select-Object -First 1
     if (-not $results) { throw 'This folder does not contain the scan results needed for the PDF.' }
     if (-not $OutFile) { $OutFile = Join-Path $ReportFolder 'Executive-Security-Summary.pdf' }
-    $html = ConvertTo-ExecutiveHtml -Model (Get-ExecutiveReportModel -ResultsPath $results.FullName -SettingsPath $(if ($settings) { $settings.FullName })) -PageSize $PageSize
+    $html = ConvertTo-ExecutiveHtml -Model (Get-ExecutiveReportModel -ResultsPath $results.FullName -SettingsPath $(if ($settings) { $settings.FullName })) -PageSize $PageSize -PreparedBy $PreparedBy
     $browser = Find-Browser
     if (-not $browser) { throw 'Microsoft Edge or Google Chrome is needed to create the PDF, and neither was found.' }
 

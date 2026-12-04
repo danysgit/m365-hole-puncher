@@ -1,0 +1,74 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Security Snapshot</title>
+<style>
+@page{size:{{PAGESIZE}};margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Segoe UI",Arial,sans-serif;color:#1f2937;font-size:10.5pt;line-height:1.4;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:{{PAGEW}};height:{{PAGEH}};padding:0 .6in;position:relative;overflow:hidden;page-break-after:always;break-after:page}
+.page:last-child{page-break-after:auto;break-after:auto}
+.top{display:flex;justify-content:space-between;align-items:center;padding:.35in 0 .15in;border-bottom:3px solid #f5a623}
+.top img{height:.55in}
+.top .meta{text-align:right;font-size:9pt;color:#4b5a73}
+.top .meta b{display:block;font-size:11pt;color:#0b1f3a}
+h1{font-size:23pt;color:#0b1f3a;margin:.14in 0 .02in;line-height:1.15}
+h2{font-size:13pt;color:#0b1f3a;margin:.14in 0 .05in}
+.lead{color:#4b5a73;margin:0 0 .12in}
+.hero{display:flex;gap:.3in;align-items:center;background:#0b1f3a;color:#fff;border-radius:12px;padding:.14in .3in;margin-top:.08in}
+.hero .txt{flex:1}.hero .txt b{font-size:15pt;display:block;margin-bottom:.05in}.hero .txt span{color:#cbd5e6}
+.score{position:relative;width:1.1in;height:1.1in;flex:none}
+.score svg{width:100%;height:100%}
+.score .n{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:21pt;font-weight:700}
+.score .n small{font-size:8pt;font-weight:400;color:#cbd5e6}
+.kpis{display:flex;gap:.15in;margin-top:.15in}
+.kpi{flex:1;border:1px solid #e3e8f0;border-top:4px solid var(--c);border-radius:8px;padding:.1in .14in}
+.kpi b{font-size:21pt;color:var(--c);display:block;line-height:1.1}.kpi span{font-size:9pt;color:#4b5a73}
+.area{display:flex;align-items:center;gap:.12in;margin:.05in 0}
+.area img{width:.28in;height:.28in;object-fit:contain;flex:none}
+.area .nm{width:2.2in;font-weight:600;font-size:10pt}
+.bar{flex:1;height:.14in;border-radius:7px;background:#fde2e2;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}.g{background:#2e9e5b}.l{background:#f5a623}
+.area .ct{width:1.15in;text-align:right;font-size:9pt;color:#4b5a73}
+.legend{font-size:8.5pt;color:#4b5a73;margin-top:.05in}
+.legend s{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 4px 0 10px;text-decoration:none}
+.risk{border-left:4px solid #d64545;background:#fff7f7;border-radius:0 8px 8px 0;padding:.08in .14in;margin:.07in 0}
+.risk b{color:#0b1f3a}.risk span{display:block;font-size:9.5pt;color:#374151}
+.foot span:last-child{white-space:nowrap;margin-left:.3in}.foot{position:absolute;left:.6in;right:.6in;bottom:.28in;border-top:1px solid #e3e8f0;padding-top:.07in;font-size:8pt;color:#6b7788;display:flex;justify-content:space-between}
+table{width:100%;border-collapse:collapse;margin-top:.08in;font-size:9.5pt}
+th{background:#0b1f3a;color:#fff;text-align:left;padding:.07in .1in;font-weight:600}
+td{padding:.08in .1in;border-bottom:1px solid #e3e8f0;vertical-align:top}
+td.c{text-align:center;font-weight:700;color:#d64545;white-space:nowrap}
+.rec{margin-top:.18in;background:linear-gradient(135deg,#0b1f3a,#173a68);color:#fff;border-radius:12px;padding:.22in .3in;border-bottom:5px solid #f5a623}
+.rec small{color:#f5a623;font-weight:700;letter-spacing:.08em;font-size:8.5pt}
+.rec b{display:block;font-size:19pt;margin:.03in 0 .06in}.rec p{margin:0;color:#dbe4f2}
+.steps{counter-reset:s;list-style:none;padding:0;margin:.06in 0}
+.steps li{counter-increment:s;position:relative;padding:.06in 0 .06in .4in}
+.steps li:before{content:counter(s);position:absolute;left:0;top:.05in;width:.27in;height:.27in;border-radius:50%;background:#f5a623;color:#0b1f3a;font-weight:700;text-align:center;line-height:.27in}
+.ok{background:#f0faf4;border:1px solid #bfe5cd;border-radius:10px;padding:.15in .2in;margin-top:.1in}
+</style></head><body>
+<div class="page">
+ <div class="top"><img src="{{LOGO}}" alt="Hole Puncher for Microsoft 365"><div class="meta"><b>{{TENANT}}</b>{{DOMAIN}}<br>Reviewed {{DATE}}</div></div>
+ <h1>Microsoft 365 Security Snapshot</h1>
+ <p class="lead">A plain-language view of how well your Microsoft 365 environment is protected today, and what would make it stronger.</p>
+ <div class="hero">
+  <div class="score"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#2a4468" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="{{SCORECOLOR}}" stroke-width="12" stroke-linecap="round" stroke-dasharray="{{DASH}} 314" transform="rotate(-90 60 60)"/></svg><div class="n">{{SCORE}}%<small>protected</small></div></div>
+  <div class="txt"><b>{{RATING}}</b><span>{{HEADLINE}}</span></div>
+ </div>
+ <div class="kpis">
+  <div class="kpi" style="--c:#2e9e5b"><b>{{PASS}}</b><span>protections in place</span></div>
+  <div class="kpi" style="--c:#d64545"><b>{{FIX}}</b><span>gaps you can close with your current licenses</span></div>
+  <div class="kpi" style="--c:#c77d0a"><b>{{LOCKED}}</b><span>protections not available on your current licenses</span></div>
+ </div>
+ <h2>Protection by area</h2>
+ {{AREAS}}
+ <div class="legend"><s class="g"></s>In place<s class="l"></s>Needs a license upgrade<s style="background:#fde2e2"></s>Needs fixing</div>
+ <h2>Where your business is most exposed</h2>
+ {{RISKS}}
+ <div class="foot"><span>Hole Puncher for Microsoft 365</span><span>Page 1 of 2</span></div>
+</div>
+<div class="page">
+ <div class="top"><img src="{{LOGO}}" alt=""><div class="meta"><b>{{TENANT}}</b>Reviewed {{DATE}}</div></div>
+ {{PAGE2}}
+ <div class="foot"><span>Based on an automated review of your Microsoft 365 settings on {{DATE}}. Ask your Microsoft partner for pricing and an implementation plan.</span><span>Page 2 of 2</span></div>
+</div>
+</body></html>

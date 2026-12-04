@@ -135,7 +135,8 @@ $Products = @(
         <TextBlock x:Name="DoneText" TextWrapping="Wrap" Margin="0,8,0,16" Foreground="#4B5563"/>
         <StackPanel Orientation="Horizontal">
           <Button x:Name="OpenReportBtn" Content="Open the report" Padding="18,8" Margin="0,0,10,0" FontWeight="SemiBold"/>
-          <Button x:Name="OpenFolderBtn" Content="Open the folder" Padding="18,8"/>
+          <Button x:Name="OpenFolderBtn" Content="Open the folder" Padding="18,8" Margin="0,0,10,0"/>
+          <Button x:Name="PdfBtn" Content="Save executive PDF" Padding="18,8"/>
         </StackPanel>
       </StackPanel>
     </Grid>
@@ -167,7 +168,7 @@ if (Test-Path -LiteralPath $icoPath) { try {
 $ui = @{}
 foreach ($n in 'StepText','Page1','Page2','Page3','Page4','CheckList','CheckSummary','ProductPanel','OutPathBox','BrowseBtn',
                'RunTitle','RunIntro','StatusText','Progress','ShowDetails','LogBox','DoneTitle','DoneText','OpenReportBtn',
-               'OpenFolderBtn','CancelBtn','BackBtn','NextBtn') { $ui[$n] = $Window.FindName($n) }
+               'OpenFolderBtn','PdfBtn','CancelBtn','BackBtn','NextBtn') { $ui[$n] = $Window.FindName($n) }
 
 # ---- state ---------------------------------------------------------------------------------
 $State = @{
@@ -366,6 +367,17 @@ $ui.BrowseBtn.Add_Click({
 $ui.ShowDetails.Add_Click({ $ui.LogBox.Visibility = if ($ui.ShowDetails.IsChecked) { 'Visible' } else { 'Collapsed' } })
 $ui.ShowDetails.Add_Checked({ $ui.LogBox.Visibility = 'Visible' }); $ui.ShowDetails.Add_Unchecked({ $ui.LogBox.Visibility = 'Collapsed' })
 $ui.OpenReportBtn.Add_Click({ if ($State.ReportPath) { Start-Process $State.ReportPath } })
+$ui.PdfBtn.Add_Click({
+    if (-not $State.ReportPath) { return }
+    $ui.PdfBtn.IsEnabled = $false; $Window.Cursor = [System.Windows.Input.Cursors]::Wait
+    try {
+        Import-Module (Join-Path $Layout.ModuleDir 'Modules\CreateReport\ExecutiveReport.psm1') -Force -DisableNameChecking
+        $pdf = New-ExecutiveReport -ReportFolder (Split-Path $State.ReportPath -Parent)
+        Start-Process $pdf
+    } catch {
+        [void][System.Windows.MessageBox]::Show("The executive PDF could not be created.`r`n`r`n$($_.Exception.Message)", 'Hole Puncher', 'OK', 'Warning')
+    } finally { $Window.Cursor = $null; $ui.PdfBtn.IsEnabled = $true }
+})
 $ui.OpenFolderBtn.Add_Click({ if ($State.ReportPath) { Start-Process explorer.exe "/select,`"$($State.ReportPath)`"" } })
 $Window.Add_Closing({
     param($s, $e)

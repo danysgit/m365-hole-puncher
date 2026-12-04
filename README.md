@@ -1,220 +1,44 @@
+<p align="center"><img src="images/logo/logo-1260.png" alt="Hole Puncher for Microsoft 365" width="420"></p>
+
 # Hole Puncher for Microsoft 365
 
+Hole Puncher is a Windows tool that reviews the security configuration of a **client's Microsoft 365 tenant** and produces a clear, action-oriented posture report. It is built for consultants and IT providers who need to assess commercial tenants quickly and hand the client something readable.
 
+## How it works
 
-Hole Puncher for Microsoft 365 is an assessment tool that verifies that a Microsoft 365 (M365) tenant’s configuration conforms to the policies described in the Secure Cloud Business Applications ([SCuBA](https://cisa.gov/scuba)) Secure Configuration Baseline [documents](/baselines/README.md).
+1. **Collect.** It reads the tenant's configuration through Microsoft APIs (read-only).
+2. **Evaluate.** [Open Policy Agent](https://www.openpolicyagent.org) checks the settings against the Rego policies in this repo.
+3. **Report.** It writes an HTML report, plus JSON and CSV results.
 
-## Target Audience
+Services covered: Microsoft Entra, Defender (security suite), Exchange Online, SharePoint, Teams, Power BI and Power Platform. Commercial tenants only.
 
-Hole Puncher is for M365 administrators who want to assess their tenant environments against the Hole Puncher Secure Configuration Baselines.
+## Install and run
 
-## Overview
+Requirements: Windows 10/11 and an account that can sign in to the client tenant with the needed admin roles. No PowerShell knowledge is needed.
 
-HolePuncher uses a three-step process:
+1. Run `HolePuncher-Setup-<version>.exe`. It installs per user by default and downloads nothing.
+2. Open **Hole Puncher for Microsoft 365** from the Start Menu.
+3. Follow the guided wizard and sign in with the browser prompt. The review runs against the organization of the account that signs in (there is no tenant picker yet).
+4. When it finishes, open the HTML report.
 
-- **Step One** - PowerShell code queries M365 APIs for various configuration settings.
-- **Step Two** - It then calls [Open Policy Agent](https://www.openpolicyagent.org) (OPA) to compare these settings against Rego security policies written per the baseline documents.
-- **Step Three** - Finally, it reports the results of the comparison as HTML, JSON, and CSV.
+The installer is currently unsigned. Windows Defender or Smart App Control may block it until it is allowed or code-signed. See [installer/README.md](installer/README.md).
 
-![HolePuncher Assessment Process Diagram](docs/images/scuba-process.png)
+## The report
 
-## Key Features
+- Service logos and a cover page with an overall score.
+- One result per control, with plain labels: **Compliant**, **Fix required**, **Fix recommended**, **Check manually**, **Could not check**, **Needs license**, **Excluded**, **Marked incorrect**.
+- **Missing License** and **Suggested License** columns for controls that need a license the tenant lacks. Suggestions are bundled plans only (Business Premium, E3, E5, E7).
+- An admin checklist of the roles and steps needed to complete the review.
+- Local dates and the tenant's domains.
 
-### Baseline Security Coverage
+Sample output: [sample-report](sample-report/README.md).
 
-SCuBA controls have been [mapped](docs/misc/mappings.md) to both NIST SP 800-53 and the MITRE ATT&CK framework.
+## For developers
 
-  - [Baselines](baselines/README.md)
-    - [Microsoft Entra ID](PowerShell/HolePuncher/baselines/aad.md): Identity and access management policies
-    - [Security Suite](PowerShell/HolePuncher/baselines/securitysuite.md): Advanced threat protection settings
-    - [Exchange Online](PowerShell/HolePuncher/baselines/exo.md): Email security and compliance configurations
-    - [Power BI](PowerShell/HolePuncher/baselines/powerbi.md): Cloud-based data visualization tool security settings
-    - [Power Platform](PowerShell/HolePuncher/baselines/powerplatform.md): Low-code application security settings
-    - [SharePoint](PowerShell/HolePuncher/baselines/sharepoint.md): Document collaboration and access controls
-    - [Teams](PowerShell/HolePuncher/baselines/teams.md): Communication and meeting security policies
-    - [Super Intelligence (SI)](PowerShell/HolePuncher/baselines/si.md): SI and SI Agents security and governance settings (in development)
+- Build the installer with Windows PowerShell 5.1 (it fails on PowerShell 7): `winget install JRSoftware.InnoSetup`, then `.\installer\Build-Installer.ps1`. Details in [installer/README.md](installer/README.md).
+- The PowerShell module lives in `PowerShell/HolePuncher`, the Rego policies in `PowerShell/HolePuncher/Rego`, and the policy descriptions in [baselines](baselines/README.md).
+- Further technical docs: [docs](docs/execution/execution.md), [what was removed](REMOVED.md), [contributing](CONTRIBUTING.md).
 
-  - [Removed Policies](PowerShell/HolePuncher/baselines/removedpolicies.md)
+## Credits and license
 
-### Scuba Configuration UI
-
-SCuBA now includes a graphical user interface that makes it easier than ever to create and manage your YAML configuration files. This intuitive tool helps reduce the complexity of manual editing and streamlines the configuration process for your organization.
-For more information review the [Configuration UI](docs/configuration/scubaconfigapp.md) documentation.
-
-#### UI Key Features:
-- Launch with `Start-ScubaConfigApp`
-- Step-by-step setup wizard covering all configuration options
-- Real-time validation with live YAML preview
-- Microsoft Graph integration for user and group selection
-- Seamless import/export of existing configuration files
-
-> Ideal for users who prefer a visual interface over command-line tools.
-
-### HolePuncher Output
-
-- **HTML Reports**: Interactive, user-friendly compliance reports. [Sample BaselineReports.html](PowerShell/HolePuncher/Sample-Reports/BaselineReports.html)
-- **JSON Output**: Structured results for reporting and parsing. [Sample ScubaResults.json](PowerShell/HolePuncher/Sample-Reports/ScubaResults_df678ddd-66c2-4097.json)
-- **CSV Export**: Spreadsheet-compatible data for analysis. [Sample ScubaResults.csv](PowerShell/HolePuncher/Sample-Reports/ScubaResults.csv)
-- **Diff Reports**: Policy-by-policy changes between two runs, from [`Invoke-SCuBADiff`](docs/execution/diff.md). [Sample DiffReport.html](PowerShell/HolePuncher/Sample-Reports/DiffReports/DiffReport.html)
-
-## Getting Started
-
-Before launching **HolePuncher**, it's important to ensure your environment is properly configured. This includes having the necessary dependencies and permissions in place.
-
-Please review the [prerequisites](#prerequisites) section to verify that your system meets all requirements. This will help avoid errors during execution and ensure a smooth experience when using HolePuncher.
-
-> [!NOTE]
-> After installing HolePuncher in your environment, we recommend using the built-in update functions and features when you need to update to the latest version. See the [Update Guide](docs/installation/update.md) for more information.
-
-### Quick Start Guide
-
-HolePuncher can be run multiple times to properly evaluate baseline settings.
-
-1. **First Run (No Configuration File):**
-   Start HolePuncher without a configuration file. This initial run generates a baseline template of your environment's current settings. It does not make changes but helps you understand the default posture.
-
-2. **Subsequent Runs (With Configuration File):**
-   After reviewing and editing the generated configuration file, run HolePuncher again with the configuration file as input. This allows HolePuncher to compare your intended settings against the actual environment and elevate discrepancies accordingly.
-
-> [!IMPORTANT]
-> HolePuncher has specific prerequisites and relies on defined configuration values to properly evaluate your Microsoft 365 tenant. After your initial assessment run, review the results thoroughly. Address any identified gaps by updating your tenant configuration or documenting risk acceptances in a YAML configuration file using exclusions, annotations, or omissions.
-> **Refer to the sections below for detailed guidance.**
-
-
-This iterative approach ensures HolePuncher is aligned with your environment and that all policy evaluations are based on your customized baseline.
-
-### 1. Install HolePuncher
-
-To install HolePuncher from [PSGallery](https://www.powershellgallery.com/packages/HolePuncher), open a PowerShell 5 terminal on a Windows computer and install the module:
-
-```powershell
-# Install HolePuncher
-Install-Module -Name HolePuncher
-```
-
-### 2. Install Dependencies
-
-```powershell
-# Install the minimum required dependencies
-Install-ScubaDependencies
-```
-
-### 3. Verify Installation
-
-```powershell
-# Check the version
-Invoke-SCuBA -Version
-```
-
-### 4. Run Your First Assessment
-
-```powershell
-# Assess all products (basic command)
-Invoke-SCuBA -ProductNames *
-```
-
-> [!TIP]
-> To confirm which account and tenant a run used, run `Get-ScubaGearContext`. HolePuncher does not print them to the console. See [Confirming Which Account and Tenant Were Used](docs/execution/execution.md#confirming-which-account-and-tenant-were-used).
-
-### 5. Build YAML configuration file
-
-HolePuncher uses a YAML configuration file to define how your environment should be evaluated. This file serves several important purposes:
-
-- **Customization** – Specify which products, baselines, and rules apply to your environment.
-- **Configuration Mapping** – Align HolePuncher’s policies with your tenant’s current settings.
-- **Risk Acceptance** – Document intentional deviations from baselines using **exclusions**, **annotations**, or **omissions**.
-- **Traceability** – Maintain a clear record of accepted risks and policy decisions for audits or internal reviews.
-- **Repeatability** – Run consistent assessments over time or across environments using the same configuration.
-
-> [!IMPORTANT]
-> Without a properly defined YAML file, HolePuncher will assume a default configuration that may not reflect your organization’s actual policies or risk posture. 
-
-### Reuse provided sample files
-
-- [View sample configuration files](PowerShell/HolePuncher/Sample-Config-Files)
-- [Learn about all configuration options](docs/configuration/configuration.md)
-
-> [!TIP]
-> [full_config.yaml](PowerShell/HolePuncher/Sample-Config-Files/full_config.yaml) is included to help you get started. This file should be customized to reflect your tenant’s unique configuration before using it with the HolePuncher module.
-
-
-### 6. Run HolePuncher with a configuration File
-
-```powershell
-# Run with a configuration file
-Invoke-SCuBA -ConfigFilePath "path/to/your/config.yaml" -Organization 'example.onmicrosoft.com'
-```
-
-### 7. Update HolePuncher
-
-The following will update HolePuncher.
-```powershell
-# The following will update HolePuncher to the latest version
-Update-ScubaGear
-```
-
-The following will baseline all HolePuncher dependencies, please review the [Update Guide](docs/installation/update.md) in detail before running.
-```powershell
-# The follwing will remove and re-install all HolePuncher dependencies
-Reset-ScubaGearDependencies
-```
-
-## Table of Contents
-
-### Getting Started
-
-#### Installation
-
-  - [Install from PSGallery](docs/installation/psgallery.md)
-  - [Download from GitHub](docs/installation/github.md)
-  - [Run the Active Development Branch](docs/installation/activedevbranch.md)
-  - [Uninstall](docs/installation/uninstall.md)
-  - [Update](docs/installation/update.md)
-
- #### Prerequisites
-
-  - [Dependencies](docs/prerequisites/dependencies.md)
-  - [Required Permissions](docs/prerequisites/permissions.md)
-    - [Interactive Permissions](docs/prerequisites/interactive.md)
-    - [Non-Interactive Permissions](docs/prerequisites/noninteractive.md)
-  - [Network Access](docs/prerequisites/networkaccess.md)
-
-## Configuration & Usage
-
-- [Configuration UI](docs/configuration/scubaconfigapp.md) - **Graphical interface**
-- [Configuration File](docs/configuration/configuration.md) - **YAML-based configuration**
-- [Parameters Reference](docs/configuration/parameters.md) - **Command-line options**
-
-### Running Assessments
-
-- [Execution Guide](docs/execution/execution.md)
-- [Understanding Reports](docs/execution/reports.md)
-- [Comparing Two Runs (Invoke-SCuBADiff)](docs/execution/diff.md)
-
-### Troubleshooting & Support
-
-- [Multiple Tenants](docs/troubleshooting/tenants.md)
-- [Product-Specific Issues](docs/troubleshooting/)
-  - [Security Suite](docs/troubleshooting/securitysuite.md)
-  - [Exchange Online](docs/troubleshooting/exchange.md)
-  - [Power Platform](docs/troubleshooting/power.md)
-  - [Microsoft Graph](docs/troubleshooting/graph.md)
-- [Network & Proxy](docs/troubleshooting/proxy.md)
-- [ScubaCached](docs/execution/scubacached.md)
-- [Debug Logging](docs/troubleshooting/debuglogging.md)
-
-### Automation
-
-
-### Additional Resources
-
-- [Assumptions](docs/misc/assumptions.md)
-- [Mappings](docs/misc/mappings.md)
-- [Service Principal Assistance](docs/prerequisites/serviceprincipal-workflows.md)
-
-## Project License
-
-Unless otherwise noted, this project is distributed under the Creative Commons Zero license. With developer approval, contributions may be submitted with an alternate compatible license. If accepted, those contributions will be listed herein with the appropriate license.
-
-[release]: https://github.com/danysgit/m365-hole-puncher/releases
-[license]: https://github.com/danysgit/m365-hole-puncher/blob/main/LICENSE
+Based on [CISA ScubaGear](https://github.com/cisagov/ScubaGear), which is released under CC0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

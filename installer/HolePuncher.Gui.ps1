@@ -154,7 +154,11 @@ $Products = @(
 '@
 
 $Window = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
-$icoPath = Join-Path $PSScriptRoot 'HolePuncher.ico'
+# Give the process its own taskbar identity so Windows shows our window icon rather than grouping it as "Windows PowerShell"
+try {
+    Add-Type -Namespace HolePuncher -Name Shell -MemberDefinition '[System.Runtime.InteropServices.DllImport("shell32.dll")] public static extern int SetCurrentProcessExplicitAppUserModelID([System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.LPWStr)] string id);'
+    [void][HolePuncher.Shell]::SetCurrentProcessExplicitAppUserModelID('HolePuncher.M365.Wizard')
+} catch { }$icoPath = Join-Path $PSScriptRoot 'HolePuncher.ico'
 if (Test-Path -LiteralPath $icoPath) { try {
         # Use the largest frame of the .ico; BitmapFrame.Create alone takes the first (small) frame, which looks blurry on the taskbar.
         $dec = [System.Windows.Media.Imaging.BitmapDecoder]::Create([Uri]$icoPath, [System.Windows.Media.Imaging.BitmapCreateOptions]::None, [System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad)

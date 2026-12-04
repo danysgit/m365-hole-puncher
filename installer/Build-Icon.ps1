@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Builds installer\HolePuncher.ico (16/24/32/48/64/128/256 px, PNG-compressed) from images\logo\icon-512.png.
+    Builds installer\HolePuncher.ico (16/24/32/48/64/128/256 px, PNG-compressed) from images\logo\app-icon-512.png.
     The source logo is not square, so it is centred on a transparent square canvas first.
 #>
 [CmdletBinding()]
@@ -10,7 +10,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $here = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
-if (-not $Source) { $Source = Join-Path (Split-Path $here -Parent) 'images\logo\icon-512.png' }
+if (-not $Source) { $Source = Join-Path (Split-Path $here -Parent) 'images\logo\app-icon-512.png' }
 if (-not $Destination) { $Destination = Join-Path $here 'HolePuncher.ico' }
 Add-Type -AssemblyName System.Drawing
 

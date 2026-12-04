@@ -93,7 +93,7 @@ function Get-LicenseRequirementForControl {
 }
 
 function Get-LicenseStatusCell {
-    <# License column: states which license the feature needs and whether the tenant has it. #>
+    <# Missing License column: states which license the feature needs and whether the tenant has it. #>
     param($Context, [string]$ControlId)
     $Rule = Get-LicenseRequirementForControl -ControlId $ControlId
     if (-not $Rule) { return "No additional license needed" }
@@ -147,7 +147,7 @@ function Remove-LicenseNote {
     $Clean = ($Details -replace '\*\*NOTE:[^*]*licen[sc]e[^*]*\*\*', '').Trim()
     if ($Clean -eq $Details.Trim()) { return $Details }
     if ([string]::IsNullOrWhiteSpace($Clean) -or $Clean -match '^(Requirement not met|Fail)\.?$') {
-        return "Not evaluated. See the License column."
+        return "Not evaluated. See the Missing License column."
     }
     $Clean
 }

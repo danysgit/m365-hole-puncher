@@ -333,7 +333,7 @@ function New-Report {
                 $Result = Get-RegoResult -Test $Test -MissingCommands $MissingCommands -Control $Control
                 $Result.Details = Remove-LicenseNote -Details $Result.Details
                 # A check that could not run because the license is missing is not a failure
-                if ($Result.Details -eq "Not evaluated. See the License column." -and $Result.DisplayString -in @("Fail","Warning")) {
+                if ($Result.Details -eq "Not evaluated. See the Missing License column." -and $Result.DisplayString -in @("Fail","Warning")) {
                     $Result.DisplayString = "Not licensed"
                     $Result.SummaryKey = "Manual"
                 }
@@ -489,7 +489,7 @@ function New-Report {
             "Requirement" = $_."Requirement";
             "Result" = $_."Result";
             "Criticality" = $_."Criticality";
-            "License" = Get-LicenseStatusCell -Context $LicenseContext -ControlId $_."Control ID";
+            "Missing License" = Get-LicenseStatusCell -Context $LicenseContext -ControlId $_."Control ID";
             "Suggested License" = Get-SuggestedLicenseCell -Context $LicenseContext -ControlId $_."Control ID";
             "Details" = $_."Details";
         }}

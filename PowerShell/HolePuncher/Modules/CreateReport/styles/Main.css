@@ -224,7 +224,7 @@ header h3:hover {
 td {
     padding: 0.25em;
     margin: 0em;
-    overflow-wrap: break-word;
+    overflow-wrap: normal;
 }
 
 td a {
@@ -379,7 +379,7 @@ td.severity_score,
 .riskyApps_table td:nth-child(3),
 .riskyThirdPartySPs_table td:nth-child(3) {
     width: 18%;
-    overflow-wrap: break-word;
+    overflow-wrap: normal;
 }
 
 #toggle-container {
@@ -649,7 +649,7 @@ a.control_group:active {
     font-size: 0.9rem;
     line-height: 1.25;
     color: var(--text-color);
-    word-break: break-word;
+    word-break: normal;
     border-bottom: 1px solid #eee;
 }
 
@@ -723,7 +723,7 @@ th:hover .sort-indicator:not(.sort-indicator--active),
     font-size: 0.8125em;
     font-weight: normal;
     white-space: normal;
-    word-break: break-word;
+    word-break: normal;
     border: 1px solid transparent;
 }
 
@@ -1090,7 +1090,9 @@ th, td {
     vertical-align: top;
     border: 0;
     border-bottom: 1px solid var(--line);
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
     max-width: 520px;
 }
 th {
@@ -1228,3 +1230,9 @@ tr[data-checklist="resolved"] .checklist-cell select { border: 2px solid #1e8e3e
 /* Hole Puncher logo mark */
 .brand-mark { height: 1.5em; width: auto; vertical-align: -0.35em; margin-right: 0.5em; }
 .cover-brand .brand-mark { height: 2.4em; vertical-align: middle; }
+
+/* Never split a word mid-way in any column. Columns wrap only between words;
+   a table wider than the page scrolls sideways instead of cutting words. */
+td, th, .kv-item, .risk-chip { overflow-wrap: normal; word-break: normal; hyphens: none; }
+.policy-data th:nth-child(5), .policy-data td:nth-child(5) { min-width: 180px; }
+.policy-data th:nth-child(6), .policy-data td:nth-child(6) { min-width: 200px; }

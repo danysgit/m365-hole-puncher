@@ -31,8 +31,8 @@ const buildExecDashboard = () => {
         const n = p.pass + p.warn + p.fail + p.manual;
         if (!n) return '<div class="stack stack-empty" title="No controls"></div>';
         const seg = (k, label) => p[k] ? `<span class="seg seg-${k}" style="flex:${p[k]}" title="${label}: ${p[k]}"></span>` : '';
-        return `<div class="stack" role="img" aria-label="${p.pass} pass, ${p.warn} warning, ${p.fail} fail, ${p.manual} manual">` +
-            seg('pass', 'Pass') + seg('warn', 'Warning') + seg('fail', 'Fail') + seg('manual', 'Manual') + '</div>';
+        return `<div class="stack" role="img" aria-label="${p.pass} compliant, ${p.warn} fix recommended, ${p.fail} fix required, ${p.manual} check manually">` +
+            seg('pass', 'Compliant') + seg('warn', 'Fix recommended') + seg('fail', 'Fix required') + seg('manual', 'Check manually') + '</div>';
     };
     const esc = s => s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
     const legend = p => `<div class="kpi-legend"><span class="dot dot-pass"></span>${p.pass}<span class="dot dot-warn"></span>${p.warn}` +

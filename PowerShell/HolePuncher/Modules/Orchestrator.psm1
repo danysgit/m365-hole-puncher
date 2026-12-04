@@ -2026,7 +2026,7 @@ function New-ExecutiveSummary {
     $Body = New-Object System.Collections.Generic.List[string]
     $Body.Add("<section class='exec-summary'><h2>Executive Summary</h2>")
     $Body.Add("<div class='exec-totals'><div class='summary pass'>$([int]$TotalPass) passed</div> <div class='summary warning'>$([int]$TotalWarn) warnings</div> <div class='summary failure'>$([int]$TotalFail) failed</div> <div class='summary manual'>$([int]$TotalManual) manual checks</div></div>")
-    $Body.Add("<table class='exec-table'><thead><tr><th>Product</th><th>Passed</th><th>Warnings</th><th>Failed</th><th>Manual</th></tr></thead><tbody>")
+    $Body.Add("<table class='exec-table'><thead><tr><th>Product</th><th>Compliant</th><th>Fix recommended</th><th>Fix required</th><th>Check manually</th></tr></thead><tbody>")
     foreach ($Row in $Rows) {
         $Body.Add("<tr><td>$(& $Enc $Row.Name)</td><td>$($Row.Passes)</td><td>$($Row.Warnings)</td><td>$($Row.Failures)</td><td>$($Row.Manual)</td></tr>")
     }
@@ -2173,37 +2173,32 @@ function Invoke-ReportCreation {
                 $ErrorSummary = ""
 
                 if ($Report.Passes -gt 0) {
-                    $Noun = Pluralize -SingularNoun "pass" -PluralNoun "passes" -Count $Report.Passes
-                    $PassesSummary = "<div class='summary pass'>$($Report.Passes) $($Noun)</div>"
+                    $PassesSummary = "<div class='summary pass'>$($Report.Passes) compliant</div>"
                 }
 
                 if ($Report.Warnings -gt 0) {
-                    $Noun = Pluralize -SingularNoun "warning" -PluralNoun "warnings" -Count $Report.Warnings
-                    $WarningsSummary = "<div class='summary warning'>$($Report.Warnings) $($Noun)</div>"
+                    $WarningsSummary = "<div class='summary warning'>$($Report.Warnings) fix recommended</div>"
                 }
 
                 if ($Report.Failures -gt 0) {
-                    $Noun = Pluralize -SingularNoun "failure" -PluralNoun "failures" -Count $Report.Failures
-                    $FailuresSummary = "<div class='summary failure'>$($Report.Failures) $($Noun)</div>"
+                    $FailuresSummary = "<div class='summary failure'>$($Report.Failures) fix required</div>"
                 }
 
                 if ($Report.Manual -gt 0) {
                     $Noun = Pluralize -SingularNoun "check" -PluralNoun "checks" -Count $Report.Manual
-                    $ManualSummary = "<div class='summary manual'>$($Report.Manual) manual $($Noun)</div>"
+                    $ManualSummary = "<div class='summary manual'>$($Report.Manual) to check manually</div>"
                 }
 
                 if ($Report.Omits -gt 0) {
-                    $OmitSummary = "<div class='summary manual'>$($Report.Omits) omitted</div>"
+                    $OmitSummary = "<div class='summary manual'>$($Report.Omits) excluded</div>"
                 }
 
                 if ($Report.IncorrectResults -gt 0) {
-                    $Noun = Pluralize -SingularNoun "incorrect result" -PluralNoun "incorrect results" -Count $Report.IncorrectResults
-                    $IncorrectResultSummary = "<div class='summary incorrect'>$($Report.IncorrectResults) $Noun</div>"
+                    $IncorrectResultSummary = "<div class='summary incorrect'>$($Report.IncorrectResults) marked incorrect</div>"
                 }
 
                 if ($Report.Errors -gt 0) {
-                    $Noun = Pluralize -SingularNoun "error" -PluralNoun "errors" -Count $Report.Errors
-                    $ErrorSummary = "<div class='summary error'>$($Report.Errors) $($Noun)</div>"
+                    $ErrorSummary = "<div class='summary error'>$($Report.Errors) could not check</div>"
                 }
 
                 $Fragment += [pscustomobject]@{

@@ -10,7 +10,7 @@
 $script:LicenseRequirementDefs = @{
     EntraP1      = @{ Name = "Microsoft Entra ID P1";               Plans = @("AAD_PREMIUM","AAD_PREMIUM_P2"); Tier = "P1" }
     EntraP2      = @{ Name = "Microsoft Entra ID P2";               Plans = @("AAD_PREMIUM_P2");               Tier = "E5" }
-    MDO1         = @{ Name = "Defender for Office 365 (Plan 1 or 2)"; Plans = @("ATP_ENTERPRISE","THREAT_INTELLIGENCE"); Tier = "P1" }
+    MDO1         = @{ Name = "Microsoft Defender for Office 365"; Plans = @("ATP_ENTERPRISE","THREAT_INTELLIGENCE"); Tier = "MDO" }
     AuditPremium = @{ Name = "Microsoft Purview Audit (Premium)";   Plans = @("M365_ADVANCED_AUDITING");      Tier = "E5" }
     EndpointDLP  = @{ Name = "Endpoint DLP (Microsoft 365 E5 Compliance)"; Plans = @("MICROSOFTENDPOINTDLP"); Tier = "E5" }
     AgentE7      = @{ Name = "Entra ID P2 plus Agent 365 or Microsoft 365 E7"; Plans = @("AGENT_365"); Tier = "E7" }
@@ -72,6 +72,13 @@ function Get-PlanSuggestion {
             }
             return "Microsoft 365 E3 or E5"
         }
+        "MDO" {
+            # Defender for Office 365 is in Business Premium and E5, not E3.
+            if ($Context.Users -gt 0 -and $Context.Users -le 300) {
+                return "Microsoft 365 Business Premium (up to 300 users) or E5"
+            }
+            return "Microsoft 365 E5"
+        }
         "E5" { return "Microsoft 365 E5 or E7" }
         "E7" { return "Microsoft 365 E7" }
     }
@@ -85,18 +92,25 @@ function Get-LicenseRequirementForControl {
     }
 }
 
-function Get-LicenseCell {
-    <# Returns the text for the License column of a policy row. #>
+function Get-LicenseStatusCell {
+    <# License column: states which license the feature needs and whether the tenant has it. #>
     param($Context, [string]$ControlId)
     $Rule = Get-LicenseRequirementForControl -ControlId $ControlId
-    if (-not $Rule) { return "No extra license needed" }
+    if (-not $Rule) { return "No additional license needed" }
     $Def = $script:LicenseRequirementDefs[$Rule.Req]
     $Note = if ($Rule.Verify) { " (mapping unverified)" } else { "" }
-    if (-not $Context.Known) { return "Requires $($Def.Name); tenant licenses could not be read$Note" }
-    if (Test-LicenseRequirement -Context $Context -ReqKey $Rule.Req) {
-        return "Licensed: $($Def.Name)$Note"
-    }
-    "Not covered by current plans. Upgrade to $(Get-PlanSuggestion -Context $Context -ReqKey $Rule.Req)$Note"
+    if (-not $Context.Known) { return "Requires $($Def.Name). Tenant licenses could not be read.$Note" }
+    if (Test-LicenseRequirement -Context $Context -ReqKey $Rule.Req) { return "Licensed ($($Def.Name))$Note" }
+    "Your tenant does not have a license for $($Def.Name).$Note"
+}
+
+function Get-SuggestedLicenseCell {
+    <# Suggested License column: bundled plans that include the missing license. #>
+    param($Context, [string]$ControlId)
+    $Rule = Get-LicenseRequirementForControl -ControlId $ControlId
+    if (-not $Rule) { return "-" }
+    if ($Context.Known -and (Test-LicenseRequirement -Context $Context -ReqKey $Rule.Req)) { return "-" }
+    Get-PlanSuggestion -Context $Context -ReqKey $Rule.Req
 }
 
 function Get-LicenseRecommendationHtml {
@@ -120,9 +134,22 @@ function Get-LicenseRecommendationHtml {
     $Tiers = $Missing.Keys | ForEach-Object { $script:LicenseRequirementDefs[$_].Tier }
     $Best = if ($Tiers -contains "E7") { "Microsoft 365 E7 covers every gap found." }
             elseif ($Tiers -contains "E5") { "Microsoft 365 E5 covers every gap found (E7 includes E5 plus Agent 365)." }
-            elseif ($Context.Users -gt 0 -and $Context.Users -le 300) { "Microsoft 365 Business Premium covers the gaps found for up to 300 users; E3 is the step up beyond that." }
+            elseif ($Context.Users -gt 0 -and $Context.Users -le 300) { "Microsoft 365 Business Premium covers the gaps found for up to 300 users." }
+            elseif ($Tiers -contains "MDO") { "Microsoft 365 E5 covers the gaps found." }
             else { "Microsoft 365 E3 covers the gaps found; E5 adds advanced threat and compliance features." }
     "<h2>License Recommendation</h2><p>$Best</p><ul>$($Lines -join '')</ul>"
 }
 
-Export-ModuleMember -Function Get-TenantLicenseContext, Get-LicenseCell, Get-LicenseRecommendationHtml
+function Remove-LicenseNote {
+    <# Strips licensing notes from a Rego details string; licensing is shown only in the License column. #>
+    param([string]$Details)
+    if ([string]::IsNullOrEmpty($Details)) { return $Details }
+    $Clean = ($Details -replace '\*\*NOTE:[^*]*licen[sc]e[^*]*\*\*', '').Trim()
+    if ($Clean -eq $Details.Trim()) { return $Details }
+    if ([string]::IsNullOrWhiteSpace($Clean) -or $Clean -match '^(Requirement not met|Fail)\.?$') {
+        return "Not evaluated. See the License column."
+    }
+    $Clean
+}
+
+Export-ModuleMember -Function Remove-LicenseNote, Get-TenantLicenseContext, Get-LicenseStatusCell, Get-SuggestedLicenseCell, Get-LicenseRecommendationHtml

@@ -331,6 +331,12 @@ function New-Report {
                 $MissingCommands = $Test.Commandlet | Where-Object {$SettingsExport."$($BaselineName)_successful_commands" -notcontains $_}
 
                 $Result = Get-RegoResult -Test $Test -MissingCommands $MissingCommands -Control $Control
+                $Result.Details = Remove-LicenseNote -Details $Result.Details
+                # A check that could not run because the license is missing is not a failure
+                if ($Result.Details -eq "Not evaluated. See the License column." -and $Result.DisplayString -in @("Fail","Warning")) {
+                    $Result.DisplayString = "Not licensed"
+                    $Result.SummaryKey = "Manual"
+                }
 
                 $Config = $SettingsExport.scuba_config
 
@@ -483,7 +489,8 @@ function New-Report {
             "Requirement" = $_."Requirement";
             "Result" = $_."Result";
             "Criticality" = $_."Criticality";
-            "License" = Get-LicenseCell -Context $LicenseContext -ControlId $_."Control ID";
+            "License" = Get-LicenseStatusCell -Context $LicenseContext -ControlId $_."Control ID";
+            "Suggested License" = Get-SuggestedLicenseCell -Context $LicenseContext -ControlId $_."Control ID";
             "Details" = $_."Details";
         }}
         $Fragments += $FragmentWithoutOmitted | ConvertTo-Html -PreContent "<h2>$Number $MarkdownLink</h2>" -Fragment

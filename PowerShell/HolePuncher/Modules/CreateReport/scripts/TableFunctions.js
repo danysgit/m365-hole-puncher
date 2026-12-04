@@ -1,6 +1,24 @@
 /**
  * Adds the red, green, yellow, and gray coloring to the individual report pages.
  */
+/**
+ * Plain-language labels for result values. The underlying values stay the same
+ * (Pass, Fail, Warning...) so filters, JSON output and config files keep working.
+ */
+const statusLabel = (status, state) => {
+    if (status === "Not licensed") return ["Needs license", "Could not be checked because the tenant is missing a license. See the License columns."];
+    if (status === "Omitted") return ["Excluded", "An admin excluded this policy in the config file."];
+    const labels = {
+        pass: ["Compliant", "The tenant meets this policy."],
+        fail: ["Fix required", "The tenant does not meet a required policy. Fix these first."],
+        warning: ["Fix recommended", "The tenant does not meet a recommended policy."],
+        manual: ["Check manually", "This setting cannot be checked automatically. Verify it by hand."],
+        error: ["Could not check", "The tool could not collect the data for this check, usually a permission or module problem."],
+        incorrect: ["Marked incorrect", "An admin marked this result as wrong in the config file."]
+    };
+    return labels[state] || null;
+}
+
 const colorRows = () => {
     // Tags each policy row with data-status and turns the status cell into a colored pill.
     // Colors live in CSS (Main.css), keyed on [data-status].
@@ -22,6 +40,7 @@ const colorRows = () => {
             else if (status === "Warning") state = "warning";
             else if (status === "Pass") state = "pass";
             else if (status === "Omitted") state = "manual";
+            else if (status === "Not licensed") state = "manual";
             else if (status === "Incorrect result") state = "incorrect";
             else if (criticality.includes("Not-Implemented") || criticality.includes("3rd Party")) state = "manual";
             else if (status.includes("Error")) state = "error";
@@ -30,7 +49,9 @@ const colorRows = () => {
                 if (!statusCell.querySelector(".pill")) {
                     const pill = document.createElement("span");
                     pill.className = "pill pill-" + state;
-                    pill.innerHTML = statusCell.innerHTML;
+                    const label = statusLabel(status, state);
+                    pill.innerHTML = label ? label[0] : statusCell.innerHTML;
+                    if (label) pill.title = label[1];
                     statusCell.innerHTML = "";
                     statusCell.appendChild(pill);
                 }

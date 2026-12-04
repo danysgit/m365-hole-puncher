@@ -1,0 +1,32 @@
+# Builds the Windows installer from this repository. Triggered manually or by a version tag.
+# Code signing (SignPath Foundation) is added after the application is approved; see the TODO below.
+name: Build installer
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Inno Setup
+        shell: powershell
+        run: choco install innosetup --no-progress -y
+      - name: Build installer
+        shell: powershell   # Windows PowerShell 5.1; the build script fails on PowerShell 7
+        run: .\installer\Build-Installer.ps1
+      - name: Upload unsigned installer
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-unsigned
+          path: installer/Output/*.exe
+      # TODO (after SignPath approval): submit steps.upload.outputs.artifact-id with
+      # signpath/github-action-submit-signing-request@v1 (organization-id, project-slug,
+      # signing-policy-slug, github-artifact-id, wait-for-completion) and publish the signed artifact.

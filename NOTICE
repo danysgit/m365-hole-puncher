@@ -3,9 +3,12 @@ Cybersecurity and Infrastructure Security Agency (CISA)
 (https://github.com/cisagov/ScubaGear), forked at commit dfbaa89.
 
 ScubaGear is dedicated to the public domain under the Creative Commons CC0 1.0
-Universal public domain dedication (see LICENSE). CISA and the original
+Universal public domain dedication (see LICENSE-UPSTREAM-CC0). CISA and the original
 authors are credited as the source of the original work; they have not
 endorsed, reviewed or approved this fork, and modifications made here are not
 CISA's.
 
 Modifications from upstream are summarized in REMOVED.md.
+
+Modifications and new code in this repository are released under the MIT
+License (see LICENSE). Bundled third-party modules keep their own licenses.

@@ -41,4 +41,13 @@ Sample output: [sample-report](sample-report/README.md).
 
 ## Credits and license
 
-Based on [CISA ScubaGear](https://github.com/cisagov/ScubaGear), which is released under CC0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Based on [CISA ScubaGear](https://github.com/cisagov/ScubaGear), which is released under CC0. Modifications and new code are MIT licensed. See [LICENSE](LICENSE), [LICENSE-UPSTREAM-CC0](LICENSE-UPSTREAM-CC0) and [NOTICE](NOTICE).
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- **Authors, reviewers and approvers:** the repository owner ([@danysgit](https://github.com/danysgit)). Every release is approved manually before signing.
+- **Build:** installers are built from this repository by the GitHub Actions workflow `.github/workflows/build-installer.yml`.
+- **Privacy:** the installer and the tool send nothing to the project or to SignPath. The tool only talks to the Microsoft 365 tenant you point it at, using your own sign-in, and reports are written to your local disk.
+- **Not signed yet:** until the SignPath application is approved, released installers are unsigned.

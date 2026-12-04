@@ -5,7 +5,7 @@
     "DomainName":  "tqhjy.onmicrosoft.com",
     "ProductSuite":  "Microsoft 365",
     "ProductsAssessed":  [
-                             "Azure Active Directory",
+                             "Microsoft Entra ID",
                              "Exchange Online",
                              "Microsoft Power BI",
                              "Microsoft Power Platform",
@@ -16,8 +16,8 @@
     "ProductAbbreviationMapping":  {
                                        "Microsoft Teams":  "Teams",
                                        "Security Suite":  "SecuritySuite",
-                                       "Azure Active Directory":  "AAD",
                                        "SharePoint Online":  "SharePoint",
+                                       "Microsoft Entra ID":  "AAD",
                                        "Microsoft Power Platform":  "PowerPlatform",
                                        "Microsoft Power BI":  "PowerBI",
                                        "Exchange Online":  "EXO"
@@ -29,8 +29,8 @@
 },
     "Summary": {
     "AAD":  {
-                "Manual":  3,
-                "Failures":  12,
+                "Manual":  4,
+                "Failures":  11,
                 "Warnings":  5,
                 "Errors":  0,
                 "Passes":  14,
@@ -68,8 +68,8 @@
                           "Manual":  3,
                           "Failures":  0,
                           "Warnings":  4,
-                          "Errors":  0,
-                          "Passes":  17,
+                          "Errors":  1,
+                          "Passes":  18,
                           "Omits":  0,
                           "IncorrectResults":  0
                       },
@@ -84,10 +84,10 @@
                    },
     "Teams":  {
                   "Manual":  0,
-                  "Failures":  0,
+                  "Failures":  1,
                   "Warnings":  0,
                   "Errors":  0,
-                  "Passes":  14,
+                  "Passes":  13,
                   "Omits":  0,
                   "IncorrectResults":  0
               }
@@ -148,11 +148,6 @@
                          "RemediationDate":  null,
                          "IncorrectResult":  false
                      },
-    "MS.AAD.9.1v1":  {
-                         "Comment":  null,
-                         "RemediationDate":  null,
-                         "IncorrectResult":  false
-                     },
     "MS.POWERPLATFORM.2.1v1":  {
                                    "Comment":  null,
                                    "RemediationDate":  null,
@@ -167,7 +162,12 @@
                                 "Comment":  null,
                                 "RemediationDate":  null,
                                 "IncorrectResult":  false
-                            }
+                            },
+    "MS.TEAMS.4.1v1":  {
+                           "Comment":  null,
+                           "RemediationDate":  null,
+                           "IncorrectResult":  false
+                       }
 },
     "Results": {
     "AAD":  [
@@ -178,7 +178,7 @@
                     "Controls":  [
                                      {
                                          "Control ID":  "MS.AAD.1.1v1",
-                                         "Requirement":  "Legacy authentication SHALL be blocked.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/docs/configuration/configuration.md#conditional-access-policy-exclusions' target='_blank' class='indicator indicator-configurable' title='Configurable'>Configurable</a></div>",
+                                         "Requirement":  "Legacy authentication SHALL be blocked.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/docs/configuration/configuration.md#conditional-access-policy-exclusions' target='_blank' class='indicator indicator-configurable' title='Configurable'>Configurable</a></div>",
                                          "Result":  "Fail",
                                          "Criticality":  "Shall",
                                          "Details":  "0 conditional access policy(s) found that meet(s) all requirements.   <strong>Near miss: </strong> MS.AAD.1.1v1 Legacy authentication SHALL be blocked would pass if the config file is updated to include: user exclusions.  Run the Start-SCuBAConfigAnalyzer cmdlet, https://github.com/danysgit/m365-hole-puncher/blob/main/docs/configuration/scubaconfiganalyzer.md and import your ScubaResults JSON file to determine which specific exclusions to add to the configuration file.",
@@ -202,7 +202,7 @@
                     "Controls":  [
                                      {
                                          "Control ID":  "MS.AAD.2.1v1",
-                                         "Requirement":  "Users detected as high risk SHALL be blocked.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/docs/configuration/configuration.md#conditional-access-policy-exclusions' target='_blank' class='indicator indicator-configurable' title='Configurable'>Configurable</a></div>",
+                                         "Requirement":  "Users detected as high risk SHALL be blocked.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/docs/configuration/configuration.md#conditional-access-policy-exclusions' target='_blank' class='indicator indicator-configurable' title='Configurable'>Configurable</a></div>",
                                          "Result":  "Pass",
                                          "Criticality":  "Shall",
                                          "Details":  "1 conditional access policy(s) found that meet(s) all requirements: MS.AAD.2.1v1 Users detected as high risk SHALL be blocked. ",
@@ -236,7 +236,7 @@
                                      },
                                      {
                                          "Control ID":  "MS.AAD.2.3v1",
-                                         "Requirement":  "Sign-ins detected as high-risk SHALL be blocked.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/docs/configuration/configuration.md#conditional-access-policy-exclusions' target='_blank' class='indicator indicator-configurable' title='Configurable'>Configurable</a></div>",
+                                         "Requirement":  "Sign-ins detected as high-risk SHALL be blocked.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/docs/configuration/configuration.md#conditional-access-policy-exclusions' target='_blank' class='indicator indicator-configurable' title='Configurable'>Configurable</a></div>",
                                          "Result":  "Pass",
                                          "Criticality":  "Shall",
                                          "Details":  "1 conditional access policy(s) found that meet(s) all requirements: MS.AAD.2.3v1 Sign-ins detected as high risk SHALL be blocked. ",
@@ -260,7 +260,7 @@
                     "Controls":  [
                                      {
                                          "Control ID":  "MS.AAD.3.1v1",
-                                         "Requirement":  "Phishing-resistant MFA SHALL be enforced for all users.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/docs/configuration/configuration.md#conditional-access-policy-exclusions' target='_blank' class='indicator indicator-configurable' title='Configurable'>Configurable</a></div>",
+                                         "Requirement":  "Phishing-resistant MFA SHALL be enforced for all users.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/docs/configuration/configuration.md#conditional-access-policy-exclusions' target='_blank' class='indicator indicator-configurable' title='Configurable'>Configurable</a></div>",
                                          "Result":  "Fail",
                                          "Criticality":  "Shall",
                                          "Details":  "0 conditional access policy(s) found that meet(s) all requirements. ",
@@ -277,7 +277,7 @@
                                      },
                                      {
                                          "Control ID":  "MS.AAD.3.2v2",
-                                         "Requirement":  "MFA SHALL be enforced for all users.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/docs/configuration/configuration.md#conditional-access-policy-exclusions' target='_blank' class='indicator indicator-configurable' title='Configurable'>Configurable</a></div>",
+                                         "Requirement":  "MFA SHALL be enforced for all users.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/docs/configuration/configuration.md#conditional-access-policy-exclusions' target='_blank' class='indicator indicator-configurable' title='Configurable'>Configurable</a></div>",
                                          "Result":  "Pass",
                                          "Criticality":  "Shall",
                                          "Details":  "1 conditional access policy(s) found that meet(s) all requirements: MS.AAD.3.2v1 If phishing-resistant MFA has not been enforced, an alternative MFA method SHALL be enforced for all users. ",
@@ -294,7 +294,7 @@
                                      },
                                      {
                                          "Control ID":  "MS.AAD.3.3v2",
-                                         "Requirement":  "If Microsoft Authenticator is enabled, it SHALL be configured to show login context information.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                         "Requirement":  "If Microsoft Authenticator is enabled, it SHALL be configured to show login context information.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                          "Result":  "Pass",
                                          "Criticality":  "Shall",
                                          "Details":  "Requirement met",
@@ -311,7 +311,7 @@
                                      },
                                      {
                                          "Control ID":  "MS.AAD.3.4v1",
-                                         "Requirement":  "The \"Authentication methods manage migration\" feature SHALL be set to \"Migration complete.\"<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                         "Requirement":  "The \"Authentication methods manage migration\" feature SHALL be set to \"Migration complete.\"<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                          "Result":  "Pass",
                                          "Criticality":  "Shall",
                                          "Details":  "Requirement met",
@@ -328,7 +328,7 @@
                                      },
                                      {
                                          "Control ID":  "MS.AAD.3.5v2",
-                                         "Requirement":  "The authentication methods of short message service (SMS), voice call, and email one-time passcode (OTP) SHALL be disabled.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                         "Requirement":  "The authentication methods of short message service (SMS), voice call, and email one-time passcode (OTP) SHALL be disabled.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                          "Result":  "Pass",
                                          "Criticality":  "Shall",
                                          "Details":  "Requirement met",
@@ -345,7 +345,7 @@
                                      },
                                      {
                                          "Control ID":  "MS.AAD.3.6v1",
-                                         "Requirement":  "Phishing-resistant MFA SHALL be required for highly privileged roles.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/docs/configuration/configuration.md#conditional-access-policy-exclusions' target='_blank' class='indicator indicator-configurable' title='Configurable'>Configurable</a></div>",
+                                         "Requirement":  "Phishing-resistant MFA SHALL be required for highly privileged roles.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/docs/configuration/configuration.md#conditional-access-policy-exclusions' target='_blank' class='indicator indicator-configurable' title='Configurable'>Configurable</a></div>",
                                          "Result":  "Fail",
                                          "Criticality":  "Shall",
                                          "Details":  "0 conditional access policy(s) found that meet(s) all requirements. ",
@@ -420,7 +420,7 @@
                     "Controls":  [
                                      {
                                          "Control ID":  "MS.AAD.4.1v1",
-                                         "Requirement":  "Security logs SHALL be sent to the agency's security operations center for monitoring.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#msaad41v1-instructions' target='_blank' class='indicator indicator-manual' title='Manual'>Manual</a></div>",
+                                         "Requirement":  "Security logs SHALL be sent to the organization's security operations center for monitoring.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#msaad41v1-instructions' target='_blank' class='indicator indicator-manual' title='Manual'>Manual</a></div>",
                                          "Result":  "N/A",
                                          "Criticality":  "Shall/Not-Implemented",
                                          "Details":  "This product does not currently have the capability to check compliance for this policy. See Secure Configuration Baseline policy, https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#msaad41v1 for instructions on manual check",
@@ -444,7 +444,7 @@
                     "Controls":  [
                                      {
                                          "Control ID":  "MS.AAD.5.1v1",
-                                         "Requirement":  "Only administrators SHALL be allowed to register applications.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                         "Requirement":  "Only administrators SHALL be allowed to register applications.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                          "Result":  "Fail",
                                          "Criticality":  "Shall",
                                          "Details":  "1 authorization policies found that allow non-admin users to register third-party applications: authorizationPolicy",
@@ -461,7 +461,7 @@
                                      },
                                      {
                                          "Control ID":  "MS.AAD.5.2v1",
-                                         "Requirement":  "User consent to applications SHALL be restricted.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                         "Requirement":  "User consent to applications SHALL be restricted.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                          "Result":  "Fail",
                                          "Criticality":  "Shall",
                                          "Details":  "1 authorization policies found that allow non-admin users to consent to third-party applications with risky delegated permission classifications: authorizationPolicy",
@@ -478,7 +478,7 @@
                                      },
                                      {
                                          "Control ID":  "MS.AAD.5.3v1",
-                                         "Requirement":  "An administrative consent workflow SHALL be configured for applications.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                         "Requirement":  "An administrative consent workflow SHALL be configured for applications.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                          "Result":  "Pass",
                                          "Criticality":  "Shall",
                                          "Details":  "Requirement met",
@@ -553,7 +553,7 @@
                     "Controls":  [
                                      {
                                          "Control ID":  "MS.AAD.6.1v1",
-                                         "Requirement":  "User passwords SHALL NOT expire.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                         "Requirement":  "User passwords SHALL NOT expire.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                          "Result":  "Fail",
                                          "Criticality":  "Shall",
                                          "Details":  "Requirement not met",
@@ -577,7 +577,7 @@
                     "Controls":  [
                                      {
                                          "Control ID":  "MS.AAD.7.1v1",
-                                         "Requirement":  "A minimum of two users and a maximum of eight users SHALL be provisioned with the Global Administrator role.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                         "Requirement":  "A minimum of two users and a maximum of eight users SHALL be provisioned with the Global Administrator role.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                          "Result":  "Pass",
                                          "Criticality":  "Shall",
                                          "Details":  "2 global admin(s) found: Jane Doe, John Public",
@@ -594,7 +594,7 @@
                                      },
                                      {
                                          "Control ID":  "MS.AAD.7.2v1",
-                                         "Requirement":  "Privileged users SHALL be provisioned with finer-grained roles instead of the Global Administrator role.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                         "Requirement":  "Privileged users SHALL be provisioned with finer-grained roles instead of the Global Administrator role.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                          "Result":  "Fail",
                                          "Criticality":  "Shall",
                                          "Details":  "Requirement not met: Least Privilege Score = 2 (should be 1 or less) Calculated by 2 global admins / 1 privileged users without global admin role",
@@ -611,7 +611,7 @@
                                      },
                                      {
                                          "Control ID":  "MS.AAD.7.3v1",
-                                         "Requirement":  "Privileged users SHALL be provisioned cloud-only accounts separate from an on-premises directory or other federated identity providers.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                         "Requirement":  "Privileged users SHALL be provisioned cloud-only accounts separate from an on-premises directory or other federated identity providers.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                          "Result":  "Pass",
                                          "Criticality":  "Shall",
                                          "Details":  "0 admin(s) that are not cloud-only found",
@@ -628,7 +628,7 @@
                                      },
                                      {
                                          "Control ID":  "MS.AAD.7.4v1",
-                                         "Requirement":  "Permanent active role assignments SHALL NOT be allowed for highly privileged roles.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/docs/configuration/configuration.md#privileged-user-policy-exclusions' target='_blank' class='indicator indicator-configurable' title='Configurable'>Configurable</a></div>",
+                                         "Requirement":  "Permanent active role assignments SHALL NOT be allowed for highly privileged roles.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/docs/configuration/configuration.md#privileged-user-policy-exclusions' target='_blank' class='indicator indicator-configurable' title='Configurable'>Configurable</a></div>",
                                          "Result":  "Fail",
                                          "Criticality":  "Shall",
                                          "Details":  "6 role(s) that contain users with permanent active assignment: Application Administrator, Cloud Application Administrator, Exchange Administrator, Global Administrator, SharePoint Administrator, User Administrator",
@@ -645,7 +645,7 @@
                                      },
                                      {
                                          "Control ID":  "MS.AAD.7.5v1",
-                                         "Requirement":  "Provisioning users to highly privileged roles SHALL NOT occur outside of a PAM system.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                         "Requirement":  "Provisioning users to highly privileged roles SHALL NOT occur outside of a PAM system.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                          "Result":  "Fail",
                                          "Criticality":  "Shall",
                                          "Details":  "4 role(s) assigned to users outside of PIM: Exchange Administrator, Global Administrator, SharePoint Administrator, User Administrator",
@@ -662,7 +662,7 @@
                                      },
                                      {
                                          "Control ID":  "MS.AAD.7.6v1",
-                                         "Requirement":  "Activation of the Global Administrator role SHALL require approval.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                         "Requirement":  "Activation of the Global Administrator role SHALL require approval.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                          "Result":  "Fail",
                                          "Criticality":  "Shall",
                                          "Details":  "1 role(s) or group(s) allowing activation without approval found: Global Administrator(Directory Role)",
@@ -679,7 +679,7 @@
                                      },
                                      {
                                          "Control ID":  "MS.AAD.7.7v1",
-                                         "Requirement":  "Eligible and active highly privileged role assignments SHALL trigger an alert.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                         "Requirement":  "Eligible and active highly privileged role assignments SHALL trigger an alert.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                          "Result":  "Fail",
                                          "Criticality":  "Shall",
                                          "Details":  "6 role(s) or group(s) without notification e-mail configured for role assignments found: Cloud Application Administrator(Directory Role), Exchange Administrator(Directory Role), Global Administrator(Directory Role), Hybrid Identity Administrator(Directory Role), Privileged Role Administrator(Directory Role), SharePoint Administrator(Directory Role)",
@@ -696,7 +696,7 @@
                                      },
                                      {
                                          "Control ID":  "MS.AAD.7.8v1",
-                                         "Requirement":  "User activation of the Global Administrator role SHALL trigger an alert.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                         "Requirement":  "User activation of the Global Administrator role SHALL trigger an alert.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                          "Result":  "Pass",
                                          "Criticality":  "Shall",
                                          "Details":  "0 role(s) or group(s) without notification e-mail configured for Global Administrator activations found",
@@ -771,7 +771,7 @@
                                      },
                                      {
                                          "Control ID":  "MS.AAD.8.3v1",
-                                         "Requirement":  "Guest invites SHOULD only be allowed to be sent to specific external domains that have been authorized by the agency for legitimate business purposes.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#msaad83v1-instructions' target='_blank' class='indicator indicator-manual' title='Manual'>Manual</a></div>",
+                                         "Requirement":  "Guest invites SHOULD only be allowed to be sent to specific external domains that have been authorized by the organization for legitimate business purposes.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#msaad83v1-instructions' target='_blank' class='indicator indicator-manual' title='Manual'>Manual</a></div>",
                                          "Result":  "N/A",
                                          "Criticality":  "Should/Not-Implemented",
                                          "Details":  "This product does not currently have the capability to check compliance for this policy. See Secure Configuration Baseline policy, https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#msaad83v1 for instructions on manual check",
@@ -795,16 +795,16 @@
                     "Controls":  [
                                      {
                                          "Control ID":  "MS.AAD.9.1v1",
-                                         "Requirement":  "Risky AI agents SHALL be blocked.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
-                                         "Result":  "Fail",
-                                         "Criticality":  "Shall",
-                                         "Details":  "0 conditional access policy(s) found that meet(s) all requirements. ",
+                                         "Requirement":  "Risky AI agents SHALL be blocked.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/docs/configuration/configuration.md#agent-conditional-access-policy-exclusions' target='_blank' class='indicator indicator-configurable' title='Configurable'>Configurable</a></div>",
+                                         "Result":  "N/A",
+                                         "Criticality":  "Shall/Not-Implemented",
+                                         "Details":  "This policy requires a Microsoft Agent 365 or Microsoft 365 E7 license, which was not found in this tenant. See Secure Configuration Baseline policy, https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#msaad91v1 for more info",
                                          "OmittedEvaluationResult":  "N/A",
                                          "OmittedEvaluationDetails":  "N/A",
                                          "IncorrectResult":  "N/A",
                                          "IncorrectResultDetails":  "N/A",
-                                         "OriginalResult":  "Fail",
-                                         "OriginalDetails":  "0 conditional access policy(s) found that meet(s) all requirements. <a href='#caps'>View all CA policies</a>",
+                                         "OriginalResult":  "N/A",
+                                         "OriginalDetails":  "This policy requires a Microsoft Agent 365 or Microsoft 365 E7 license, which was not found in this tenant. See <a href=\"https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#msaad91v1\" target=\"_blank\">Secure Configuration Baseline policy</a> for more info",
                                          "Comments":  [
 
                                                       ],
@@ -821,7 +821,7 @@
                     "Controls":  [
                                      {
                                          "Control ID":  "MS.EXO.1.1v2",
-                                         "Requirement":  "Automatic forwarding to external domains SHALL be disabled.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/exo.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/docs/configuration/configuration.md#automatic-forwarding-to-remote-domains' target='_blank' class='indicator indicator-configurable' title='Configurable'>Configurable</a></div>",
+                                         "Requirement":  "Automatic forwarding to external domains SHALL be disabled.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/exo.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/docs/configuration/configuration.md#automatic-forwarding-to-remote-domains' target='_blank' class='indicator indicator-configurable' title='Configurable'>Configurable</a></div>",
                                          "Result":  "Pass",
                                          "Criticality":  "Shall",
                                          "Details":  "No domains allow automatic forwarding.",
@@ -845,7 +845,7 @@
                     "Controls":  [
                                      {
                                          "Control ID":  "MS.EXO.2.2v3",
-                                         "Requirement":  "An SPF policy SHALL be published for each domain that fails all non-approved senders.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/exo.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/docs/configuration/parameters.md#preferreddnsresolvers' target='_blank' class='indicator indicator-configurable' title='Configurable'>Configurable</a></div>",
+                                         "Requirement":  "An SPF policy SHALL be published for each domain that fails all non-approved senders.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/exo.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/docs/configuration/parameters.md#preferreddnsresolvers' target='_blank' class='indicator indicator-configurable' title='Configurable'>Configurable</a></div>",
                                          "Result":  "Pass",
                                          "Criticality":  "Shall",
                                          "Details":  "Requirement met. View DNS logs, #dns-logs for more details.",
@@ -893,7 +893,7 @@
                     "Controls":  [
                                      {
                                          "Control ID":  "MS.EXO.4.1v1",
-                                         "Requirement":  "A DMARC policy SHALL be published for every second-level domain.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/exo.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/docs/configuration/parameters.md#preferreddnsresolvers' target='_blank' class='indicator indicator-configurable' title='Configurable'>Configurable</a></div>",
+                                         "Requirement":  "A DMARC policy SHALL be published for every second-level domain.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/exo.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/docs/configuration/parameters.md#preferreddnsresolvers' target='_blank' class='indicator indicator-configurable' title='Configurable'>Configurable</a></div>",
                                          "Result":  "Pass",
                                          "Criticality":  "Shall",
                                          "Details":  "Requirement met. View DNS logs, #dns-logs for more details.",
@@ -910,7 +910,7 @@
                                      },
                                      {
                                          "Control ID":  "MS.EXO.4.2v1",
-                                         "Requirement":  "The DMARC message rejection option SHALL be p=reject.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/exo.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/docs/configuration/parameters.md#preferreddnsresolvers' target='_blank' class='indicator indicator-configurable' title='Configurable'>Configurable</a></div>",
+                                         "Requirement":  "The DMARC message rejection option SHALL be p=reject.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/exo.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/docs/configuration/parameters.md#preferreddnsresolvers' target='_blank' class='indicator indicator-configurable' title='Configurable'>Configurable</a></div>",
                                          "Result":  "Pass",
                                          "Criticality":  "Shall",
                                          "Details":  "Requirement met. View DNS logs, #dns-logs for more details.",
@@ -927,7 +927,7 @@
                                      },
                                      {
                                          "Control ID":  "MS.EXO.4.3v1",
-                                         "Requirement":  "The DMARC point of contact for aggregate reports SHALL include `reports@example.com`.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/exo.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/docs/configuration/parameters.md#preferreddnsresolvers' target='_blank' class='indicator indicator-configurable' title='Configurable'>Configurable</a></div>",
+                                         "Requirement":  "The DMARC point of contact for aggregate reports SHALL include at least one aggregate report (`rua=`) address.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/exo.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/docs/configuration/parameters.md#preferreddnsresolvers' target='_blank' class='indicator indicator-configurable' title='Configurable'>Configurable</a></div>",
                                          "Result":  "Pass",
                                          "Criticality":  "Shall",
                                          "Details":  "Requirement met. View DNS logs, #dns-logs for more details.",
@@ -944,7 +944,7 @@
                                      },
                                      {
                                          "Control ID":  "MS.EXO.4.4v1",
-                                         "Requirement":  "An agency point of contact SHOULD be included for aggregate and failure reports.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/exo.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/docs/configuration/parameters.md#preferreddnsresolvers' target='_blank' class='indicator indicator-configurable' title='Configurable'>Configurable</a></div>",
+                                         "Requirement":  "An organization point of contact SHOULD be included for aggregate and failure reports.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/exo.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/docs/configuration/parameters.md#preferreddnsresolvers' target='_blank' class='indicator indicator-configurable' title='Configurable'>Configurable</a></div>",
                                          "Result":  "Pass",
                                          "Criticality":  "Should",
                                          "Details":  "Requirement met. View DNS logs, #dns-logs for more details.",
@@ -968,7 +968,7 @@
                     "Controls":  [
                                      {
                                          "Control ID":  "MS.EXO.5.1v1",
-                                         "Requirement":  "SMTP AUTH SHALL be disabled.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/exo.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                         "Requirement":  "SMTP AUTH SHALL be disabled.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/exo.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                          "Result":  "Pass",
                                          "Criticality":  "Shall",
                                          "Details":  "Requirement met",
@@ -992,7 +992,7 @@
                     "Controls":  [
                                      {
                                          "Control ID":  "MS.EXO.6.1v1",
-                                         "Requirement":  "Contact folders SHALL NOT be shared with all domains.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/exo.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                         "Requirement":  "Contact folders SHALL NOT be shared with all domains.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/exo.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                          "Result":  "Pass",
                                          "Criticality":  "Shall",
                                          "Details":  "Requirement met",
@@ -1009,7 +1009,7 @@
                                      },
                                      {
                                          "Control ID":  "MS.EXO.6.2v1",
-                                         "Requirement":  "Calendar details SHALL NOT be shared with all domains.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/exo.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                         "Requirement":  "Calendar details SHALL NOT be shared with all domains.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/exo.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                          "Result":  "Pass",
                                          "Criticality":  "Shall",
                                          "Details":  "Requirement met",
@@ -1033,7 +1033,7 @@
                     "Controls":  [
                                      {
                                          "Control ID":  "MS.EXO.7.1v1",
-                                         "Requirement":  "External sender warnings SHALL be implemented.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/exo.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                         "Requirement":  "External sender warnings SHALL be implemented.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/exo.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                          "Result":  "Pass",
                                          "Criticality":  "Shall",
                                          "Details":  "Requirement met",
@@ -1057,7 +1057,7 @@
                     "Controls":  [
                                      {
                                          "Control ID":  "MS.EXO.13.1v1",
-                                         "Requirement":  "Mailbox auditing SHALL be enabled.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/exo.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                         "Requirement":  "Mailbox auditing SHALL be enabled.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/exo.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                          "Result":  "Pass",
                                          "Criticality":  "Shall",
                                          "Details":  "Requirement met",
@@ -1083,7 +1083,7 @@
                         "Controls":  [
                                          {
                                              "Control ID":  "MS.POWERBI.1.1v1",
-                                             "Requirement":  "The \"Publish to Web\" feature SHOULD be disabled unless the agency mission requires the capability.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/powerbi.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                             "Requirement":  "The \"Publish to Web\" feature SHOULD be disabled unless the organization's mission requires the capability.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/powerbi.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                              "Result":  "Pass",
                                              "Criticality":  "Should",
                                              "Details":  "Requirement met",
@@ -1107,7 +1107,7 @@
                         "Controls":  [
                                          {
                                              "Control ID":  "MS.POWERBI.2.1v1",
-                                             "Requirement":  "Guest user access to the Power BI tenant SHOULD be disabled unless the agency mission requires the capability.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/powerbi.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                             "Requirement":  "Guest user access to the Power BI tenant SHOULD be disabled unless the organization's mission requires the capability.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/powerbi.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                              "Result":  "Pass",
                                              "Criticality":  "Should",
                                              "Details":  "Requirement met",
@@ -1131,7 +1131,7 @@
                         "Controls":  [
                                          {
                                              "Control ID":  "MS.POWERBI.3.1v1",
-                                             "Requirement":  "The \"Invite external users to your organization\" feature SHOULD be disabled unless agency mission requires the capability.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/powerbi.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                             "Requirement":  "The \"Invite external users to your organization\" feature SHOULD be disabled unless organization's mission requires the capability.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/powerbi.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                              "Result":  "Warning",
                                              "Criticality":  "Should",
                                              "Details":  "Requirement not met",
@@ -1270,7 +1270,7 @@
                               "Controls":  [
                                                {
                                                    "Control ID":  "MS.POWERPLATFORM.1.1v1",
-                                                   "Requirement":  "The ability to create production and sandbox environments SHALL be restricted to administrators.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/powerplatform.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                                   "Requirement":  "The ability to create production and sandbox environments SHALL be restricted to administrators.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/powerplatform.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                                    "Result":  "Pass",
                                                    "Criticality":  "Shall",
                                                    "Details":  "Requirement met",
@@ -1287,7 +1287,7 @@
                                                },
                                                {
                                                    "Control ID":  "MS.POWERPLATFORM.1.2v1",
-                                                   "Requirement":  "The ability to create trial environments SHALL be restricted to administrators.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/powerplatform.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                                   "Requirement":  "The ability to create trial environments SHALL be restricted to administrators.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/powerplatform.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                                    "Result":  "Pass",
                                                    "Criticality":  "Shall",
                                                    "Details":  "Requirement met",
@@ -1311,7 +1311,7 @@
                               "Controls":  [
                                                {
                                                    "Control ID":  "MS.POWERPLATFORM.2.1v1",
-                                                   "Requirement":  "A DLP policy SHALL be created to restrict connector access in the default Power Platform environment.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/powerplatform.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                                   "Requirement":  "A DLP policy SHALL be created to restrict connector access in the default Power Platform environment.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/powerplatform.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                                    "Result":  "Fail",
                                                    "Criticality":  "Shall",
                                                    "Details":  "No policy found that applies to default environment",
@@ -1352,7 +1352,7 @@
                               "Controls":  [
                                                {
                                                    "Control ID":  "MS.POWERPLATFORM.3.1v1",
-                                                   "Requirement":  "Power Platform tenant isolation SHALL be enabled.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/powerplatform.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                                   "Requirement":  "Power Platform tenant isolation SHALL be enabled.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/powerplatform.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                                    "Result":  "Pass",
                                                    "Criticality":  "Shall",
                                                    "Details":  "Requirement met",
@@ -1467,7 +1467,7 @@
                               "Controls":  [
                                                {
                                                    "Control ID":  "MS.SECURITYSUITE.1.1v1",
-                                                   "Requirement":  "Emails with click-to-run file attachments SHALL be blocked including, at a minimum, .exe, .cmd, and .vbe files.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/securitysuite.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                                   "Requirement":  "Emails with click-to-run file attachments SHALL be blocked including, at a minimum, .exe, .cmd, and .vbe files.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/securitysuite.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                                    "Result":  "Pass",
                                                    "Criticality":  "Shall",
                                                    "Details":  "Requirement met. The highest priority anti-malware policy that applies to all users is: Standard Preset. ",
@@ -1484,7 +1484,7 @@
                                                },
                                                {
                                                    "Control ID":  "MS.SECURITYSUITE.1.2v1",
-                                                   "Requirement":  "Email scanning SHALL be capable of reviewing emails after delivery.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/securitysuite.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                                   "Requirement":  "Email scanning SHALL be capable of reviewing emails after delivery.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/securitysuite.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                                    "Result":  "Pass",
                                                    "Criticality":  "Shall",
                                                    "Details":  "Requirement met. The highest priority anti-malware policy that applies to all users is: Standard Preset. ",
@@ -1501,7 +1501,7 @@
                                                },
                                                {
                                                    "Control ID":  "MS.SECURITYSUITE.1.3v1",
-                                                   "Requirement":  "Emails identified as containing malware SHALL be quarantined or dropped.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/securitysuite.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                                   "Requirement":  "Emails identified as containing malware SHALL be quarantined or dropped.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/securitysuite.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                                    "Result":  "Pass",
                                                    "Criticality":  "Shall",
                                                    "Details":  "Requirement met. The highest priority safe attachments policy that applies to all users is: Standard Preset.",
@@ -1559,7 +1559,7 @@
                                                },
                                                {
                                                    "Control ID":  "MS.SECURITYSUITE.2.2v1",
-                                                   "Requirement":  "Domain impersonation protection SHOULD be enabled for domains owned by the agency.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/securitysuite.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                                   "Requirement":  "Domain impersonation protection SHOULD be enabled for domains owned by the organization.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/securitysuite.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                                    "Result":  "Pass",
                                                    "Criticality":  "Should",
                                                    "Details":  "Requirement met",
@@ -1617,7 +1617,7 @@
                               "Controls":  [
                                                {
                                                    "Control ID":  "MS.SECURITYSUITE.3.1v1",
-                                                   "Requirement":  "A DLP policy SHALL be configured to protect PII and sensitive information, as defined by the agency, blocking at a minimum: credit card numbers, U.S. Individual Taxpayer Identification Numbers (ITIN), and U.S. Social Security numbers (SSN).<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/securitysuite.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                                   "Requirement":  "A DLP policy SHALL be configured to protect PII and sensitive information, as defined by the organization, blocking at a minimum: credit card numbers, U.S. Individual Taxpayer Identification Numbers (ITIN), and U.S. Social Security numbers (SSN).<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/securitysuite.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                                    "Result":  "Pass",
                                                    "Criticality":  "Shall",
                                                    "Details":  "Requirement met",
@@ -1750,7 +1750,7 @@
                               "Controls":  [
                                                {
                                                    "Control ID":  "MS.SECURITYSUITE.5.1v1",
-                                                   "Requirement":  "Unified audit logging SHALL be enabled.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/securitysuite.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                                   "Requirement":  "Unified audit logging SHALL be enabled.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/securitysuite.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                                    "Result":  "Pass",
                                                    "Criticality":  "Shall",
                                                    "Details":  "Requirement met",
@@ -1791,7 +1791,7 @@
                               "Controls":  [
                                                {
                                                    "Control ID":  "MS.SECURITYSUITE.6.1v1",
-                                                   "Requirement":  "Emails detected as spam and phishing SHALL NOT be delivered to the user's inbox.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/securitysuite.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                                   "Requirement":  "Emails detected as spam and phishing SHALL NOT be delivered to the user's inbox.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/securitysuite.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                                    "Result":  "Pass",
                                                    "Criticality":  "Shall",
                                                    "Details":  "Requirement met. Standard preset is active and compliant (Strict not active or non-compliant). Custom and Default policies not evaluated",
@@ -1808,7 +1808,7 @@
                                                },
                                                {
                                                    "Control ID":  "MS.SECURITYSUITE.6.2v1",
-                                                   "Requirement":  "Allowed domains SHALL NOT be added to inbound anti-spam protection policies.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/securitysuite.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                                   "Requirement":  "Allowed domains SHALL NOT be added to inbound anti-spam protection policies.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/securitysuite.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                                    "Result":  "Pass",
                                                    "Criticality":  "Shall",
                                                    "Details":  "Requirement met. Standard preset is active and compliant (Strict not active or non-compliant). Custom and Default policies not evaluated",
@@ -1923,6 +1923,47 @@
                                                    "ResolutionDate":  null
                                                }
                                            ]
+                          },
+                          {
+                              "GroupName":  "Outbound Anti-Spam Protections",
+                              "GroupNumber":  "9",
+                              "GroupReferenceURL":  "https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/securitysuite.md#9-outbound-anti-spam-protections",
+                              "Controls":  [
+                                               {
+                                                   "Control ID":  "MS.SECURITYSUITE.9.1v1",
+                                                   "Requirement":  "Users SHOULD be subjected to anti-spam message limits.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/securitysuite.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                                   "Result":  "Error - Test results missing",
+                                                   "Criticality":  "-",
+                                                   "Details":  "Report issue on GitHub, https://github.com/danysgit/m365-hole-puncher/issues",
+                                                   "OmittedEvaluationResult":  "N/A",
+                                                   "OmittedEvaluationDetails":  "N/A",
+                                                   "IncorrectResult":  "N/A",
+                                                   "IncorrectResultDetails":  "N/A",
+                                                   "OriginalResult":  "Error - Test results missing",
+                                                   "OriginalDetails":  "Report issue on <a href=\"https://github.com/danysgit/m365-hole-puncher/issues\" target=\"_blank\">GitHub</a>",
+                                                   "Comments":  [
+
+                                                                ],
+                                                   "ResolutionDate":  null
+                                               },
+                                               {
+                                                   "Control ID":  "MS.SECURITYSUITE.9.2v1",
+                                                   "Requirement":  "Administrators SHOULD be notified when users have exceeded outbound spam limits.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/securitysuite.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                                   "Result":  "Pass",
+                                                   "Criticality":  "Should",
+                                                   "Details":  "Requirement met. All required outbound spam alert policies are compliant.",
+                                                   "OmittedEvaluationResult":  "N/A",
+                                                   "OmittedEvaluationDetails":  "N/A",
+                                                   "IncorrectResult":  "N/A",
+                                                   "IncorrectResultDetails":  "N/A",
+                                                   "OriginalResult":  "Pass",
+                                                   "OriginalDetails":  "Requirement met. All required outbound spam alert policies are compliant.",
+                                                   "Comments":  [
+
+                                                                ],
+                                                   "ResolutionDate":  null
+                                               }
+                                           ]
                           }
                       ],
     "SharePoint":  [
@@ -1933,7 +1974,7 @@
                            "Controls":  [
                                             {
                                                 "Control ID":  "MS.SHAREPOINT.1.1v1",
-                                                "Requirement":  "External sharing for SharePoint SHALL be limited to \"Existing guests\" or \"Only people in your organization.\"<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/sharepoint.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                                "Requirement":  "External sharing for SharePoint SHALL be limited to \"Existing guests\" or \"Only people in your organization.\"<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/sharepoint.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                                 "Result":  "Fail",
                                                 "Criticality":  "Shall",
                                                 "Details":  "Requirement not met",
@@ -1950,7 +1991,7 @@
                                             },
                                             {
                                                 "Control ID":  "MS.SHAREPOINT.1.2v1",
-                                                "Requirement":  "External sharing for OneDrive SHALL be limited to \"Existing guests\" or \"Only people in your organization.\"<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/sharepoint.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                                "Requirement":  "External sharing for OneDrive SHALL be limited to \"Existing guests\" or \"Only people in your organization.\"<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/sharepoint.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                                 "Result":  "Pass",
                                                 "Criticality":  "Shall",
                                                 "Details":  "Requirement met",
@@ -1967,7 +2008,7 @@
                                             },
                                             {
                                                 "Control ID":  "MS.SHAREPOINT.1.3v1",
-                                                "Requirement":  "External sharing SHALL be restricted to approved external domains and/or users in approved security groups per interagency collaboration needs.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/sharepoint.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                                "Requirement":  "External sharing SHALL be restricted to approved external domains and/or users in approved security groups per cross-organization collaboration needs.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/sharepoint.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                                 "Result":  "Pass",
                                                 "Criticality":  "Shall",
                                                 "Details":  "Requirement met: Note that we currently only check for approved external domains. Approved security groups are currently not being checked, see the baseline policy for instructions on a manual check.",
@@ -1991,7 +2032,7 @@
                            "Controls":  [
                                             {
                                                 "Control ID":  "MS.SHAREPOINT.2.1v1",
-                                                "Requirement":  "File and folder default sharing scope SHALL be set to \"Specific people (only the people the user specifies).\"<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/sharepoint.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                                "Requirement":  "File and folder default sharing scope SHALL be set to \"Specific people (only the people the user specifies).\"<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/sharepoint.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                                 "Result":  "Pass",
                                                 "Criticality":  "Shall",
                                                 "Details":  "Requirement met",
@@ -2008,7 +2049,7 @@
                                             },
                                             {
                                                 "Control ID":  "MS.SHAREPOINT.2.2v1",
-                                                "Requirement":  "File and folder default sharing permissions SHALL be set to view only.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/sharepoint.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                                "Requirement":  "File and folder default sharing permissions SHALL be set to view only.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/sharepoint.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                                 "Result":  "Pass",
                                                 "Criticality":  "Shall",
                                                 "Details":  "Requirement met",
@@ -2032,7 +2073,7 @@
                            "Controls":  [
                                             {
                                                 "Control ID":  "MS.SHAREPOINT.3.1v1",
-                                                "Requirement":  "Expiration days for \"Anyone\" links SHALL be set to 30 days or less.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/sharepoint.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                                "Requirement":  "Expiration days for \"Anyone\" links SHALL be set to 30 days or less.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/sharepoint.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                                 "Result":  "Pass",
                                                 "Criticality":  "Shall",
                                                 "Details":  "Requirement met",
@@ -2049,7 +2090,7 @@
                                             },
                                             {
                                                 "Control ID":  "MS.SHAREPOINT.3.2v1",
-                                                "Requirement":  "The allowable file and folder permissions for links SHALL be set to view only.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/sharepoint.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                                "Requirement":  "The allowable file and folder permissions for links SHALL be set to view only.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/sharepoint.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                                 "Result":  "Fail",
                                                 "Criticality":  "Shall",
                                                 "Details":  "Requirement not met: folders are not limited to view for Anyone",
@@ -2066,7 +2107,7 @@
                                             },
                                             {
                                                 "Control ID":  "MS.SHAREPOINT.3.3v2",
-                                                "Requirement":  "Reauthentication days for people who use a verification code SHALL be set to 30 days or less.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/sharepoint.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                                "Requirement":  "Reauthentication days for people who use a verification code SHALL be set to 30 days or less.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/sharepoint.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                                 "Result":  "Pass",
                                                 "Criticality":  "Shall",
                                                 "Details":  "Requirement met",
@@ -2109,7 +2150,7 @@
                                        },
                                        {
                                            "Control ID":  "MS.TEAMS.1.2v2",
-                                           "Requirement":  "Anonymous users SHALL NOT be enabled to start Microsoft Teams meetings.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/teams.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                           "Requirement":  "Anonymous users SHALL NOT be enabled to start Microsoft Teams meetings.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/teams.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                            "Result":  "Pass",
                                            "Criticality":  "Shall",
                                            "Details":  "Requirement met",
@@ -2218,7 +2259,7 @@
                       "Controls":  [
                                        {
                                            "Control ID":  "MS.TEAMS.2.1v2",
-                                           "Requirement":  "External access for users SHALL only be enabled on a per-domain basis.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/teams.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                           "Requirement":  "External access for users SHALL only be enabled on a per-domain basis.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/teams.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                            "Result":  "Pass",
                                            "Criticality":  "Shall",
                                            "Details":  "Requirement met",
@@ -2235,16 +2276,16 @@
                                        },
                                        {
                                            "Control ID":  "MS.TEAMS.2.2v2",
-                                           "Requirement":  "Unmanaged users SHALL NOT be enabled to initiate contact with internal users.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/teams.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                           "Requirement":  "Unmanaged users SHALL NOT be enabled to initiate contact with internal users.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/teams.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                            "Result":  "Pass",
                                            "Criticality":  "Shall",
-                                           "Details":  "This policy is not applicable. See Secure Configuration Baseline policy, https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/teams.md#msteams22v2 for more info",
+                                           "Details":  "Requirement met",
                                            "OmittedEvaluationResult":  "N/A",
                                            "OmittedEvaluationDetails":  "N/A",
                                            "IncorrectResult":  "N/A",
                                            "IncorrectResultDetails":  "N/A",
                                            "OriginalResult":  "Pass",
-                                           "OriginalDetails":  "This policy is not applicable. See <a href=\"https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/teams.md#msteams22v2\" target=\"_blank\">Secure Configuration Baseline policy</a> for more info",
+                                           "OriginalDetails":  "Requirement met",
                                            "Comments":  [
 
                                                         ],
@@ -2255,13 +2296,13 @@
                                            "Requirement":  "Internal users SHOULD NOT be enabled to initiate contact with unmanaged users.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/teams.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                            "Result":  "Pass",
                                            "Criticality":  "Should",
-                                           "Details":  "This policy is not applicable. See Secure Configuration Baseline policy, https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/teams.md#msteams23v2 for more info",
+                                           "Details":  "Requirement met",
                                            "OmittedEvaluationResult":  "N/A",
                                            "OmittedEvaluationDetails":  "N/A",
                                            "IncorrectResult":  "N/A",
                                            "IncorrectResultDetails":  "N/A",
                                            "OriginalResult":  "Pass",
-                                           "OriginalDetails":  "This policy is not applicable. See <a href=\"https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/teams.md#msteams23v2\" target=\"_blank\">Secure Configuration Baseline policy</a> for more info",
+                                           "OriginalDetails":  "Requirement met",
                                            "Comments":  [
 
                                                         ],
@@ -2276,16 +2317,16 @@
                       "Controls":  [
                                        {
                                            "Control ID":  "MS.TEAMS.4.1v1",
-                                           "Requirement":  "Microsoft Teams email integration SHALL be disabled.<div class='policy-indicators'><a href='https://www.cisa.gov/news-events/directives/bod-25-01-implementation-guidance-implementing-secure-practices-cloud-services' target='_blank' class='indicator indicator-bod' title='BOD 25-01 Requirement'>BOD 25-01 Requirement</a><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/teams.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
-                                           "Result":  "Pass",
+                                           "Requirement":  "Microsoft Teams email integration SHALL be disabled.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/teams.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                           "Result":  "Fail",
                                            "Criticality":  "Shall",
-                                           "Details":  "This policy is not applicable. See Secure Configuration Baseline policy, https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/teams.md#msteams41v1 for more info",
+                                           "Details":  "Requirement not met",
                                            "OmittedEvaluationResult":  "N/A",
                                            "OmittedEvaluationDetails":  "N/A",
                                            "IncorrectResult":  "N/A",
                                            "IncorrectResultDetails":  "N/A",
-                                           "OriginalResult":  "Pass",
-                                           "OriginalDetails":  "This policy is not applicable. See <a href=\"https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/teams.md#msteams41v1\" target=\"_blank\">Secure Configuration Baseline policy</a> for more info",
+                                           "OriginalResult":  "Fail",
+                                           "OriginalDetails":  "Requirement not met",
                                            "Comments":  [
 
                                                         ],
@@ -2300,7 +2341,7 @@
                       "Controls":  [
                                        {
                                            "Control ID":  "MS.TEAMS.5.1v2",
-                                           "Requirement":  "Agencies SHOULD only allow installation of Microsoft applications approved by the agency.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/teams.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                           "Requirement":  "Organizations SHOULD only allow installation of Microsoft applications approved by the organization.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/teams.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                            "Result":  "Pass",
                                            "Criticality":  "Should",
                                            "Details":  "Requirement met",
@@ -2317,7 +2358,7 @@
                                        },
                                        {
                                            "Control ID":  "MS.TEAMS.5.2v2",
-                                           "Requirement":  "Agencies SHOULD only allow installation of third-party applications approved by the agency.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/teams.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                           "Requirement":  "Organizations SHOULD only allow installation of third-party applications approved by the organization.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/teams.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                            "Result":  "Pass",
                                            "Criticality":  "Should",
                                            "Details":  "Requirement met",
@@ -2334,7 +2375,7 @@
                                        },
                                        {
                                            "Control ID":  "MS.TEAMS.5.3v2",
-                                           "Requirement":  "Agencies SHOULD only allow installation of custom applications approved by the agency.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/teams.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
+                                           "Requirement":  "Organizations SHOULD only allow installation of custom applications approved by the organization.<div class='policy-indicators'><a href='https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/teams.md#key-terminology' target='_blank' class='indicator indicator-automated' title='Automated Check'>Automated Check</a></div>",
                                            "Result":  "Pass",
                                            "Criticality":  "Should",
                                            "Details":  "Requirement met",

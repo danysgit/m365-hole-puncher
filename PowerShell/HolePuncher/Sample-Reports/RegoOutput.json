@@ -48,6 +48,19 @@
     },
     {
         "ActualValue":  [
+
+                        ],
+        "Commandlet":  [
+                           "Get-MgBetaIdentityConditionalAccessPolicy",
+                           "Get-MgBetaSubscribedSku"
+                       ],
+        "Criticality":  "Shall/Not-Implemented",
+        "PolicyId":  "MS.AAD.9.1v1",
+        "ReportDetails":  "This policy requires a Microsoft Agent 365 or Microsoft 365 E7 license, which was not found in this tenant. See \u003ca href=\"https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/aad.md#msaad91v1\" target=\"_blank\"\u003eSecure Configuration Baseline policy\u003c/a\u003e for more info",
+        "RequirementMet":  false
+    },
+    {
+        "ActualValue":  [
                             "migrationComplete"
                         ],
         "Commandlet":  [
@@ -294,21 +307,6 @@
 
                        ],
         "PolicyId":  "MS.AAD.3.6v1",
-        "ReportDetails":  "0 conditional access policy(s) found that meet(s) all requirements. \u003ca href=\u0027#caps\u0027\u003eView all CA policies\u003c/a\u003e",
-        "RequirementMet":  false
-    },
-    {
-        "ActualValue":  [
-
-                        ],
-        "Commandlet":  [
-                           "Get-MgBetaIdentityConditionalAccessPolicy"
-                       ],
-        "Criticality":  "Shall",
-        "NearMisses":  [
-
-                       ],
-        "PolicyId":  "MS.AAD.9.1v1",
         "ReportDetails":  "0 conditional access policy(s) found that meet(s) all requirements. \u003ca href=\u0027#caps\u0027\u003eView all CA policies\u003c/a\u003e",
         "RequirementMet":  false
     },
@@ -2121,6 +2119,33 @@
         "Criticality":  "Should",
         "PolicyId":  "MS.SECURITYSUITE.2.4v1",
         "ReportDetails":  "Requirement met",
+        "RequirementMet":  true
+    },
+    {
+        "ActualValue":  {
+                            "CompliantAlertPolicies":  [
+                                                           "Email sending limit exceeded",
+                                                           "Suspicious email sending patterns detected",
+                                                           "User restricted from sending email"
+                                                       ],
+                            "ExistingAlertPolicies":  [
+                                                          "Email sending limit exceeded",
+                                                          "Suspicious email sending patterns detected",
+                                                          "User restricted from sending email"
+                                                      ],
+                            "MissingAlertPolicies":  [
+
+                                                     ],
+                            "NonCompliantAlertPolicies":  [
+
+                                                          ]
+                        },
+        "Commandlet":  [
+                           "Get-ProtectionAlert"
+                       ],
+        "Criticality":  "Should",
+        "PolicyId":  "MS.SECURITYSUITE.9.2v1",
+        "ReportDetails":  "Requirement met. All required outbound spam alert policies are compliant.",
         "RequirementMet":  true
     },
     {
@@ -4585,8 +4610,8 @@
                        ],
         "Criticality":  "Shall",
         "PolicyId":  "MS.TEAMS.4.1v1",
-        "ReportDetails":  "This policy is not applicable. See \u003ca href=\"https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/teams.md#msteams41v1\" target=\"_blank\"\u003eSecure Configuration Baseline policy\u003c/a\u003e for more info",
-        "RequirementMet":  true
+        "ReportDetails":  "Requirement not met",
+        "RequirementMet":  false
     },
     {
         "ActualValue":  {
@@ -4599,7 +4624,7 @@
                        ],
         "Criticality":  "Shall",
         "PolicyId":  "MS.TEAMS.2.2v2",
-        "ReportDetails":  "This policy is not applicable. See \u003ca href=\"https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/teams.md#msteams22v2\" target=\"_blank\"\u003eSecure Configuration Baseline policy\u003c/a\u003e for more info",
+        "ReportDetails":  "Requirement met",
         "RequirementMet":  true
     },
     {
@@ -4613,7 +4638,7 @@
                        ],
         "Criticality":  "Should",
         "PolicyId":  "MS.TEAMS.2.3v2",
-        "ReportDetails":  "This policy is not applicable. See \u003ca href=\"https://github.com/danysgit/m365-hole-puncher/blob/v2.0.0/PowerShell/HolePuncher/baselines/teams.md#msteams23v2\" target=\"_blank\"\u003eSecure Configuration Baseline policy\u003c/a\u003e for more info",
+        "ReportDetails":  "Requirement met",
         "RequirementMet":  true
     },
     {

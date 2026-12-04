@@ -154,6 +154,8 @@ $Products = @(
 '@
 
 $Window = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
+$icoPath = Join-Path $PSScriptRoot 'HolePuncher.ico'
+if (Test-Path -LiteralPath $icoPath) { try { $Window.Icon = [System.Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icoPath) } catch { } }
 $ui = @{}
 foreach ($n in 'StepText','Page1','Page2','Page3','Page4','CheckList','CheckSummary','ProductPanel','OutPathBox','BrowseBtn',
                'RunTitle','RunIntro','StatusText','Progress','ShowDetails','LogBox','DoneTitle','DoneText','OpenReportBtn',
@@ -257,6 +259,11 @@ function Complete-Run {
         ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -Filter '*.html' -File | Where-Object Name -like 'BaselineReports*' | Select-Object -First 1 } |
         Select-Object -First 1
 
+    # Keep the technical log with the report (or in the output folder when there is no report)
+    try {
+        $logDir = if ($report) { Split-Path $report.FullName -Parent } else { $State.OutPath }
+        if ($logDir -and (Test-Path -LiteralPath $logDir)) { Set-Content -LiteralPath (Join-Path $logDir 'HolePuncher-GUI-log.txt') -Value $ui.LogBox.Text -Encoding UTF8 }
+    } catch { }
     if ($report -and -not $failed) {
         $State.ReportPath = $report.FullName; $State.Finished = $true
         $ui.DoneTitle.Text = 'Your report is ready'

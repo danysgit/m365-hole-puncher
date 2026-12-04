@@ -24,6 +24,8 @@ PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 ArchitecturesInstallIn64BitMode=x64compatible
 WizardStyle=modern
+SetupIconFile=HolePuncher.ico
+UninstallDisplayIcon={app}\gui\HolePuncher.ico
 UninstallDisplayName={#AppName}
 LicenseFile={#RepoRoot}\LICENSE
 
@@ -36,15 +38,17 @@ Source: "{#RepoRoot}\vendor\*"; DestDir: "{app}\vendor"; Flags: recursesubdirs c
 Source: "HolePuncher.Gui.ps1"; DestDir: "{app}\gui"; Flags: ignoreversion
 Source: "HolePuncher.Environment.ps1"; DestDir: "{app}\gui"; Flags: ignoreversion
 Source: "Test-Dependencies.ps1"; DestDir: "{app}\gui"; Flags: ignoreversion
+Source: "HolePuncher.ico"; DestDir: "{app}\gui"; Flags: ignoreversion
 
 [Icons]
 ; Windows PowerShell 5.1, STA (required by WPF), console hidden
 Name: "{group}\{#AppName}"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; \
   Parameters: "-NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File ""{app}\gui\HolePuncher.Gui.ps1"""; \
-  WorkingDir: "{app}"; IconFilename: "{sys}\shell32.dll"; IconIndex: 48; Flags: runminimized
+  WorkingDir: "{app}"; IconFilename: "{app}\gui\HolePuncher.ico"; Flags: runminimized
 Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
 
 [Run]
 Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; \
   Parameters: "-NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File ""{app}\gui\HolePuncher.Gui.ps1"""; \
   WorkingDir: "{app}"; Description: "Start {#AppName} now"; Flags: postinstall nowait skipifsilent runhidden
+

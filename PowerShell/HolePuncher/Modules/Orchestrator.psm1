@@ -1995,7 +1995,7 @@ function New-ReportCover {
     $Date = [System.Web.HttpUtility]::HtmlEncode([string]$ReportDate)
     @"
 <section class="cover">
-    <div class="cover-brand">Hole Puncher <span>for Microsoft 365</span></div>
+    <div class="cover-brand"><svg class="brand-mark" viewBox="12 2 104 126" aria-hidden="true"><path fill="#fff" fill-rule="evenodd" d="M64 6L112 24V60C112 92 92 112 64 124C36 112 16 92 16 60V24ZM40 40a6 6 0 1 0 12 0a6 6 0 1 0-12 0M58 40a6 6 0 1 0 12 0a6 6 0 1 0-12 0M76 40a6 6 0 1 0 12 0a6 6 0 1 0-12 0M40 60a6 6 0 1 0 12 0a6 6 0 1 0-12 0M76 60a6 6 0 1 0 12 0a6 6 0 1 0-12 0M58 80a6 6 0 1 0 12 0a6 6 0 1 0-12 0"/><circle cx="64" cy="60" r="6" fill="#F5A623"/></svg>Hole Puncher <span>for Microsoft 365</span></div>
     <h2 class="cover-title">Microsoft 365 Security Configuration Review</h2>
     <p class="cover-tenant">Prepared for <strong>$Tenant</strong> ($Domain)</p>
     <p class="cover-date"><time class="local-date" datetime="$ReportZulu">$Date</time></p>

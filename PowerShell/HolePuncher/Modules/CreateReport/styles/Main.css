@@ -1224,3 +1224,7 @@ h1 img.product-logo.padded { width: 2.4em; height: 2.4em; }
 tr[data-checklist="resolved"] td, tr[data-checklist="not-necessary"] td { opacity: 0.6; }
 tr[data-checklist="in-progress"] .checklist-cell select { border: 2px solid #f9ab00; }
 tr[data-checklist="resolved"] .checklist-cell select { border: 2px solid #1e8e3e; }
+
+/* Hole Puncher logo mark */
+.brand-mark { height: 1.5em; width: auto; vertical-align: -0.35em; margin-right: 0.5em; }
+.cover-brand .brand-mark { height: 2.4em; vertical-align: middle; }

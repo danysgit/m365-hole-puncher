@@ -158,80 +158,32 @@ A notification SHOULD be sent to the administrator when high-risk users are dete
   - [T1078: Valid Accounts](https://attack.mitre.org/techniques/T1078/)
     - [T1078.004: Cloud Accounts](https://attack.mitre.org/techniques/T1078/004/)
 
-### Resources
-
-- [Block legacy authentication with Conditional Access](https://learn.microsoft.com/en-us/entra/identity/conditional-access/howto-conditional-access-policy-block-legacy)
-
-- [Five steps to securing your identity infrastructure](https://learn.microsoft.com/en-us/azure/security/fundamentals/steps-secure-identity)
-
-### License Requirements
-
-- N/A
-
-### Implementation
-
-#### MS.AAD.1.1v1 Instructions
-
-1. [Determine if an organization’s existing applications use legacy authentication](https://learn.microsoft.com/en-us/entra/identity/conditional-access/block-legacy-authentication#identify-legacy-authentication-use) before blocking legacy authentication across the entire application base.
-
-2. Create a Conditional Access policy to block legacy authentication, following the steps below:
-
-<pre>
-  Users > Include > <b>All users</b>
-
-  Target resources > Include > <b>All resources (formerly 'All cloud apps') </b>
-
-  Conditions > Client apps > Configure > <b>Yes</b> > Legacy authentication clients > Select only <b>Exchange ActiveSync clients</b> and <b>Other clients</b>
-
-  Access controls > Grant > <b>Block access</b>
-</pre>
-
-## 2. Risk-based Policies
-
-This section provides policies that reduce security risks related to potentially compromised user accounts. These policies combine Microsoft Entra ID Protection and Microsoft Entra ID Conditional Access. Microsoft Entra ID Protection uses numerous signals to detect the risk level for each user or sign-in and determine if an account may have been compromised.
-
-- _Additional mitigations to reduce risks associated with the authentication of workload identities:_ Although not covered in this baseline due to the need for an additional non-standard license, Microsoft provides support for mitigating risks related to workload identities (Microsoft Entra ID applications or service principals). Organizations should strongly consider implementing this feature as workload identities present many of the same risks as interactive user access and are commonly used in modern systems. Organizations are encouraged to [apply Conditional Access policies to workload identities](https://learn.microsoft.com/en-us/entra/identity/conditional-access/workload-identity).
-
-- _Note:_ In this section, the terms ["medium risk" and "high risk"](https://learn.microsoft.com/en-us/entra/id-protection/concept-identity-protection-risks) denote the risk level applied by the Microsoft Entra ID Protection service to a user account or sign-in event.
-
-### Policies
-#### MS.AAD.2.1v1
-Users detected as high risk SHALL be blocked.
+#### MS.AAD.2.3v2
+Sign-ins detected as medium or high risk SHALL require phishing-resistant MFA and reauthentication every time for passwordless users. 
 
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 [![Configurable](https://img.shields.io/badge/Configurable-005288)](../../../docs/configuration/configuration.md#conditional-access-policy-exclusions)
 
-<!--Policy: MS.AAD.2.1v1; Criticality: SHALL -->
+<!--Policy: MS.AAD.2.3v2; Criticality: SHALL -->
 <!--ExclusionType: CapExclusions-->
-- _Rationale:_ Blocking high-risk users may prevent compromised accounts from accessing the tenant.
-- _Last modified:_ June 2023
-- _Note:_ Users identified as high-risk by Microsoft Entra ID Identity Protection can be blocked from accessing the system via a Microsoft Entra ID Conditional Access policy. A high-risk user will be blocked until an administrator remediates their account.
+- _Rationale:_ Requiring a phishing-resistant authentication every time a sign-in is detected as risky allows legitimate users to remediate the risk while preventing attackers who have compromised an account from accessing the tenant.
+- _Last modified:_ October 2026
+- _Note:_ Users who authenticate with a password MAY be excluded from the Conditional Access policy for this control, provided the users and groups excluded are listed in the [policy's configuration exclusions](../../../docs/configuration/configuration.md#conditional-access-policy-exclusions). Every user or group excluded this way MUST be targeted by a policy that meets [MS.AAD.2.4v1](#msaad24v1). If the policy excludes a user or group that is not listed in the configuration exclusions, the policy does not meet this control and the report lists the policy as a near miss.
 - _MITRE ATT&CK TTP Mapping:_
   - [T1078: Valid Accounts](https://attack.mitre.org/techniques/T1078/)
     - [T1078.004: Cloud Accounts](https://attack.mitre.org/techniques/T1078/004/)
 
-#### MS.AAD.2.2v1
-A notification SHOULD be sent to the administrator when high-risk users are detected.
-
-[![Manual](https://img.shields.io/badge/Manual-046B9A)](#msaad22v1-instructions)
-
-<!--Policy: MS.AAD.2.2v1; Criticality: SHOULD -->
-- _Rationale:_ Notification enables the administrator to monitor the event and remediate the risk. This helps organizations proactively respond to cyber intrusions as they occur.
-- _Last modified:_ June 2023
-- _MITRE ATT&CK TTP Mapping:_
-  - [T1078: Valid Accounts](https://attack.mitre.org/techniques/T1078/)
-    - [T1078.004: Cloud Accounts](https://attack.mitre.org/techniques/T1078/004/)
-
-#### MS.AAD.2.3v1
-Sign-ins detected as high-risk SHALL be blocked.
+#### MS.AAD.2.4v1
+Sign-ins detected as medium or high risk SHALL require MFA and reauthentication every time for users who authenticate with a password.
 
 [![Automated Check](https://img.shields.io/badge/Automated_Check-5E9732)](#key-terminology)
 [![Configurable](https://img.shields.io/badge/Configurable-005288)](../../../docs/configuration/configuration.md#conditional-access-policy-exclusions)
 
-<!--Policy: MS.AAD.2.3v1; Criticality: SHALL -->
+<!--Policy: MS.AAD.2.4v1; Criticality: SHALL -->
 <!--ExclusionType: CapExclusions-->
-- _Rationale:_ Blocking sign-in attempts detected as high-risk prevents compromised accounts from accessing the tenant.
-- _Last modified:_ June 2023
+- _Rationale:_ Users who authenticate with a password cannot use a passwordless method to remediate a risky sign-in. Requiring MFA and reauthentication every time allows these users to prove their identity while preventing attackers who have compromised a password from accessing the tenant.
+- _Last modified:_ October 2026
+- _Note:_ This control checks that every user and group excluded from the policy for [MS.AAD.2.3v2](#msaad23v2) is targeted by a policy that meets this control. This control requires an enabled policy that meets MS.AAD.2.3v2, the users covered by this control cannot be determined without one. A report-only or disabled policy does not count. If more than one policy meets MS.AAD.2.3v2, a user or group is only treated as excluded when every one of those policies excludes it, because any other policy still covers that user or group. Each user and group excluded from the policy for MS.AAD.2.3v2 is first matched by object ID against the users and groups targeted by, or excluded from, a policy that meets this control. Group membership is only looked at for the users and groups that do not match by ID. An excluded user is covered when they are a member of a group targeted by the policy. An excluded group is covered when every member is targeted by the policy, either individually or through a group. Members of nested groups are included. Members excluded from the policy for this control are not required to be targeted. If only some members of an excluded group are targeted, the report lists the members that are not. If the membership of a group cannot be read, that group is only matched by object ID and the report names it. When users or groups are covered only through group membership, the report lists them and recommends that the policies match. For ease of governance, the users and groups excluded from the policy for MS.AAD.2.3v2 should match the users and groups targeted by the policy for this control, for example by targeting the same group in both policies, instead of relying on membership matching. If no users or groups are excluded from the policy for MS.AAD.2.3v2, all users are covered by that policy and a separate policy for this control is not required. Users and groups excluded from both policies must be listed in the [configuration exclusions](../../../docs/configuration/configuration.md#conditional-access-policy-exclusions). The users and groups excluded from the policy for MS.AAD.2.3v2 are checked even when that policy does not meet its control because of exclusions missing from the configuration. In that case the report for this control lists the excluded users and groups that no policy for this control targets.
 - _MITRE ATT&CK TTP Mapping:_
   - [T1078: Valid Accounts](https://attack.mitre.org/techniques/T1078/)
     - [T1078.004: Cloud Accounts](https://attack.mitre.org/techniques/T1078/004/)
@@ -243,8 +195,6 @@ Sign-ins detected as high-risk SHALL be blocked.
 - [Simulating risk detections in Identity Protection](https://learn.microsoft.com/en-us/entra/id-protection/howto-identity-protection-simulate-risk)
 
 - [Self-remediation experience with Microsoft Entra ID Protection and Conditional Access](https://learn.microsoft.com/en-us/entra/id-protection/concept-identity-protection-user-experience)
-
-- [Configure risk policies in Microsoft Entra ID Protection](https://learn.microsoft.com/en-us/entra/id-protection/howto-identity-protection-configure-risk-policies)
 
 ### License Requirements
 

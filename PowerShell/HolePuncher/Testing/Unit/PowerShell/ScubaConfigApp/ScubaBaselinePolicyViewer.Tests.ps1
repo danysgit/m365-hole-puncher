@@ -261,11 +261,10 @@ Describe 'Baseline viewer policy selection' {
         $dynamicExpanders.rationale.Header | Should -Be 'Introduction'
         $dynamicExpanders.rationale.Visibility | Should -Be 'Visible'
         $paragraphs = @($dynamicContentPanels.rationale.Children | ForEach-Object { Get-RenderedText $_ })
-        $paragraphs.Count | Should -Be 4
-        $paragraphs[0] | Should -Match "^The Cybersecurity and Infrastructure Security Agency's"
-        $paragraphs[1] | Should -Match '^The CISA SCuBA SCBs for M365'
-        $paragraphs[2] | Should -Match '^For non-federal users'
-        $paragraphs[3] | Should -Match 'This document is marked TLP:CLEAR'
+        $paragraphs.Count | Should -Be 3
+        $paragraphs[0] | Should -Match '^The Secure Cloud Business Applications'
+        $paragraphs[1] | Should -Match '^These SCBs for M365'
+        $paragraphs[2] | Should -Match '^The information in this document is provided'
         foreach ($key in 'implementation', 'licenseRequirements', 'resources') {
             $dynamicExpanders[$key].Visibility | Should -Be 'Visible'
             $dynamicContentPanels[$key].Children.Count | Should -BeGreaterThan 0
